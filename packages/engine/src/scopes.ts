@@ -106,6 +106,27 @@ export class ScopeChain {
     binding.value = value;
   }
 
+  /** Copy the chain so a function can capture its defining environment. */
+  clone(): ScopeChain {
+    const copy = new ScopeChain();
+    copy.scopes.length = 0;
+    for (const scope of this.scopes) {
+      const bindings = new Map<string, Binding>();
+      for (const [name, binding] of scope.bindings)
+        bindings.set(name, { ...binding });
+      copy.scopes.push({ kind: scope.kind, bindings });
+    }
+    return copy;
+  }
+
+  globalVariables(): Record<string, EngineValue> {
+    const variables: Record<string, EngineValue> = {};
+    for (const [name, binding] of this.scopes[0]!.bindings) {
+      variables[name] = binding.value;
+    }
+    return variables;
+  }
+
   snapshot(): ScopeSnapshot {
     let result: ScopeSnapshot | undefined;
     for (const scope of this.scopes) {

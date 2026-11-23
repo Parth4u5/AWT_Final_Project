@@ -1,4 +1,4 @@
-import { type EvalContext, evaluateAll } from "./expressions";
+import { type EvalContext, evaluate, evaluateAll } from "./expressions";
 import type { EngineEvent, EngineValue } from "./types";
 import { type AstNode, locationOf } from "./types-internal";
 
@@ -47,7 +47,10 @@ const hoistVars = (node: AstNode, ctx: EvalContext): void => {
   }
 };
 
-const declaration = (node: AstNode, ctx: EvalContext): void => {
+function* declaration(
+  node: AstNode,
+  ctx: EvalContext,
+): Generator<EngineEvent, void> {
   const kind = node.kind as "let" | "const" | "var";
   const line = locationOf(node).line;
   const names = ((node.declarations ?? []) as AstNode[]).map(
@@ -58,13 +61,13 @@ const declaration = (node: AstNode, ctx: EvalContext): void => {
   for (const item of (node.declarations ?? []) as AstNode[]) {
     const id = item.id as AstNode;
     const value = item.init
-      ? evaluateAll(item.init as AstNode, ctx)
+      ? yield* evaluate(item.init as AstNode, ctx)
       : UNDEFINED;
     if (id.type === "Identifier") {
       ctx.scopes.declare(id.name as string, value, kind, line);
     }
   }
-};
+}
 
 const truthy = (value: EngineValue): boolean => {
   switch (value.t) {
@@ -102,11 +105,11 @@ export function* execute(
     }
 
     case "VariableDeclaration":
-      declaration(node, ctx);
+      yield* declaration(node, ctx);
       return NORMAL;
 
     case "ExpressionStatement":
-      evaluateAll(node.expression as AstNode, ctx);
+      yield* evaluate(node.expression as AstNode, ctx);
       return NORMAL;
 
     case "BlockStatement": {
@@ -142,7 +145,7 @@ export function* execute(
       try {
         if (node.init) {
           if ((node.init as AstNode).type === "VariableDeclaration")
-            declaration(node.init as AstNode, ctx);
+            yield* declaration(node.init as AstNode, ctx);
           else evaluateAll(node.init as AstNode, ctx);
         }
         while (!node.test || truthy(evaluateAll(node.test as AstNode, ctx))) {
@@ -257,16 +260,19 @@ export function* execute(
 
     case "FunctionDeclaration": {
       const id = node.id as AstNode;
+      const name = id.name as string;
       ctx.scopes.declare(
-        id.name as string,
+        name,
         {
           t: "function",
-          name: id.name as string,
+          name,
           arity: ((node.params ?? []) as AstNode[]).length,
         },
-        "function" as "var",
+        "var",
         line,
       );
+      // Register AFTER declaring so the closure contains its own name (recursion).
+      ctx.functions?.set(name, { name, node, closure: ctx.scopes.clone() });
       return NORMAL;
     }
 

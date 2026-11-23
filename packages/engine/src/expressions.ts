@@ -2,20 +2,22 @@ import { ScopeChain } from "./scopes";
 import { fromEngineValue, toEngineValue } from "./serializer";
 import type { Tracer } from "./tracer";
 import type { CallFrame, EngineEvent, EngineValue } from "./types";
-import { type AstNode, locationOf } from "./types-internal";
+import { type AstNode, locationOf, type UserFunction } from "./types-internal";
 
 export interface EvalContext {
   scopes: ScopeChain;
   tracer: Tracer;
+  events: EngineEvent[];
   output: EngineValue[];
   stack: CallFrame[];
   globals: Record<string, EngineValue>;
+  functions?: Map<string, UserFunction> | undefined;
   call: (
     callee: EngineValue,
     args: EngineValue[],
     line: number,
     column: number,
-  ) => EngineValue;
+  ) => Generator<EngineEvent, EngineValue>;
   tick: () => void;
 }
 
@@ -219,7 +221,7 @@ function* evaluate(
         }
         args.push(yield* evaluate(argument, ctx));
       }
-      result = ctx.call(callee, args, line, column);
+      result = yield* ctx.call(callee, args, line, column);
       break;
     }
     case "AssignmentExpression": {
@@ -260,11 +262,28 @@ function* evaluate(
     case "FunctionExpression":
     case "ArrowFunctionExpression": {
       const id = node.id as AstNode | null;
+      const name = typeof id?.name === "string" ? id.name : `anonymous@${line}`;
+      ctx.functions?.set(name, { name, node, closure: ctx.scopes.clone() });
       result = {
         t: "function",
-        name: typeof id?.name === "string" ? id.name : "anonymous",
+        name,
         arity: ((node.params ?? []) as AstNode[]).length,
       };
+      break;
+    }
+    case "NewExpression": {
+      const callee = node.callee as AstNode;
+      const args: EngineValue[] = [];
+      for (const argument of (node.arguments ?? []) as AstNode[]) {
+        args.push(yield* evaluate(argument, ctx));
+      }
+      const name = callee.type === "Identifier" ? (callee.name as string) : "";
+      if (["Error", "TypeError", "ReferenceError"].includes(name)) {
+        const message = args[0] ? String(host(args[0])) : "";
+        result = { t: "error", name, message };
+      } else {
+        result = { t: "object", entries: {}, proto: name || "Object" };
+      }
       break;
     }
     default:

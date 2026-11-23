@@ -1,5 +1,7 @@
 export type { EvalContext } from "./expressions";
 export { evaluate, evaluateAll } from "./expressions";
+export type { RunContext, RunOptions } from "./interpreter";
+export { createContext, interpret, run } from "./interpreter";
 export type { Ast, ParseResult } from "./parser";
 export { parse } from "./parser";
 export { ScopeChain } from "./scopes";

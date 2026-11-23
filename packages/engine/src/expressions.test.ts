@@ -4,6 +4,7 @@ import { type EvalContext, evaluateAll } from "./expressions";
 import { parse } from "./parser";
 import { ScopeChain } from "./scopes";
 import { Tracer } from "./tracer";
+import type { EngineEvent } from "./types";
 import type { AstNode } from "./types-internal";
 
 const expressionOf = (code: string): AstNode => {
@@ -14,15 +15,21 @@ const expressionOf = (code: string): AstNode => {
   return program.program.body[0]!.expression;
 };
 
-const context = (): EvalContext => ({
-  scopes: new ScopeChain(),
-  tracer: new Tracer(),
-  output: [],
-  stack: [],
-  globals: {},
-  call: () => ({ t: "undefined" }),
-  tick: () => undefined,
-});
+const context = (): EvalContext => {
+  const events: EngineEvent[] = [];
+  return {
+    scopes: new ScopeChain(),
+    tracer: new Tracer(events),
+    events,
+    output: [],
+    stack: [],
+    globals: {},
+    call: function* () {
+      return { t: "undefined" };
+    },
+    tick: () => undefined,
+  };
+};
 
 describe("expression evaluator", () => {
   it("evaluates arithmetic with correct precedence", () => {

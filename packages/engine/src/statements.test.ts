@@ -5,17 +5,24 @@ import { parse } from "./parser";
 import { ScopeChain } from "./scopes";
 import { execute } from "./statements";
 import { Tracer } from "./tracer";
+import type { EngineEvent } from "./types";
 import type { AstNode } from "./types-internal";
 
-const context = (): EvalContext => ({
-  scopes: new ScopeChain(),
-  tracer: new Tracer(),
-  output: [],
-  stack: [],
-  globals: {},
-  call: () => ({ t: "undefined" }),
-  tick: () => undefined,
-});
+const context = (): EvalContext => {
+  const events: EngineEvent[] = [];
+  return {
+    scopes: new ScopeChain(),
+    tracer: new Tracer(events),
+    events,
+    output: [],
+    stack: [],
+    globals: {},
+    call: function* () {
+      return { t: "undefined" };
+    },
+    tick: () => undefined,
+  };
+};
 
 const programOf = (code: string): AstNode => {
   const { ast } = parse(code);
