@@ -1,0 +1,93 @@
+import type { EngineValue } from "./types";
+
+const CYCLE = "↺";
+
+/** Convert a live interpreter value into its tagged, serialisable form. */
+export function toEngineValue(
+  value: unknown,
+  seen: WeakSet<object> = new WeakSet(),
+): EngineValue {
+  if (value === undefined) return { t: "undefined" };
+  if (value === null) return { t: "null" };
+
+  switch (typeof value) {
+    case "number":
+      return { t: "number", v: value };
+    case "string":
+      return { t: "string", v: value };
+    case "boolean":
+      return { t: "boolean", v: value };
+    case "bigint":
+      return { t: "bigint", v: String(value) };
+    case "symbol":
+      return { t: "symbol", v: String(value.description ?? "") };
+    case "function":
+      return {
+        t: "function",
+        name: value.name || "anonymous",
+        arity: value.length,
+      };
+    default:
+      break;
+  }
+
+  if (seen.has(value as object)) return { t: "string", v: CYCLE };
+  seen.add(value as object);
+
+  if (Array.isArray(value)) {
+    return {
+      t: "array",
+      items: value.map((item) => toEngineValue(item, seen)),
+    };
+  }
+  if (value instanceof Date) {
+    return { t: "date", v: value.toISOString() };
+  }
+  if (value instanceof Error) {
+    return { t: "error", name: value.name, message: value.message };
+  }
+
+  const entries: Record<string, EngineValue> = {};
+  for (const [key, item] of Object.entries(value as Record<string, unknown>)) {
+    entries[key] = toEngineValue(item, seen);
+  }
+  return { t: "object", entries, proto: "Object" };
+}
+
+/** Convert a tagged value back into a plain JS value. */
+export function fromEngineValue(value: EngineValue): unknown {
+  switch (value.t) {
+    case "undefined":
+      return undefined;
+    case "null":
+      return null;
+    case "number":
+    case "string":
+    case "boolean":
+      return value.v;
+    case "bigint":
+      return BigInt(value.v);
+    case "symbol":
+      return Symbol(value.v);
+    case "date":
+      return new Date(value.v);
+    case "error": {
+      const error = new Error(value.message);
+      error.name = value.name;
+      return error;
+    }
+    case "array":
+      return value.items.map((item) => fromEngineValue(item));
+    case "function":
+      return function () {
+        return undefined;
+      };
+    case "object": {
+      const result: Record<string, unknown> = {};
+      for (const [key, item] of Object.entries(value.entries)) {
+        result[key] = fromEngineValue(item);
+      }
+      return result;
+    }
+  }
+}

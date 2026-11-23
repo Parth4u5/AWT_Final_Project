@@ -1,11 +1,17 @@
+export { fromEngineValue, toEngineValue } from "./serializer";
+export { Tracer } from "./tracer";
 export type {
   AssignInstruction,
   CallFrame,
   EngineError,
   EngineEvent,
+  EngineEventType,
+  EngineValue,
   Instruction,
   LogInstruction,
   NoopInstruction,
+  ProgramResult,
+  ProgramStats,
   ScopeSnapshot,
   SimulateResult,
   Step,

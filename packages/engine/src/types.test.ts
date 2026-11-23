@@ -20,10 +20,13 @@ describe("engine domain types", () => {
 
   it("discriminates events and locks the simulate result shape", () => {
     const event: EngineEvent = {
-      kind: "assign",
+      seq: 0,
+      type: "assign",
       line: 1,
+      column: 0,
+      action: "Set x",
       variable: "x",
-      value: 1,
+      value: { t: "number", v: 1 },
     };
     const result: SimulateResult = { steps: [], logs: [] };
 

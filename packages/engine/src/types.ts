@@ -1,5 +1,4 @@
-/** Types for the legacy regex engine and the forward-looking event model. */
-
+/** Legacy instruction types — kept so the Phase 1 web app keeps compiling. */
 export interface InstructionBase {
   lineNumber: number;
   raw: string;
@@ -33,18 +32,50 @@ export interface SimulateResult {
   logs: string[];
 }
 
-export type EngineEvent =
-  | { kind: "assign"; line: number; variable: string; value: unknown }
-  | { kind: "log"; line: number; value: unknown }
-  | { kind: "call"; line: number; name: string }
-  | { kind: "return"; line: number; value: unknown }
-  | { kind: "branch"; line: number; taken: boolean }
-  | { kind: "error"; line: number; name: string; message: string };
+/** Tagged, explicitly serialisable value — the ONLY boundary representation. */
+export type EngineValue =
+  | { t: "undefined" }
+  | { t: "null" }
+  | { t: "number"; v: number }
+  | { t: "string"; v: string }
+  | { t: "boolean"; v: boolean }
+  | { t: "bigint"; v: string }
+  | { t: "symbol"; v: string }
+  | { t: "function"; name: string; arity: number }
+  | { t: "array"; items: EngineValue[] }
+  | { t: "object"; entries: Record<string, EngineValue>; proto: string }
+  | { t: "date"; v: string }
+  | { t: "error"; name: string; message: string };
+
+export type EngineEventType =
+  | "assign"
+  | "log"
+  | "call"
+  | "return"
+  | "branch"
+  | "error"
+  | "declare"
+  | "expression"
+  | "enter"
+  | "exit";
+
+export interface EngineEvent {
+  seq: number;
+  type: EngineEventType;
+  line: number;
+  column: number;
+  action: string;
+  value?: EngineValue | undefined;
+  variable?: string | undefined;
+  name?: string | undefined;
+  scope?: ScopeSnapshot | undefined;
+  stack?: CallFrame[] | undefined;
+}
 
 export interface ScopeSnapshot {
   name: string;
-  variables: Record<string, unknown>;
-  parent?: ScopeSnapshot;
+  variables: Record<string, EngineValue>;
+  parent?: ScopeSnapshot | undefined;
 }
 
 export interface CallFrame {
@@ -56,6 +87,19 @@ export interface CallFrame {
 export interface EngineError {
   name: string;
   message: string;
-  line?: number;
-  column?: number;
+  line?: number | undefined;
+  column?: number | undefined;
+}
+
+export interface ProgramStats {
+  steps: number;
+  durationMs: number;
+}
+
+export interface ProgramResult {
+  events: EngineEvent[];
+  output: EngineValue[];
+  globals: Record<string, EngineValue>;
+  error?: EngineError | undefined;
+  stats: ProgramStats;
 }
