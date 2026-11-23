@@ -47,15 +47,98 @@ const hoistVars = (node: AstNode, ctx: EvalContext): void => {
   }
 };
 
+function* bindPattern(
+  pattern: AstNode,
+  value: EngineValue,
+  kind: "let" | "const" | "var",
+  line: number,
+  ctx: EvalContext,
+): Generator<EngineEvent, void> {
+  if (pattern.type === "AssignmentPattern") {
+    if (value.t === "undefined")
+      value = yield* evaluate(pattern.right as AstNode, ctx);
+    yield* bindPattern(pattern.left as AstNode, value, kind, line, ctx);
+    return;
+  }
+  if (pattern.type === "Identifier") {
+    ctx.scopes.declare(pattern.name as string, value, kind, line);
+    return;
+  }
+  if (pattern.type === "RestElement") {
+    const id = pattern.argument as AstNode;
+    if (id.type === "Identifier")
+      ctx.scopes.declare(id.name as string, value, kind, line);
+    return;
+  }
+  if (pattern.type === "ArrayPattern") {
+    const items = value.t === "array" ? value.items : [];
+    const elements = (pattern.elements ?? []) as Array<AstNode | null>;
+    for (let index = 0; index < elements.length; index += 1) {
+      const element = elements[index];
+      if (!element) continue;
+      if (element.type === "RestElement") {
+        const id = element.argument as AstNode;
+        if (id.type === "Identifier") {
+          ctx.scopes.declare(
+            id.name as string,
+            { t: "array", items: items.slice(index) },
+            kind,
+            line,
+          );
+        }
+        continue;
+      }
+      yield* bindPattern(element, items[index] ?? UNDEFINED, kind, line, ctx);
+    }
+    return;
+  }
+  if (pattern.type === "ObjectPattern") {
+    const entries = value.t === "object" ? value.entries : {};
+    const used = new Set<string>();
+    for (const property of (pattern.properties ?? []) as AstNode[]) {
+      if (property.type === "RestElement") {
+        const rest: Record<string, EngineValue> = {};
+        for (const [key, item] of Object.entries(entries)) {
+          if (!used.has(key)) rest[key] = item;
+        }
+        yield* bindPattern(
+          property.argument as AstNode,
+          { t: "object", entries: rest, proto: "Object" },
+          kind,
+          line,
+          ctx,
+        );
+        continue;
+      }
+      const keyNode = (property.key ?? property.argument) as AstNode;
+      const key =
+        keyNode.type === "Identifier"
+          ? (keyNode.name as string)
+          : String(keyNode.value);
+      used.add(key);
+      yield* bindPattern(
+        (property.value ?? property.key) as AstNode,
+        entries[key] ?? UNDEFINED,
+        kind,
+        line,
+        ctx,
+      );
+    }
+  }
+}
+
 function* declaration(
   node: AstNode,
   ctx: EvalContext,
 ): Generator<EngineEvent, void> {
   const kind = node.kind as "let" | "const" | "var";
   const line = locationOf(node).line;
-  const names = ((node.declarations ?? []) as AstNode[]).map(
-    (d) => (d.id as AstNode).name as string,
-  );
+  const names = ((node.declarations ?? []) as AstNode[])
+    .map((d) => {
+      const id = d.id as AstNode;
+      return id.type === "Identifier" ? (id.name as string) : undefined;
+    })
+    .filter((name): name is string => typeof name === "string");
   if (kind !== "var") ctx.scopes.prepare(names, kind, line);
 
   for (const item of (node.declarations ?? []) as AstNode[]) {
@@ -63,9 +146,7 @@ function* declaration(
     const value = item.init
       ? yield* evaluate(item.init as AstNode, ctx)
       : UNDEFINED;
-    if (id.type === "Identifier") {
-      ctx.scopes.declare(id.name as string, value, kind, line);
-    }
+    yield* bindPattern(id, value, kind, line, ctx);
   }
 }
 
@@ -201,6 +282,56 @@ export function* execute(
           } else if (left.type === "Identifier") {
             ctx.scopes.assign(left.name as string, item, line);
           }
+          ctx.tick();
+          const completion = yield* execute(node.body as AstNode, ctx);
+          if (completion.type === "break") return NORMAL;
+          if (completion.type === "return" || completion.type === "throw")
+            return completion;
+        }
+        return NORMAL;
+      } finally {
+        ctx.scopes.pop();
+      }
+    }
+
+    case "SwitchStatement": {
+      const discriminant = evaluateAll(node.discriminant as AstNode, ctx);
+      const cases = (node.cases ?? []) as AstNode[];
+      const matched =
+        cases.find(
+          (entry) =>
+            entry.test != null &&
+            JSON.stringify(evaluateAll(entry.test as AstNode, ctx)) ===
+              JSON.stringify(discriminant),
+        ) ?? cases.find((entry) => entry.test == null);
+      if (!matched) return NORMAL;
+      for (const statement of (matched.consequent ?? []) as AstNode[]) {
+        const completion = yield* execute(statement, ctx);
+        if (completion.type === "break") return NORMAL;
+        if (completion.type !== "normal") return completion;
+      }
+      return NORMAL;
+    }
+
+    case "ForInStatement": {
+      ctx.scopes.push("block");
+      try {
+        const object = evaluateAll(node.right as AstNode, ctx);
+        const keys = object.t === "object" ? Object.keys(object.entries) : [];
+        for (const key of keys) {
+          const left = node.left as AstNode;
+          const declarationNode =
+            left.type === "VariableDeclaration"
+              ? ((left.declarations ?? []) as AstNode[])[0]
+              : undefined;
+          const pattern = (declarationNode?.id ?? left) as AstNode;
+          yield* bindPattern(
+            pattern,
+            { t: "string", v: key },
+            "let",
+            line,
+            ctx,
+          );
           ctx.tick();
           const completion = yield* execute(node.body as AstNode, ctx);
           if (completion.type === "break") return NORMAL;

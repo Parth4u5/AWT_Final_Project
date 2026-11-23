@@ -41,10 +41,16 @@ const propertyKey = (node: AstNode, ctx: EvalContext): string => {
 
 const memberValue = (object: EngineValue, key: string): EngineValue => {
   if (object.t === "object") return object.entries[key] ?? { t: "undefined" };
-  if (object.t === "array")
-    return tagged(([] as unknown as Record<string, unknown>)[key]);
-  if (object.t === "string")
-    return tagged(("" as unknown as Record<string, unknown>)[key]);
+  if (object.t === "array") {
+    return key === "length"
+      ? { t: "number", v: object.items.length }
+      : tagged(([] as unknown as Record<string, unknown>)[key]);
+  }
+  if (object.t === "string") {
+    return key === "length"
+      ? { t: "number", v: object.v.length }
+      : tagged(("" as unknown as Record<string, unknown>)[key]);
+  }
   return { t: "undefined" };
 };
 
