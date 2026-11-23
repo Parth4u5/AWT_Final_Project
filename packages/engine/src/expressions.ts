@@ -261,6 +261,14 @@ function* evaluate(
         const name = left.name as string;
         if (node.operator === "=") {
           ctx.scopes.assign(name, right, line);
+          ctx.tracer.emit({
+            type: "assign",
+            line,
+            column,
+            action: `Set ${name}`,
+            variable: name,
+            value: right,
+          });
         } else if (
           typeof node.operator === "string" &&
           node.operator.endsWith("=")

@@ -1,3 +1,4 @@
+export { toLegacySteps } from "./adapter";
 export { builtins, callBuiltin } from "./builtins";
 export type { EvalContext } from "./expressions";
 export { evaluate, evaluateAll } from "./expressions";

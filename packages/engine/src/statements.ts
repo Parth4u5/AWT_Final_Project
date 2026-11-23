@@ -61,7 +61,17 @@ function* bindPattern(
     return;
   }
   if (pattern.type === "Identifier") {
-    ctx.scopes.declare(pattern.name as string, value, kind, line);
+    const name = pattern.name as string;
+    ctx.scopes.declare(name, value, kind, line);
+    ctx.tracer.emit({
+      type: "declare",
+      line,
+      column: 0,
+      action: `Set ${name}`,
+      variable: name,
+      value,
+      scope: ctx.scopes.snapshot(),
+    });
     return;
   }
   if (pattern.type === "RestElement") {
