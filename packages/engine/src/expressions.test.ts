@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+
+import { type EvalContext, evaluateAll } from "./expressions";
+import { parse } from "./parser";
+import { ScopeChain } from "./scopes";
+import { Tracer } from "./tracer";
+import type { AstNode } from "./types-internal";
+
+const expressionOf = (code: string): AstNode => {
+  const { ast } = parse(code);
+  const program = ast as unknown as {
+    program: { body: Array<{ expression: AstNode }> };
+  };
+  return program.program.body[0]!.expression;
+};
+
+const context = (): EvalContext => ({
+  scopes: new ScopeChain(),
+  tracer: new Tracer(),
+  output: [],
+  stack: [],
+  globals: {},
+  call: () => ({ t: "undefined" }),
+  tick: () => undefined,
+});
+
+describe("expression evaluator", () => {
+  it("evaluates arithmetic with correct precedence", () => {
+    const ctx = context();
+    expect(evaluateAll(expressionOf("2 + 3 * 4"), ctx)).toEqual({
+      t: "number",
+      v: 14,
+    });
+    expect(evaluateAll(expressionOf("2 ** 3 ** 2"), ctx)).toEqual({
+      t: "number",
+      v: 512,
+    });
+  });
+
+  it("handles optional chaining and nullish coalescing", () => {
+    const ctx = context();
+    expect(evaluateAll(expressionOf("undefined?.x"), ctx)).toEqual({
+      t: "undefined",
+    });
+    expect(evaluateAll(expressionOf("null?.x"), ctx)).toEqual({
+      t: "undefined",
+    });
+    expect(evaluateAll(expressionOf("null ?? 5"), ctx)).toEqual({
+      t: "number",
+      v: 5,
+    });
+    expect(evaluateAll(expressionOf("0 ?? 5"), ctx)).toEqual({
+      t: "number",
+      v: 0,
+    });
+  });
+
+  it("interpolates template literals", () => {
+    expect(evaluateAll(expressionOf("`a${1 + 2}b`"), context())).toEqual({
+      t: "string",
+      v: "a3b",
+    });
+  });
+
+  it("builds arrays and objects with member access", () => {
+    const ctx = context();
+    expect(evaluateAll(expressionOf("[1, 'a']"), ctx)).toEqual({
+      t: "array",
+      items: [
+        { t: "number", v: 1 },
+        { t: "string", v: "a" },
+      ],
+    });
+    const obj = evaluateAll(expressionOf("({a: 1, b: 2})"), ctx);
+    expect(obj).toMatchObject({
+      t: "object",
+      entries: { a: { t: "number", v: 1 } },
+    });
+  });
+
+  it("supports typeof", () => {
+    expect(evaluateAll(expressionOf("typeof 42"), context())).toEqual({
+      t: "string",
+      v: "number",
+    });
+  });
+});
