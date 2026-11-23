@@ -5,6 +5,7 @@ export type { RunContext, RunOptions } from "./interpreter";
 export { createContext, interpret, run } from "./interpreter";
 export type { Ast, ParseResult } from "./parser";
 export { parse } from "./parser";
+export { createSandbox, FORBIDDEN_GLOBALS } from "./sandbox";
 export { ScopeChain } from "./scopes";
 export { fromEngineValue, toEngineValue } from "./serializer";
 export type { Completion } from "./statements";
