@@ -225,8 +225,23 @@ function* evaluate(
     case "AssignmentExpression": {
       const right = yield* evaluate(node.right as AstNode, ctx);
       const left = node.left as AstNode;
-      if (left.type === "Identifier" && node.operator === "=") {
-        ctx.scopes.assign(left.name as string, right, line);
+      if (left.type === "Identifier") {
+        const name = left.name as string;
+        if (node.operator === "=") {
+          ctx.scopes.assign(name, right, line);
+        } else if (
+          typeof node.operator === "string" &&
+          node.operator.endsWith("=")
+        ) {
+          const operator = node.operator.slice(0, -1);
+          const current = ctx.scopes.lookup(name, line);
+          const updated = tagged(
+            binaryOperation(operator, host(current), host(right)),
+          );
+          ctx.scopes.assign(name, updated, line);
+          result = updated;
+          break;
+        }
       }
       result = right;
       break;

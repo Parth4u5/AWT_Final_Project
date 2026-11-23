@@ -1,0 +1,284 @@
+import { type EvalContext, evaluateAll } from "./expressions";
+import type { EngineEvent, EngineValue } from "./types";
+import { type AstNode, locationOf } from "./types-internal";
+
+export type Completion =
+  | { type: "normal" }
+  | { type: "break" }
+  | { type: "continue" }
+  | { type: "return"; value: EngineValue }
+  | { type: "throw"; value: EngineValue };
+
+const NORMAL: Completion = { type: "normal" };
+const UNDEFINED: EngineValue = { t: "undefined" };
+
+const functionLike = new Set([
+  "FunctionDeclaration",
+  "FunctionExpression",
+  "ArrowFunctionExpression",
+]);
+
+/** Collect `var` names in a function body (excluding nested functions). */
+const hoistVars = (node: AstNode, ctx: EvalContext): void => {
+  if (functionLike.has(node.type) && node !== undefined) return;
+  if (node.type === "VariableDeclaration" && node.kind === "var") {
+    for (const declarator of (node.declarations ?? []) as AstNode[]) {
+      const id = declarator.id as AstNode;
+      if (id.type === "Identifier") {
+        ctx.scopes.declare(
+          id.name as string,
+          UNDEFINED,
+          "var",
+          locationOf(node).line,
+        );
+      }
+    }
+    return;
+  }
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) {
+      for (const child of value) {
+        if (child && typeof child === "object")
+          hoistVars(child as AstNode, ctx);
+      }
+    } else if (value && typeof value === "object") {
+      hoistVars(value as AstNode, ctx);
+    }
+  }
+};
+
+const declaration = (node: AstNode, ctx: EvalContext): void => {
+  const kind = node.kind as "let" | "const" | "var";
+  const line = locationOf(node).line;
+  const names = ((node.declarations ?? []) as AstNode[]).map(
+    (d) => (d.id as AstNode).name as string,
+  );
+  if (kind !== "var") ctx.scopes.prepare(names, kind, line);
+
+  for (const item of (node.declarations ?? []) as AstNode[]) {
+    const id = item.id as AstNode;
+    const value = item.init
+      ? evaluateAll(item.init as AstNode, ctx)
+      : UNDEFINED;
+    if (id.type === "Identifier") {
+      ctx.scopes.declare(id.name as string, value, kind, line);
+    }
+  }
+};
+
+const truthy = (value: EngineValue): boolean => {
+  switch (value.t) {
+    case "undefined":
+    case "null":
+      return false;
+    case "boolean":
+      return value.v;
+    case "number":
+      return value.v !== 0 && !Number.isNaN(value.v);
+    case "string":
+      return value.v.length > 0;
+    default:
+      return true;
+  }
+};
+
+export function* execute(
+  node: AstNode,
+  ctx: EvalContext,
+): Generator<EngineEvent, Completion> {
+  const { line, column } = locationOf(node);
+
+  switch (node.type) {
+    case "File":
+      return yield* execute(node.program as AstNode, ctx);
+
+    case "Program": {
+      hoistVars(node, ctx);
+      for (const statement of (node.body ?? []) as AstNode[]) {
+        const completion = yield* execute(statement, ctx);
+        if (completion.type !== "normal") return completion;
+      }
+      return NORMAL;
+    }
+
+    case "VariableDeclaration":
+      declaration(node, ctx);
+      return NORMAL;
+
+    case "ExpressionStatement":
+      evaluateAll(node.expression as AstNode, ctx);
+      return NORMAL;
+
+    case "BlockStatement": {
+      ctx.scopes.push("block");
+      try {
+        for (const statement of (node.body ?? []) as AstNode[]) {
+          const completion = yield* execute(statement, ctx);
+          if (completion.type !== "normal") return completion;
+        }
+        return NORMAL;
+      } finally {
+        ctx.scopes.pop();
+      }
+    }
+
+    case "IfStatement": {
+      const test = evaluateAll(node.test as AstNode, ctx);
+      const taken = truthy(test);
+      ctx.tracer.emit({
+        type: "branch",
+        line,
+        column,
+        action: taken ? "Branch taken" : "Branch skipped",
+        value: { t: "boolean", v: taken },
+      });
+      const branch = taken ? node.consequent : node.alternate;
+      if (!branch) return NORMAL;
+      return yield* execute(branch as AstNode, ctx);
+    }
+
+    case "ForStatement": {
+      ctx.scopes.push("block");
+      try {
+        if (node.init) {
+          if ((node.init as AstNode).type === "VariableDeclaration")
+            declaration(node.init as AstNode, ctx);
+          else evaluateAll(node.init as AstNode, ctx);
+        }
+        while (!node.test || truthy(evaluateAll(node.test as AstNode, ctx))) {
+          ctx.tick();
+          const completion = yield* execute(node.body as AstNode, ctx);
+          if (completion.type === "break") return NORMAL;
+          if (completion.type === "return" || completion.type === "throw")
+            return completion;
+          if (node.update) evaluateAll(node.update as AstNode, ctx);
+        }
+        return NORMAL;
+      } finally {
+        ctx.scopes.pop();
+      }
+    }
+
+    case "WhileStatement": {
+      while (truthy(evaluateAll(node.test as AstNode, ctx))) {
+        ctx.tick();
+        const completion = yield* execute(node.body as AstNode, ctx);
+        if (completion.type === "break") return NORMAL;
+        if (completion.type === "return" || completion.type === "throw")
+          return completion;
+      }
+      return NORMAL;
+    }
+
+    case "DoWhileStatement": {
+      do {
+        ctx.tick();
+        const completion = yield* execute(node.body as AstNode, ctx);
+        if (completion.type === "break") return NORMAL;
+        if (completion.type === "return" || completion.type === "throw")
+          return completion;
+      } while (truthy(evaluateAll(node.test as AstNode, ctx)));
+      return NORMAL;
+    }
+
+    case "ForOfStatement": {
+      ctx.scopes.push("block");
+      try {
+        const iterable = evaluateAll(node.right as AstNode, ctx);
+        if (iterable.t !== "array") return NORMAL;
+        for (const item of iterable.items) {
+          const left = node.left as AstNode;
+          if (left.type === "VariableDeclaration") {
+            // Each iteration creates a fresh mutable binding (as JS does for `for (const x of …)`).
+            const declarations = (left.declarations ?? []) as AstNode[];
+            const id = declarations[0]?.id as AstNode | undefined;
+            if (id?.type === "Identifier") {
+              ctx.scopes.declare(id.name as string, item, "let", line);
+            }
+          } else if (left.type === "Identifier") {
+            ctx.scopes.assign(left.name as string, item, line);
+          }
+          ctx.tick();
+          const completion = yield* execute(node.body as AstNode, ctx);
+          if (completion.type === "break") return NORMAL;
+          if (completion.type === "return" || completion.type === "throw")
+            return completion;
+        }
+        return NORMAL;
+      } finally {
+        ctx.scopes.pop();
+      }
+    }
+
+    case "BreakStatement":
+      return { type: "break" };
+    case "ContinueStatement":
+      return { type: "continue" };
+    case "ReturnStatement":
+      return {
+        type: "return",
+        value: node.argument
+          ? evaluateAll(node.argument as AstNode, ctx)
+          : UNDEFINED,
+      };
+    case "ThrowStatement":
+      return {
+        type: "throw",
+        value: evaluateAll(node.argument as AstNode, ctx),
+      };
+
+    case "TryStatement": {
+      let completion = yield* execute(node.block as AstNode, ctx);
+      const handler = node.handler as AstNode | null;
+      if (completion.type === "throw" && handler) {
+        ctx.scopes.push("block");
+        try {
+          const param = handler.param as AstNode | null;
+          if (param?.type === "Identifier") {
+            ctx.scopes.declare(
+              param.name as string,
+              completion.value,
+              "let",
+              line,
+            );
+          }
+          completion = yield* execute(handler.body as AstNode, ctx);
+        } finally {
+          ctx.scopes.pop();
+        }
+      }
+      const finalizer = node.finalizer as AstNode | null;
+      if (finalizer) {
+        const finalCompletion = yield* execute(finalizer, ctx);
+        if (finalCompletion.type !== "normal") return finalCompletion;
+      }
+      return completion;
+    }
+
+    case "FunctionDeclaration": {
+      const id = node.id as AstNode;
+      ctx.scopes.declare(
+        id.name as string,
+        {
+          t: "function",
+          name: id.name as string,
+          arity: ((node.params ?? []) as AstNode[]).length,
+        },
+        "function" as "var",
+        line,
+      );
+      return NORMAL;
+    }
+
+    default:
+      return NORMAL;
+  }
+}
+
+/** Drain a statement/program generator to its completion. */
+export function executeAll(node: AstNode, ctx: EvalContext): Completion {
+  const generator = execute(node, ctx);
+  let step = generator.next();
+  while (!step.done) step = generator.next();
+  return step.value;
+}

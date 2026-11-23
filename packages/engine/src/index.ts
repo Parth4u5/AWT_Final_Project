@@ -4,6 +4,8 @@ export type { Ast, ParseResult } from "./parser";
 export { parse } from "./parser";
 export { ScopeChain } from "./scopes";
 export { fromEngineValue, toEngineValue } from "./serializer";
+export type { Completion } from "./statements";
+export { execute, executeAll } from "./statements";
 export { Tracer } from "./tracer";
 export type {
   AssignInstruction,
