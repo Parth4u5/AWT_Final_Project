@@ -1,0 +1,10 @@
+{
+  "factorial": { "output": [{ "t": "number", "v": 120 }] },
+  "closure": {
+    "output": [
+      { "t": "number", "v": 1 },
+      { "t": "number", "v": 2 }
+    ]
+  },
+  "loops": { "output": [{ "t": "number", "v": 6 }] }
+}
