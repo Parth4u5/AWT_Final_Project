@@ -1,3 +1,5 @@
+export type { Ast, ParseResult } from "./parser";
+export { parse } from "./parser";
 export { fromEngineValue, toEngineValue } from "./serializer";
 export { Tracer } from "./tracer";
 export type {
