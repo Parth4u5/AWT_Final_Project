@@ -1,6 +1,8 @@
 export { builtins, callBuiltin } from "./builtins";
 export type { EvalContext } from "./expressions";
 export { evaluate, evaluateAll } from "./expressions";
+export type { GradeResult, TestAssertion } from "./grader";
+export { grade } from "./grader";
 export type { RunContext, RunOptions } from "./interpreter";
 export { createContext, interpret, run } from "./interpreter";
 export type { Ast, ParseResult } from "./parser";
