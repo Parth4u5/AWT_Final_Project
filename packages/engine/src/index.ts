@@ -1,3 +1,4 @@
+export { builtins, callBuiltin } from "./builtins";
 export type { EvalContext } from "./expressions";
 export { evaluate, evaluateAll } from "./expressions";
 export type { RunContext, RunOptions } from "./interpreter";

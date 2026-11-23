@@ -1,3 +1,4 @@
+import { builtins, callBuiltin } from "./builtins";
 import { type EvalContext, evaluate } from "./expressions";
 import { parse } from "./parser";
 import { ScopeChain } from "./scopes";
@@ -42,10 +43,14 @@ function* callFunction(
   args: EngineValue[],
   line: number,
   column: number,
+  receiver?: EngineValue | undefined,
 ): Generator<EngineEvent, EngineValue> {
   if (callee.t !== "function") throw new TypeError("Value is not callable");
   const fn = ctx.functions.get(callee.name);
-  if (!fn) return UNDEFINED; // builtins are installed by the sandbox layer
+  if (!fn) {
+    const builtinResult = yield* callBuiltin(callee.name, args, ctx, receiver);
+    return builtinResult ?? UNDEFINED;
+  }
 
   const previousScopes = ctx.scopes;
   // Share the captured scope so closures mutate persistent state across calls.
@@ -140,13 +145,13 @@ export function createContext(options: RunOptions = {}): RunContext {
     events,
     output: [],
     stack: [],
-    globals: options.globals ?? {},
+    globals: { ...builtins, ...(options.globals ?? {}) },
     functions: new Map(),
     steps: 0,
     maxSteps: options.maxSteps ?? 100_000,
     deadline: Date.now() + timeoutMs,
-    call: (callee, args, line, column) =>
-      callFunction(ctx, callee, args, line, column),
+    call: (callee, args, line, column, receiver) =>
+      callFunction(ctx, callee, args, line, column, receiver),
     tick: () => {
       ctx.steps += 1;
       if (ctx.steps > ctx.maxSteps || Date.now() > ctx.deadline) {

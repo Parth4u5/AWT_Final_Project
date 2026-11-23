@@ -17,6 +17,7 @@ export interface EvalContext {
     args: EngineValue[],
     line: number,
     column: number,
+    receiver?: EngineValue | undefined,
   ) => Generator<EngineEvent, EngineValue>;
   tick: () => void;
 }
@@ -25,16 +26,26 @@ const host = (value: EngineValue): unknown => fromEngineValue(value);
 const tagged = (value: unknown): EngineValue => toEngineValue(value);
 
 const propertyKey = (node: AstNode, ctx: EvalContext): string => {
+  const keyNode = (node.property ?? node.key) as AstNode | undefined;
   if (node.computed === true) {
-    const key = evaluateAll(node.key as AstNode, ctx);
+    const key = evaluateAll(keyNode!, ctx);
     return String(host(key));
   }
-  const key = node.key as AstNode;
+  const key = keyNode!;
   if (key.type === "Identifier") return key.name as string;
   if (key.type === "StringLiteral" || key.type === "NumericLiteral") {
     return String(key.value);
   }
   return String(key.type);
+};
+
+const memberValue = (object: EngineValue, key: string): EngineValue => {
+  if (object.t === "object") return object.entries[key] ?? { t: "undefined" };
+  if (object.t === "array")
+    return tagged(([] as unknown as Record<string, unknown>)[key]);
+  if (object.t === "string")
+    return tagged(("" as unknown as Record<string, unknown>)[key]);
+  return { t: "undefined" };
 };
 
 function* evaluate(
@@ -201,13 +212,26 @@ function* evaluate(
         break;
       }
       const key = propertyKey(node, ctx);
-      const record = objectValue as Record<string, unknown>;
-      result = record == null ? { t: "undefined" } : tagged(record[key]);
+      result =
+        objectValue == null ? { t: "undefined" } : memberValue(object, key);
       break;
     }
     case "CallExpression":
     case "OptionalCallExpression": {
-      const callee = yield* evaluate(node.callee as AstNode, ctx);
+      const calleeNode = node.callee as AstNode;
+      let receiver: EngineValue | undefined;
+      let callee: EngineValue;
+      if (
+        calleeNode.type === "MemberExpression" ||
+        calleeNode.type === "OptionalMemberExpression"
+      ) {
+        receiver = yield* evaluate(calleeNode.object as AstNode, ctx);
+        const key = propertyKey(calleeNode, ctx);
+        callee =
+          receiver == null ? { t: "undefined" } : memberValue(receiver, key);
+      } else {
+        callee = yield* evaluate(calleeNode, ctx);
+      }
       if (callee.t === "undefined" && node.type === "OptionalCallExpression") {
         result = { t: "undefined" };
         break;
@@ -221,7 +245,7 @@ function* evaluate(
         }
         args.push(yield* evaluate(argument, ctx));
       }
-      result = yield* ctx.call(callee, args, line, column);
+      result = yield* ctx.call(callee, args, line, column, receiver);
       break;
     }
     case "AssignmentExpression": {
