@@ -1,6 +1,17 @@
+import { fromEngineValue } from "./serializer";
 import type { EngineValue, ProgramResult, SimulateResult, Step } from "./types";
 
-const display = (value: EngineValue): string => {
+const plainVariables = (event: {
+  scope?: { variables: Record<string, EngineValue> } | undefined;
+}): Record<string, unknown> => {
+  const variables: Record<string, unknown> = {};
+  for (const [name, value] of Object.entries(event.scope?.variables ?? {})) {
+    variables[name] = fromEngineValue(value);
+  }
+  return variables;
+};
+
+export const displayValue = (value: EngineValue): string => {
   switch (value.t) {
     case "undefined":
       return "undefined";
@@ -14,6 +25,7 @@ const display = (value: EngineValue): string => {
       return `[Function ${value.name}]`;
     case "array":
     case "object":
+    case "date":
       return JSON.stringify(value);
     default:
       return String(value.v);
@@ -23,30 +35,23 @@ const display = (value: EngineValue): string => {
 /** Convert the rich event stream into the legacy {steps, logs} UI shape. */
 export function toLegacySteps(result: ProgramResult): SimulateResult {
   const steps: Step[] = [];
+  const logs: string[] = [];
 
   for (const event of result.events) {
+    const variables = plainVariables(event);
     if (event.type === "declare" || event.type === "assign") {
-      steps.push({
-        line: event.line,
-        action: event.action,
-        variables: event.scope?.variables ?? {},
-      });
+      steps.push({ line: event.line, action: event.action, variables });
+      const name = event.variable ?? "";
+      logs.push(
+        `Line ${event.line}: ${name} = ${displayValue(event.value ?? { t: "undefined" })}`,
+      );
     } else if (event.type === "log") {
-      steps.push({
-        line: event.line,
-        action: "Console output",
-        variables: event.scope?.variables ?? {},
-      });
+      steps.push({ line: event.line, action: "Console output", variables });
+      logs.push(
+        `Line ${event.line}: console.log -> ${displayValue(event.value ?? { t: "undefined" })}`,
+      );
     }
   }
-
-  const callLine =
-    result.events.find((event) => event.action.includes("CallExpression"))
-      ?.line ?? 1;
-
-  const logs = result.output.map(
-    (value) => `Line ${callLine}: console.log -> ${display(value)}`,
-  );
 
   return { steps, logs };
 }

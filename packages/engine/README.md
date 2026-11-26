@@ -43,9 +43,9 @@ The parser flags these with an explicit "not supported by the engine" error.
 
 ## Published deviations from real JavaScript
 
-- `Date` is read-only and frozen — `new Date()` returns an ISO string value.
-- `Math.random` is not provided; `Date.now` does not exist.
-- Object integer-key ordering is normalised (insertion order is preserved).
+- `Date` is read-only and frozen — `new Date()` returns a tagged `{ t: "date", v: iso }` value.
+- `Math.random` is not provided; `Date.now` is not exposed to sandboxed programs. The driver uses host `Date.now()` internally only to enforce the 5s timeout.
+- Object entries are a plain JS object, so V8's integer-key-first ordering still applies; the engine does not normalise it.
 - Loose equality (`==`, `!=`) uses the host operator on serialised values.
 - Throw statements are reported through `ProgramResult.error` rather than crashing.
 - The step budget (100,000 events) and timeout (5s) bound runaway programs.

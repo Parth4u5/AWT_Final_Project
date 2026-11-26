@@ -26,7 +26,7 @@ decisions are worth recording because they traded short-term convenience for lat
   `tsc --emitDeclarationOnly`, giving the packages a real distribution contract without slowing the loop.
 - **Characterization before correction.** The legacy regex engine is locked by tests that assert its exact
   quirks — a failed evaluation returns the expression text, control flow becomes a `noop`, and an empty
-  source yields empty `steps`/`logs`. Those tests make the eventual Phase 2 engine replacement a deliberate
+  source yields empty `steps`/`logs`. Those tests made the Phase 2 engine replacement a deliberate
   change rather than an accidental one.
 
 What did **not** change: routes, status codes, error strings, the browser UI, and the anonymous behaviour.

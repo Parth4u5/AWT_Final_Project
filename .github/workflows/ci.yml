@@ -129,9 +129,13 @@ jobs:
       # See docs/BUILD_LIST.md §1.5 and the Phase 1 gate in §2.
       # Phase 1 task 1.8 landed real tests; `--passWithNoTests` was removed from
       # all four package manifests so an empty test suite fails CI again.
-      # TODO(Phase 2): raise coverage thresholds via @vitest/coverage-v8.
+      # Coverage is gated by the Engine coverage gate step (statements/lines ≥ 90%).
       - name: Test
         run: pnpm test
+
+      # Enforces the published engine coverage number (statements/lines ≥ 90%).
+      - name: Engine coverage gate
+        run: pnpm test:coverage
 
       # Seed idempotency (Review Focus #5): pure unit test, needs no Mongo.
       - name: Seed idempotency test

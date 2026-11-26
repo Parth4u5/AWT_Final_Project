@@ -10,7 +10,7 @@ control flow rendered as a live graph you can scrub, step, and break on.
 
 > **Status: Phase 2 engine complete; the UI still uses the legacy simulator.** `packages/engine` now has a
 > real AST interpreter with closures, recursion, control flow, a sandbox, builtins, a grader and a typed
-> event stream (63 tests, 90.67% coverage). The workspace UI is intentionally unchanged until Phase 3 wires
+> event stream (66 tests, 92.15% statement/line coverage — gated at ≥90% in CI; branch coverage is reported but not gated). The workspace UI is intentionally unchanged until Phase 3 wires
 > it directly to the event stream. Human-owned gates remain: credential rotation (Task 0), the Vercel API
 > deploy, and live Mongo checks needing Docker. See [docs/RUNBOOK.md](./docs/RUNBOOK.md).
 
@@ -24,7 +24,7 @@ Be honest about the current state: this is a foundation, not a finished product.
 | Strict TypeScript apps + contracts    | ✅ `strict`, zero `any`, shared Zod `z.infer`                                   | Phase 1 (done) |
 | Typed API client + engine tests       | ✅ 6 web + 3 API + 3 shared tests; 2 compile-time type assertions (`typecheck`) | Phase 1 (done) |
 | Local MongoDB + seed                  | ✅ Present, unit-tested (live check needs Docker)                               | Phase 0 (done) |
-| Engine (AST interpreter + events)     | ✅ Implemented in `packages/engine`, 63 tests / 90.67% coverage                 | Phase 2 (done) |
+| Engine (AST interpreter + events)     | ✅ `packages/engine`, 66 tests, 92.15% statements/lines (≥90% CI gate)          | Phase 2 (done) |
 | Step-by-step execution UI             | ❌ Workspace still uses the legacy simulator; event-stream UI lands in Phase 3  | Phase 3        |
 | Loops and conditions                  | ✅ Engine supports them; UI wiring pending                                      | Phase 2/3      |
 | Function call tracking / call stack   | ✅ Engine emits call/return events; UI wiring pending                           | Phase 2/3      |

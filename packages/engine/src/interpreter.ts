@@ -2,7 +2,7 @@ import { builtins, callBuiltin } from "./builtins";
 import { type EvalContext, evaluate } from "./expressions";
 import { parse } from "./parser";
 import { ScopeChain } from "./scopes";
-import { execute } from "./statements";
+import { execute, hoistVars } from "./statements";
 import { Tracer } from "./tracer";
 import type {
   EngineError,
@@ -27,15 +27,14 @@ export interface RunContext extends EvalContext {
   deadline: number;
 }
 
-const asEngineError = (error: unknown): EngineError => {
-  if (error instanceof Error) {
-    return {
-      name: error.name,
-      message: error.message,
-    };
-  }
-  return { name: "Error", message: String(error) };
-};
+const asEngineError = (
+  error: unknown,
+  location?: { line: number; column: number },
+): EngineError => ({
+  name: error instanceof Error ? error.name : "Error",
+  message: error instanceof Error ? error.message : String(error),
+  ...(location ?? {}),
+});
 
 function* callFunction(
   ctx: RunContext,
@@ -48,6 +47,17 @@ function* callFunction(
   if (callee.t !== "function") throw new TypeError("Value is not callable");
   const fn = ctx.functions.get(callee.name);
   if (!fn) {
+    if (callee.name.startsWith("console.")) {
+      ctx.tracer.emit({
+        type: "log",
+        line,
+        column,
+        action: "Console output",
+        value: args[0],
+        scope: ctx.scopes.snapshot(),
+        stack: ctx.stack.slice(),
+      });
+    }
     const builtinResult = yield* callBuiltin(callee.name, args, ctx, receiver);
     return builtinResult ?? UNDEFINED;
   }
@@ -56,6 +66,7 @@ function* callFunction(
   // Share the captured scope so closures mutate persistent state across calls.
   ctx.scopes = fn.closure;
   ctx.scopes.push("function");
+  hoistVars(fn.node.body as AstNode, ctx);
 
   try {
     const params = (fn.node.params ?? []) as AstNode[];
@@ -141,6 +152,7 @@ export function createContext(options: RunOptions = {}): RunContext {
   const timeoutMs = options.timeoutMs ?? 5000;
 
   const ctx: RunContext = {
+    location: { line: 1, column: 0 },
     scopes,
     tracer,
     events,
@@ -156,8 +168,13 @@ export function createContext(options: RunOptions = {}): RunContext {
     tick: () => {
       ctx.steps += 1;
       if (ctx.steps > ctx.maxSteps || Date.now() > ctx.deadline) {
-        const error = new Error("Execution limit reached");
+        const error = new Error("Execution limit reached") as Error & {
+          line?: number | undefined;
+          column?: number | undefined;
+        };
         error.name = "ExecutionLimitError";
+        error.line = ctx.location?.line;
+        error.column = ctx.location?.column;
         throw error;
       }
     },
@@ -195,12 +212,12 @@ export function* interpret(
       });
     }
   } catch (caught) {
-    error = asEngineError(caught);
-    const line = locationOf(ast).line;
+    error = asEngineError(caught, ctx.location);
+    const line = error.line ?? locationOf(ast).line;
     ctx.tracer.emit({
       type: "error",
       line,
-      column: 0,
+      column: error.column ?? 0,
       action: error.message,
       value: { t: "error", name: error.name, message: error.message },
     });

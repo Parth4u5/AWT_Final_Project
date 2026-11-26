@@ -19,7 +19,7 @@ const functionLike = new Set([
 ]);
 
 /** Collect `var` names in a function body (excluding nested functions). */
-const hoistVars = (node: AstNode, ctx: EvalContext): void => {
+export const hoistVars = (node: AstNode, ctx: EvalContext): void => {
   if (functionLike.has(node.type) && node !== undefined) return;
   if (node.type === "VariableDeclaration" && node.kind === "var") {
     for (const declarator of (node.declarations ?? []) as AstNode[]) {
@@ -181,6 +181,7 @@ export function* execute(
   ctx: EvalContext,
 ): Generator<EngineEvent, Completion> {
   const { line, column } = locationOf(node);
+  ctx.location = { line, column };
 
   switch (node.type) {
     case "File":
@@ -315,10 +316,14 @@ export function* execute(
               JSON.stringify(discriminant),
         ) ?? cases.find((entry) => entry.test == null);
       if (!matched) return NORMAL;
-      for (const statement of (matched.consequent ?? []) as AstNode[]) {
-        const completion = yield* execute(statement, ctx);
-        if (completion.type === "break") return NORMAL;
-        if (completion.type !== "normal") return completion;
+      const startIndex = cases.indexOf(matched);
+      // JS switch falls through subsequent cases until break/return/throw.
+      for (let index = startIndex; index < cases.length; index += 1) {
+        for (const statement of (cases[index]!.consequent ?? []) as AstNode[]) {
+          const completion = yield* execute(statement, ctx);
+          if (completion.type === "break") return NORMAL;
+          if (completion.type !== "normal") return completion;
+        }
       }
       return NORMAL;
     }

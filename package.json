@@ -12,6 +12,7 @@
     "typecheck:vercel": "pnpm --filter @jsflow/api exec tsc --noEmit -p tsconfig.vercel.json",
     "lint": "turbo run lint",
     "test": "turbo run test",
+    "test:coverage": "pnpm --filter @jsflow/engine exec vitest run --coverage",
     "test:seed": "vitest run scripts/seed.test.ts scripts/seed-upsert.test.ts",
     "check:docs": "node scripts/check-docs.mjs",
     "check:workspace": "node scripts/check-workspace.mjs",

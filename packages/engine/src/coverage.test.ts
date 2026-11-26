@@ -132,6 +132,23 @@ describe("statement and expression edge branches", () => {
     expect(thrown.error?.message).toBe("no");
   });
 
+  it("hoists var inside functions and falls through switch cases", () => {
+    const hoisted = run("function f() { console.log(x); var x = 1; } f();");
+    expect(hoisted.error).toBeUndefined();
+    expect(hoisted.output[0]).toEqual({ t: "undefined" });
+
+    const fallthrough = run(
+      "let x = 0; switch (1) { case 1: x++; case 2: x++; break; }",
+    );
+    expect(fallthrough.globals["x"]).toEqual({ t: "number", v: 2 });
+  });
+
+  it("attaches a location to execution-limit errors", () => {
+    const limited = run("while (true) { console.log(1); }", { maxSteps: 50 });
+    expect(limited.error?.name).toBe("ExecutionLimitError");
+    expect(limited.error?.line).toBeGreaterThan(0);
+  });
+
   it("covers more builtin methods", () => {
     const result = run(`
       let a = Math.min(3, 1), b = Math.abs(-2), c = Math.floor(2.9), d = Math.ceil(2.1);

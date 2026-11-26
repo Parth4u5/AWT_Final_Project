@@ -2,9 +2,15 @@ import { ScopeChain } from "./scopes";
 import { fromEngineValue, toEngineValue } from "./serializer";
 import type { Tracer } from "./tracer";
 import type { CallFrame, EngineEvent, EngineValue } from "./types";
-import { type AstNode, locationOf, type UserFunction } from "./types-internal";
+import {
+  type AstNode,
+  locationOf,
+  type SourceLocation,
+  type UserFunction,
+} from "./types-internal";
 
 export interface EvalContext {
+  location?: SourceLocation | undefined;
   scopes: ScopeChain;
   tracer: Tracer;
   events: EngineEvent[];
@@ -59,6 +65,7 @@ function* evaluate(
   ctx: EvalContext,
 ): Generator<EngineEvent, EngineValue> {
   const { line, column } = locationOf(node);
+  ctx.location = { line, column };
   let result: EngineValue;
 
   switch (node.type) {
@@ -268,6 +275,7 @@ function* evaluate(
             action: `Set ${name}`,
             variable: name,
             value: right,
+            scope: ctx.scopes.snapshot(),
           });
         } else if (
           typeof node.operator === "string" &&
