@@ -1,10 +1,189 @@
 {
-  "factorial": { "output": [{ "t": "number", "v": 120 }] },
-  "closure": {
+  "factorial": {
     "output": [
-      { "t": "number", "v": 1 },
-      { "t": "number", "v": 2 }
+      {
+        "t": "number",
+        "v": 120
+      }
     ]
   },
-  "loops": { "output": [{ "t": "number", "v": 6 }] }
+  "closure": {
+    "output": [
+      {
+        "t": "number",
+        "v": 1
+      },
+      {
+        "t": "number",
+        "v": 2
+      }
+    ]
+  },
+  "loops": {
+    "output": [
+      {
+        "t": "number",
+        "v": 6
+      }
+    ]
+  },
+  "add": {
+    "output": [
+      {
+        "t": "number",
+        "v": 3
+      }
+    ]
+  },
+  "subtract": {
+    "output": [
+      {
+        "t": "number",
+        "v": 6
+      }
+    ]
+  },
+  "multiply": {
+    "output": [
+      {
+        "t": "number",
+        "v": 21
+      }
+    ]
+  },
+  "divide": {
+    "output": [
+      {
+        "t": "number",
+        "v": 5
+      }
+    ]
+  },
+  "modulo": {
+    "output": [
+      {
+        "t": "number",
+        "v": 2
+      }
+    ]
+  },
+  "power": {
+    "output": [
+      {
+        "t": "number",
+        "v": 32
+      }
+    ]
+  },
+  "compare": {
+    "output": [
+      {
+        "t": "boolean",
+        "v": true
+      }
+    ]
+  },
+  "equality": {
+    "output": [
+      {
+        "t": "boolean",
+        "v": true
+      }
+    ]
+  },
+  "logical": {
+    "output": [
+      {
+        "t": "boolean",
+        "v": false
+      }
+    ]
+  },
+  "ternary": {
+    "output": [
+      {
+        "t": "number",
+        "v": 10
+      }
+    ]
+  },
+  "typeof": {
+    "output": [
+      {
+        "t": "string",
+        "v": "number"
+      }
+    ]
+  },
+  "template": {
+    "output": [
+      {
+        "t": "string",
+        "v": "x2"
+      }
+    ]
+  },
+  "array": {
+    "output": [
+      {
+        "t": "number",
+        "v": 3
+      }
+    ]
+  },
+  "object": {
+    "output": [
+      {
+        "t": "number",
+        "v": 1
+      }
+    ]
+  },
+  "nullish": {
+    "output": [
+      {
+        "t": "number",
+        "v": 8
+      }
+    ]
+  },
+  "optional": {
+    "output": [
+      {
+        "t": "undefined"
+      }
+    ]
+  },
+  "math": {
+    "output": [
+      {
+        "t": "number",
+        "v": 9
+      }
+    ]
+  },
+  "string": {
+    "output": [
+      {
+        "t": "string",
+        "v": "AB"
+      }
+    ]
+  },
+  "number": {
+    "output": [
+      {
+        "t": "number",
+        "v": 21
+      }
+    ]
+  },
+  "nested": {
+    "output": [
+      {
+        "t": "number",
+        "v": 21
+      }
+    ]
+  }
 }
