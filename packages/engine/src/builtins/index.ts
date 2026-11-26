@@ -120,7 +120,7 @@ export function* callBuiltin(
   }
 
   if (name.startsWith("Object.")) {
-    const source = (args[0]?.t === "object" ? args[0].entries : {}) as Record<
+    const source = host(args[0] ?? { t: "undefined" }) as Record<
       string,
       unknown
     >;

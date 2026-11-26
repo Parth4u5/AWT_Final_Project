@@ -90,8 +90,8 @@ for (const stale of staleClaims) {
 }
 // Stable machine-readable marker — prose can be reworded without breaking CI.
 assert.ok(
-  readme.includes("<!-- status: phase-1-complete -->"),
-  "README must carry the phase-1-complete status marker",
+  readme.includes("<!-- status: phase-2-engine-complete -->"),
+  "README must carry the phase-2-engine-complete status marker",
 );
 
 console.log(

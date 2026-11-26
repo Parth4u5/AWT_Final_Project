@@ -103,15 +103,16 @@ function* callFunction(
           break;
         }
         if (completion.type === "throw") {
-          value = completion.value;
-          ctx.tracer.emit({
-            type: "error",
-            line,
-            column,
-            action: "Thrown value",
-            value,
-          });
-          break;
+          const thrown = completion.value;
+          const error = new Error(
+            thrown.t === "error"
+              ? thrown.message
+              : thrown.t === "string"
+                ? thrown.v
+                : thrown.t,
+          );
+          error.name = thrown.t === "error" ? thrown.name : "Error";
+          throw error;
         }
       }
     } else {

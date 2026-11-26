@@ -1,6 +1,6 @@
 # JS Flow Visualizer
 
-<!-- status: phase-1-complete -->
+<!-- status: phase-2-engine-complete -->
 
 [![CI](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
@@ -8,12 +8,11 @@
 A learning tool that aims to show JavaScript code executing step by step — the call stack, scope, and
 control flow rendered as a live graph you can scrub, step, and break on.
 
-> **Status: Phase 1 complete; the engine lands in Phase 2.** The app now lives in `apps/web` and `apps/api`
-> as strict TypeScript, with shared Zod contracts, a typed API client, and characterization tests that lock
-> the legacy engine's exact behaviour. Tasks 1, 9 and 10 of Phase 0 are also complete. Two gates remain red
-> for the human owner: the credential rotation (Task 0 — git history still contains the leaked URI) and the
-> Vercel preview deploy; live Mongo checks also need Docker. See [docs/RUNBOOK.md](./docs/RUNBOOK.md).
-> The visualizer engine is **not built yet** — see [What works today](#what-works-today).
+> **Status: Phase 2 engine complete; the UI still uses the legacy simulator.** `packages/engine` now has a
+> real AST interpreter with closures, recursion, control flow, a sandbox, builtins, a grader and a typed
+> event stream (63 tests, 90.67% coverage). The workspace UI is intentionally unchanged until Phase 3 wires
+> it directly to the event stream. Human-owned gates remain: credential rotation (Task 0), the Vercel API
+> deploy, and live Mongo checks needing Docker. See [docs/RUNBOOK.md](./docs/RUNBOOK.md).
 
 ## What works today
 
@@ -25,10 +24,11 @@ Be honest about the current state: this is a foundation, not a finished product.
 | Strict TypeScript apps + contracts    | ✅ `strict`, zero `any`, shared Zod `z.infer`                                   | Phase 1 (done) |
 | Typed API client + engine tests       | ✅ 6 web + 3 API + 3 shared tests; 2 compile-time type assertions (`typecheck`) | Phase 1 (done) |
 | Local MongoDB + seed                  | ✅ Present, unit-tested (live check needs Docker)                               | Phase 0 (done) |
-| Step-by-step execution                | ❌ Not implemented                                                              | Phase 2        |
-| Loops and conditions                  | ❌ Not implemented                                                              | Phase 2        |
-| Function call tracking / call stack   | ❌ Not implemented                                                              | Phase 2        |
-| Scopes, closures, replay, breakpoints | ❌ Not implemented                                                              | Phase 2        |
+| Engine (AST interpreter + events)     | ✅ Implemented in `packages/engine`, 63 tests / 90.67% coverage                 | Phase 2 (done) |
+| Step-by-step execution UI             | ❌ Workspace still uses the legacy simulator; event-stream UI lands in Phase 3  | Phase 3        |
+| Loops and conditions                  | ✅ Engine supports them; UI wiring pending                                      | Phase 2/3      |
+| Function call tracking / call stack   | ✅ Engine emits call/return events; UI wiring pending                           | Phase 2/3      |
+| Scopes, closures, replay, breakpoints | ✅ Generator interpreter supports pause/resume; UI wiring pending               | Phase 2/3      |
 | CodeMirror editor + flow graph        | ❌ Not implemented                                                              | Phase 3        |
 | Accounts, saved sessions, sharing     | ❌ Not implemented                                                              | Phases 4–5     |
 | AI tutor                              | ❌ Not implemented                                                              | Phase 6        |
