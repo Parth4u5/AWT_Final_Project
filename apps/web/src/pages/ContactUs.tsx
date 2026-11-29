@@ -1,4 +1,5 @@
 import { type ChangeEvent, type FormEvent, useState } from "react";
+import { toast } from "sonner";
 
 const ContactUs = () => {
   const [form, setForm] = useState({
@@ -17,11 +18,11 @@ const ContactUs = () => {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!form.name || !form.email || !form.message) {
-      alert("Please fill all fields before submitting.");
+      toast("Please fill all fields before submitting.");
       return;
     }
 
-    alert("Thanks for contacting us. We received your message.");
+    toast("Thanks for contacting us. We received your message.");
     setForm({ name: "", email: "", message: "" });
   };
 

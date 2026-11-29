@@ -1,4 +1,5 @@
 import { type FormEvent, useState } from "react";
+import { toast } from "sonner";
 
 import {
   createExampleApi,
@@ -7,6 +8,7 @@ import {
   fetchExamplesApi,
   fetchUsersApi,
 } from "../api/Examplesapi";
+import { useConfirm } from "../components/ui/confirm-context";
 import type { AdminExample, AdminUser } from "../types";
 
 interface AdminDashboardProps {
@@ -17,6 +19,7 @@ const messageOf = (error: unknown, fallback: string): string =>
   error instanceof Error ? error.message : fallback;
 
 const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
+  const confirm = useConfirm();
   void darkMode;
   const [users, setUsers] = useState<AdminUser[]>([]);
   const [examples, setExamples] = useState<AdminExample[]>([]);
@@ -35,7 +38,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
       setUsers(usersData);
       setExamples(examplesData);
     } catch (error) {
-      alert(messageOf(error, "Failed to load admin data"));
+      toast(messageOf(error, "Failed to load admin data"));
     } finally {
       setLoading(false);
     }
@@ -49,23 +52,23 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
   }
 
   const handleDeleteUser = async (id: string) => {
-    if (confirm("Are you sure you want to delete this user?")) {
+    if (await confirm("Are you sure you want to delete this user?")) {
       try {
         await deleteUserApi(id);
         setUsers((prev) => prev.filter((user) => user._id !== id));
       } catch (error) {
-        alert(messageOf(error, "Failed to delete user"));
+        toast(messageOf(error, "Failed to delete user"));
       }
     }
   };
 
   const handleDeleteExample = async (id: string) => {
-    if (confirm("Are you sure you want to delete this example?")) {
+    if (await confirm("Are you sure you want to delete this example?")) {
       try {
         await deleteExampleApi(id);
         setExamples((prev) => prev.filter((ex) => ex._id !== id));
       } catch (error) {
-        alert(messageOf(error, "Failed to delete example"));
+        toast(messageOf(error, "Failed to delete example"));
       }
     }
   };
@@ -74,7 +77,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
     e.preventDefault();
 
     if (!newExample.title.trim() || !newExample.code.trim()) {
-      alert("Title and code are required");
+      toast("Title and code are required");
       return;
     }
 
@@ -82,9 +85,9 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
       const created = await createExampleApi(newExample);
       setExamples((prev) => [created, ...prev]);
       setNewExample({ title: "", code: "" });
-      alert("Example created successfully!");
+      toast("Example created successfully!");
     } catch (error) {
-      alert(messageOf(error, "Failed to create example"));
+      toast(messageOf(error, "Failed to create example"));
     }
   };
 

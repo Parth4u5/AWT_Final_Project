@@ -1,5 +1,6 @@
 import { type ChangeEvent, type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import { loginUser } from "../utils/auth";
 
@@ -31,14 +32,14 @@ const Login = ({ darkMode }: LoginProps) => {
       const data = await loginUser(formData);
 
       if (data.message === "Login successful") {
-        alert("Login success");
+        toast("Login success");
         navigate(data.user?.role === "admin" ? "/admin" : "/dashboard");
       } else {
-        alert(data.message);
+        toast(data.message);
       }
     } catch (error) {
       console.error(error);
-      alert(error instanceof Error ? error.message : "Something went wrong");
+      toast(error instanceof Error ? error.message : "Something went wrong");
     }
   };
 

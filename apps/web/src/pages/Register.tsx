@@ -1,5 +1,6 @@
 import { type ChangeEvent, type FormEvent, useState } from "react";
 import { useNavigate } from "react-router";
+import { toast } from "sonner";
 
 import { registerUser } from "../utils/auth";
 
@@ -32,7 +33,7 @@ const Register = ({ darkMode }: RegisterProps) => {
     e.preventDefault();
 
     if (!formData.name || !formData.email || !formData.password) {
-      alert("All fields are required");
+      toast("All fields are required");
       return;
     }
 
@@ -42,14 +43,14 @@ const Register = ({ darkMode }: RegisterProps) => {
       const data = await registerUser(formData);
 
       if (data.message === "User registered successfully") {
-        alert(data.message);
+        toast(data.message);
         navigate("/login");
       } else {
-        alert(data.message || "Registration failed");
+        toast(data.message || "Registration failed");
       }
     } catch (error) {
       console.error(error);
-      alert(error instanceof Error ? error.message : "Something went wrong");
+      toast(error instanceof Error ? error.message : "Something went wrong");
     } finally {
       setLoading(false);
     }
