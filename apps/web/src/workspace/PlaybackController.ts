@@ -7,6 +7,7 @@ export const SPEEDS: PlaybackSpeed[] = [0.25, 0.5, 1, 2, 4, "instant"];
 export interface PlaybackState {
   cursor: number;
   events: EngineEvent[];
+  current: EngineEvent | undefined;
   result: ProgramResult | null;
   playing: boolean;
   speed: PlaybackSpeed;
@@ -19,6 +20,7 @@ export class PlaybackController {
   private state: PlaybackState = {
     cursor: 0,
     events: [],
+    current: undefined,
     result: null,
     playing: false,
     speed: 1,
@@ -52,6 +54,7 @@ export class PlaybackController {
     this.state = {
       cursor: 0,
       events: result.events,
+      current: result.events[0],
       result,
       playing: false,
       speed: this.state.speed,
@@ -62,12 +65,14 @@ export class PlaybackController {
   step(delta = 1): void {
     const max = Math.max(0, this.state.events.length - 1);
     this.state.cursor = Math.min(max, Math.max(0, this.state.cursor + delta));
+    this.state.current = this.state.events[this.state.cursor];
     this.emit();
   }
 
   seek(index: number): void {
     const max = Math.max(0, this.state.events.length - 1);
     this.state.cursor = Math.min(max, Math.max(0, index));
+    this.state.current = this.state.events[this.state.cursor];
     this.emit();
   }
 
@@ -92,6 +97,7 @@ export class PlaybackController {
   reset(): void {
     this.stop();
     this.state.cursor = 0;
+    this.state.current = this.state.events[0];
     this.emit();
   }
 

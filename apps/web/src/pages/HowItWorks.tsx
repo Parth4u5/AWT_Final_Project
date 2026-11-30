@@ -3,7 +3,7 @@ const HowItWorks = () => {
     {
       title: "1) Parse Your Code",
       description:
-        "Your JavaScript is split line by line. Empty lines and comments are ignored so the engine can focus on meaningful instructions.",
+        "Your JavaScript is parsed into a real syntax tree. The workspace interpreter understands loops, functions, closures and scopes — and flags constructs it cannot run.",
     },
     {
       title: "2) Detect Operations",
