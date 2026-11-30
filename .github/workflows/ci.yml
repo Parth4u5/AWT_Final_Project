@@ -199,3 +199,6 @@ jobs:
       # See docs/BUILD_LIST.md §4.1 "Quality gates" and §1.6.
       - name: Build
         run: pnpm build
+
+      - name: Bundle size budget
+        run: pnpm size

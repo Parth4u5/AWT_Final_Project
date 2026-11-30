@@ -46,6 +46,7 @@ catalog:
   'fast-check': ^4
   'expect-type': ^1
   'size-limit': ^11
+  '@size-limit/preset-app': ^11
   '@lhci/cli': ^0.14
   'tsx': ^4
   'concurrently': ^9

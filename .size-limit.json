@@ -1,0 +1,7 @@
+[
+  {
+    "name": "jsflow web client (initial bundle)",
+    "path": "apps/web/build/client/assets/entry.client-*.js",
+    "limit": "300 kB"
+  }
+]
