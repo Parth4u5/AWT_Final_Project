@@ -33,7 +33,12 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
   return (
     <ConfirmContext.Provider value={value}>
       {children}
-      <AlertDialog.Root open={pending !== null}>
+      <AlertDialog.Root
+        open={pending !== null}
+        onOpenChange={(open) => {
+          if (!open) finish(false);
+        }}
+      >
         <AlertDialog.Portal>
           <AlertDialog.Overlay className="fixed inset-0 bg-black/50" />
           <AlertDialog.Content className="rounded-card fixed top-1/2 left-1/2 w-[min(90vw,28rem)] -translate-x-1/2 -translate-y-1/2 bg-white p-6 shadow-xl dark:bg-slate-900">
@@ -44,9 +49,11 @@ export function ConfirmProvider({ children }: { children: ReactNode }) {
               {pending?.message ?? ""}
             </AlertDialog.Description>
             <div className="mt-6 flex justify-end gap-2">
-              <Button variant="ghost" onClick={() => finish(false)}>
-                Cancel
-              </Button>
+              <AlertDialog.Cancel asChild>
+                <Button variant="ghost" onClick={() => finish(false)}>
+                  Cancel
+                </Button>
+              </AlertDialog.Cancel>
               <AlertDialog.Action asChild>
                 <Button variant="danger" onClick={() => finish(true)}>
                   Confirm

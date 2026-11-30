@@ -8,6 +8,7 @@ import {
   ScrollRestoration,
 } from "react-router";
 
+import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { ConfirmProvider } from "../src/components/ui/confirm-dialog";
 import { Toaster } from "../src/components/ui/toaster";
 import stylesheet from "../src/index.css?url";
@@ -45,9 +46,11 @@ export function Layout({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
-    <ConfirmProvider>
-      <Outlet />
-      <Toaster />
-    </ConfirmProvider>
+    <ErrorBoundary label="route">
+      <ConfirmProvider>
+        <Outlet />
+        <Toaster />
+      </ConfirmProvider>
+    </ErrorBoundary>
   );
 }

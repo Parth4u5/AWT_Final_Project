@@ -31,6 +31,7 @@ describe("workspace controls", () => {
         playing={false}
         speed={1}
         onRun={onRun}
+        onPause={vi.fn()}
         onStep={onStep}
         onSpeed={onSpeed}
         onReset={vi.fn()}

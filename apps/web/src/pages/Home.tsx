@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useNavigate } from "react-router";
 
 import { getCurrentUser } from "../utils/auth";
@@ -9,7 +10,13 @@ interface HomeProps {
 const Home = ({ darkMode }: HomeProps) => {
   void darkMode;
   const navigate = useNavigate();
-  const user = getCurrentUser();
+  const [user, setUser] = useState<ReturnType<typeof getCurrentUser>>(null);
+  const [synced, setSynced] = useState(false);
+  // Read localStorage after hydration, during render (React-sanctioned pattern).
+  if (!synced && typeof window !== "undefined") {
+    setSynced(true);
+    setUser(getCurrentUser());
+  }
 
   return (
     <div className="min-h-[82vh] py-10 transition">
@@ -48,7 +55,7 @@ const Home = ({ darkMode }: HomeProps) => {
           ) : (
             <>
               <button
-                onClick={() => navigate("/dashboard")}
+                onClick={() => navigate("/playground")}
                 className="rounded-xl bg-emerald-600 px-6 py-2.5 font-semibold text-white shadow-lg shadow-emerald-400/30 transition hover:-translate-y-0.5 hover:bg-emerald-700"
               >
                 Go to Workspace

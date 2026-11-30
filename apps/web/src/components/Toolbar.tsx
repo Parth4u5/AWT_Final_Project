@@ -5,6 +5,7 @@ interface ToolbarProps {
   playing: boolean;
   speed: PlaybackSpeed;
   onRun: () => void;
+  onPause: () => void;
   onStep: () => void;
   onSpeed: (speed: PlaybackSpeed) => void;
   onReset: () => void;
@@ -16,13 +17,17 @@ export function Toolbar({
   playing,
   speed,
   onRun,
+  onPause,
   onStep,
   onSpeed,
   onReset,
 }: ToolbarProps) {
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <Button onClick={onRun} aria-label="Run program">
+      <Button
+        onClick={playing ? onPause : onRun}
+        aria-label={playing ? "Pause program" : "Run program"}
+      >
         {playing ? "Pause" : "Run"}
       </Button>
       <Button variant="secondary" onClick={onStep} aria-label="Step one event">

@@ -1,4 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
+import { Link } from "react-router";
 
 import { Button } from "./ui/button";
 
@@ -29,7 +30,16 @@ export function AnonymousWall({ open, onClose }: AnonymousWallProps) {
             <Button variant="ghost" onClick={onClose}>
               Maybe later
             </Button>
-            <Button onClick={onClose}>Create free account</Button>
+            <Dialog.Close asChild>
+              <Button variant="secondary" asChild>
+                <Link to="/login">Sign in</Link>
+              </Button>
+            </Dialog.Close>
+            <Dialog.Close asChild>
+              <Button asChild>
+                <Link to="/register">Create free account</Link>
+              </Button>
+            </Dialog.Close>
           </div>
         </Dialog.Content>
       </Dialog.Portal>

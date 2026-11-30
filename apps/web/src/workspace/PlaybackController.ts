@@ -121,11 +121,11 @@ export class PlaybackController {
     }
     const speed = this.state.speed;
     if (speed === "instant") {
-      this.timer = setTimeout(() => {
-        this.timer = null;
-        this.step();
-        this.scheduleNext();
-      }, 0);
+      // Jump straight to the end in one update rather than 100k timer turns.
+      this.state.cursor = Math.max(0, this.state.events.length - 1);
+      this.state.current = this.state.events[this.state.cursor];
+      this.stop();
+      this.emit();
       return;
     }
     const delay = 1000 / speed;

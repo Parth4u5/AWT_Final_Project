@@ -6,14 +6,14 @@ const HowItWorks = () => {
         "Your JavaScript is parsed into a real syntax tree. The workspace interpreter understands loops, functions, closures and scopes — and flags constructs it cannot run.",
     },
     {
-      title: "2) Detect Operations",
+      title: "2) Walk the Syntax Tree",
       description:
-        "The parser tags each line as assignment, console log, or general execution. This creates a structured execution plan.",
+        "The interpreter walks the real syntax tree, so loops, functions, closures and scopes are understood — not just individual lines.",
     },
     {
-      title: "3) Simulate Safely",
+      title: "3) Execute Safely",
       description:
-        "A lightweight simulator evaluates expressions and updates a virtual variable state object, one instruction at a time.",
+        "A sandboxed interpreter evaluates expressions in an isolated scope chain. It never touches the browser or runs new Function.",
     },
     {
       title: "4) Build Execution Timeline",
@@ -64,9 +64,10 @@ const HowItWorks = () => {
             Current Scope
           </h3>
           <p className="mt-2 text-sm text-amber-700 dark:text-amber-200">
-            This visualizer is currently best for assignment statements and
-            console logging patterns. Complex control flow and advanced language
-            features can be added incrementally.
+            The engine supports beginner and intermediate JavaScript — loops,
+            functions, closures, arrays, objects and error handling. Classes,
+            async/await and modules are intentionally out of scope and are
+            flagged in the editor.
           </p>
         </div>
       </div>

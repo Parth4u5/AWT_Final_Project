@@ -12,7 +12,7 @@ export default function handleRequest(
     <ServerRouter context={context} url={request.url} />,
   );
   headers.set("Content-Type", "text/html");
-  return new Response(`<!doctype html><html>${html}</html>`, {
+  return new Response(`<!doctype html>${html}`, {
     status,
     headers,
   });

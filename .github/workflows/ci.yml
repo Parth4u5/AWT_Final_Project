@@ -137,6 +137,8 @@ jobs:
       - name: Engine coverage gate
         run: pnpm test:coverage
 
+      # axe assertions live in apps/web/src/components/a11y.test.tsx (run by pnpm test).
+
       # Seed idempotency (Review Focus #5): pure unit test, needs no Mongo.
       - name: Seed idempotency test
         run: pnpm test:seed

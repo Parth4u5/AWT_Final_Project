@@ -11,18 +11,17 @@ interface FlowGraphProps {
 
 /** A dynamic trace: nodes are executed events, edges are the path actually taken. */
 export function FlowGraph({ events, cursor }: FlowGraphProps) {
+  // Topology is derived once per event stream; cursor changes only alter a class.
   const nodes = useMemo(
     () =>
       events.map((event) => ({
         id: String(event.seq),
         position: { x: 0, y: event.seq * 60 },
-        data: {
-          label: `Line ${event.line}: ${event.action}`,
-          active: event.seq === cursor,
-        },
+        data: { label: `Line ${event.line}: ${event.action}` },
         className: event.seq === cursor ? "ring-2 ring-accent" : "",
       })),
-    [events, cursor],
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [events],
   );
 
   const edges = useMemo(

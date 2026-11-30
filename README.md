@@ -25,11 +25,11 @@ Be honest about the current state: this is a foundation, not a finished product.
 | Typed API client + engine tests       | ✅ 6 web + 3 API + 3 shared tests; 2 compile-time type assertions (`typecheck`) | Phase 1 (done) |
 | Local MongoDB + seed                  | ✅ Present, unit-tested (live check needs Docker)                               | Phase 0 (done) |
 | Engine (AST interpreter + events)     | ✅ `packages/engine`, 66 tests, 92.15% statements/lines (≥90% CI gate)          | Phase 2 (done) |
-| Step-by-step execution UI             | ❌ Workspace still uses the legacy simulator; event-stream UI lands in Phase 3  | Phase 3        |
-| Loops and conditions                  | ✅ Engine supports them; UI wiring pending                                      | Phase 2/3      |
-| Function call tracking / call stack   | ✅ Engine emits call/return events; UI wiring pending                           | Phase 2/3      |
-| Scopes, closures, replay, breakpoints | ✅ Generator interpreter supports pause/resume; UI wiring pending               | Phase 2/3      |
-| CodeMirror editor + flow graph        | ❌ Not implemented                                                              | Phase 3        |
+| Step-by-step execution UI             | ✅ Workspace runs the engine in a Web Worker with timeline and step controls    | Phase 3 (done) |
+| Loops and conditions                  | ✅ Engine and workspace support them                                            | Phase 3 (done) |
+| Function call tracking / call stack   | ✅ Call/return events shown in the call-stack panel                             | Phase 3 (done) |
+| Scopes, closures, replay, breakpoints | ✅ Scope inspector, scrubber and gutter breakpoints                             | Phase 3 (done) |
+| CodeMirror editor + flow graph        | ✅ CodeMirror 6 + dynamic trace graph with engine-aware lint/autocomplete       | Phase 3 (done) |
 | Accounts, saved sessions, sharing     | ❌ Not implemented                                                              | Phases 4–5     |
 | AI tutor                              | ❌ Not implemented                                                              | Phase 6        |
 

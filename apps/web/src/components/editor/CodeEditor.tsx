@@ -7,10 +7,19 @@ import {
   syntaxHighlighting,
 } from "@codemirror/language";
 import { type Diagnostic, linter } from "@codemirror/lint";
-import { EditorState } from "@codemirror/state";
+import {
+  EditorState,
+  RangeSetBuilder,
+  StateEffect,
+  StateField,
+} from "@codemirror/state";
 import { oneDark } from "@codemirror/theme-one-dark";
 import {
+  Decoration,
+  type DecorationSet,
   EditorView,
+  gutter,
+  GutterMarker,
   highlightActiveLine,
   keymap,
   lineNumbers,
@@ -26,6 +35,84 @@ interface CodeEditorProps {
   onToggleBreakpoint: (line: number) => void;
   activeLine?: number | undefined;
 }
+
+const setActiveLine = StateEffect.define<number | undefined>();
+const setBreakpointMarker = StateEffect.define<number>();
+
+const activeLineField = StateField.define<number | undefined>({
+  create: () => undefined,
+  update(value, transaction) {
+    for (const effect of transaction.effects) {
+      if (effect.is(setActiveLine)) return effect.value;
+    }
+    return value;
+  },
+  provide: (field) =>
+    EditorView.decorations.compute([field], (state): DecorationSet => {
+      const line = state.field(field);
+      if (line === undefined || line > state.doc.lines) return Decoration.none;
+      const builder = new RangeSetBuilder<Decoration>();
+      const info = state.doc.line(line);
+      builder.add(
+        info.from,
+        info.from,
+        Decoration.line({ class: "cm-active-execution-line" }),
+      );
+      return builder.finish();
+    }),
+});
+
+const breakpointField = StateField.define<ReadonlySet<number>>({
+  create: () => new Set(),
+  update(value, transaction) {
+    let next = value;
+    for (const effect of transaction.effects) {
+      if (effect.is(setBreakpointMarker)) {
+        const copy = new Set(next);
+        if (copy.has(effect.value)) copy.delete(effect.value);
+        else copy.add(effect.value);
+        next = copy;
+      }
+    }
+    return next;
+  },
+});
+
+class BreakpointMarker extends GutterMarker {
+  toDOM(): Node {
+    const dot = document.createElement("span");
+    dot.textContent = "●";
+    dot.className = "text-state-error";
+    return dot;
+  }
+}
+
+const breakpointGutter = gutter({
+  class: "cm-breakpoint-gutter",
+  markers: (view) => {
+    const builder = new RangeSetBuilder<GutterMarker>();
+    for (const line of view.state.field(breakpointField)) {
+      if (line > view.state.doc.lines) continue;
+      const info = view.state.doc.line(line);
+      builder.add(info.from, info.from, new BreakpointMarker());
+    }
+    return builder.finish();
+  },
+  initialSpacer: () => new BreakpointMarker(),
+  domEventHandlers: {
+    mousedown: (view, _line, event) => {
+      const mouse = event as MouseEvent;
+      const target = mouse.target as HTMLElement;
+      if (!target.closest(".cm-breakpoint-gutter")) return false;
+      const pos = view.posAtCoords({ x: mouse.clientX, y: mouse.clientY });
+      if (pos === null) return false;
+      view.dispatch({
+        effects: setBreakpointMarker.of(view.state.doc.lineAt(pos).number),
+      });
+      return true;
+    },
+  },
+});
 
 const engineLinter = linter((view): Diagnostic[] => {
   const diagnostics = engineDiagnostics(view.state.doc.toString());
@@ -68,6 +155,10 @@ export default function CodeEditor({
 }: CodeEditorProps) {
   const host = useRef<HTMLDivElement | null>(null);
   const viewRef = useRef<EditorView | null>(null);
+  const toggleRef = useRef(onToggleBreakpoint);
+  useEffect(() => {
+    toggleRef.current = onToggleBreakpoint;
+  }, [onToggleBreakpoint]);
 
   useEffect(() => {
     if (!host.current) return;
@@ -76,6 +167,9 @@ export default function CodeEditor({
       doc: value,
       extensions: [
         lineNumbers(),
+        breakpointGutter,
+        activeLineField,
+        breakpointField,
         history(),
         highlightActiveLine(),
         bracketMatching(),
@@ -84,17 +178,24 @@ export default function CodeEditor({
         engineLinter,
         engineAutocomplete,
         oneDark,
-        keymap.of([...defaultKeymap, ...historyKeymap, ...completionKeymap]),
+        EditorState.tabSize.of(2),
+        keymap.of([
+          ...defaultKeymap,
+          ...historyKeymap,
+          ...completionKeymap,
+          {
+            key: "Mod-.",
+            run: (view) => {
+              toggleRef.current(
+                view.state.doc.lineAt(view.state.selection.main.head).number,
+              );
+              return true;
+            },
+          },
+        ]),
         EditorView.lineWrapping,
         EditorView.updateListener.of((update) => {
           if (update.docChanged) onChange(update.state.doc.toString());
-        }),
-        EditorView.domEventHandlers({
-          click: (_event, view) => {
-            const line = view.state.doc.lineAt(view.posAtCoords(_event) ?? 0);
-            onToggleBreakpoint(line.number);
-            return false;
-          },
         }),
       ],
     });
@@ -108,18 +209,18 @@ export default function CodeEditor({
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
-    const view = viewRef.current;
-    if (!view || activeLine === undefined) return;
-    const line = view.state.doc.line(
-      Math.min(activeLine, view.state.doc.lines),
-    );
-    view.dispatch({ selection: { anchor: line.from } });
+    viewRef.current?.dispatch({ effects: setActiveLine.of(activeLine) });
   }, [activeLine]);
+
+  useEffect(() => {
+    viewRef.current?.dispatch({
+      effects: [...breakpoints].map((line) => setBreakpointMarker.of(line)),
+    });
+  }, [breakpoints]);
 
   return (
     <div
       ref={host}
-      data-breakpoints={[...breakpoints].join(",")}
       className="rounded-card h-full overflow-hidden border border-slate-700"
       aria-label="JavaScript source editor"
     />
