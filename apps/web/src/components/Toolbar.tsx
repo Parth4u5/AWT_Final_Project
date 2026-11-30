@@ -1,0 +1,56 @@
+import type { PlaybackSpeed } from "../workspace/PlaybackController";
+import { Button } from "./ui/button";
+
+interface ToolbarProps {
+  playing: boolean;
+  speed: PlaybackSpeed;
+  onRun: () => void;
+  onStep: () => void;
+  onSpeed: (speed: PlaybackSpeed) => void;
+  onReset: () => void;
+}
+
+const SPEEDS: PlaybackSpeed[] = [0.25, 0.5, 1, 2, 4, "instant"];
+
+export function Toolbar({
+  playing,
+  speed,
+  onRun,
+  onStep,
+  onSpeed,
+  onReset,
+}: ToolbarProps) {
+  return (
+    <div className="flex flex-wrap items-center gap-2">
+      <Button onClick={onRun} aria-label="Run program">
+        {playing ? "Pause" : "Run"}
+      </Button>
+      <Button variant="secondary" onClick={onStep} aria-label="Step one event">
+        Step
+      </Button>
+      <Button variant="ghost" onClick={onReset} aria-label="Reset playback">
+        Reset
+      </Button>
+      <label className="ml-auto flex items-center gap-2 text-xs">
+        Speed
+        <select
+          aria-label="Playback speed"
+          value={String(speed)}
+          onChange={(event) => {
+            const raw = event.target.value;
+            onSpeed(
+              raw === "instant" ? "instant" : (Number(raw) as PlaybackSpeed),
+            );
+          }}
+          className="rounded-control border border-slate-600 bg-slate-900 px-2 py-1"
+        >
+          {SPEEDS.map((option) => (
+            <option key={String(option)} value={String(option)}>
+              {option}×
+            </option>
+          ))}
+        </select>
+      </label>
+    </div>
+  );
+}
