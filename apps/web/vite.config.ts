@@ -1,9 +1,8 @@
 import { fileURLToPath } from "node:url";
 
+import { reactRouter } from "@react-router/dev/vite";
 import tailwindcss from "@tailwindcss/vite";
-import react from "@vitejs/plugin-react";
 import { defineConfig } from "vite";
-import checker from "vite-plugin-checker";
 
 const shared = fileURLToPath(
   new URL("../../packages/shared/src/index.ts", import.meta.url),
@@ -13,7 +12,7 @@ const engine = fileURLToPath(
 );
 
 export default defineConfig({
-  plugins: [react(), tailwindcss(), checker({ typescript: true })],
+  plugins: [...reactRouter(), tailwindcss()],
   resolve: {
     alias: {
       "@jsflow/shared": shared,

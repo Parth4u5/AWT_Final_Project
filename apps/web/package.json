@@ -4,8 +4,8 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "dev": "react-router dev",
+    "build": "tsc --noEmit && react-router build",
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "test": "vitest run",
@@ -46,6 +46,8 @@
     "@xyflow/react": "catalog:"
   },
   "devDependencies": {
+    "@react-router/dev": "catalog:",
+    "@react-router/node": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",

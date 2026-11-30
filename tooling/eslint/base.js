@@ -13,6 +13,8 @@ module.exports = tseslint.config(
   {
     ignores: [
       "**/dist/**",
+      "**/build/**",
+      "**/.react-router/**",
       "**/node_modules/**",
       "**/coverage/**",
       // Config files use CommonJS require by design; app source is linted elsewhere.
