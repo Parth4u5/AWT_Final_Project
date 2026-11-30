@@ -1,6 +1,6 @@
 # JS Flow Visualizer
 
-<!-- status: phase-2-engine-complete -->
+<!-- status: phase-3-ui-rebuild-complete -->
 
 [![CI](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
@@ -8,11 +8,11 @@
 A learning tool that aims to show JavaScript code executing step by step — the call stack, scope, and
 control flow rendered as a live graph you can scrub, step, and break on.
 
-> **Status: Phase 2 engine complete; the UI still uses the legacy simulator.** `packages/engine` now has a
-> real AST interpreter with closures, recursion, control flow, a sandbox, builtins, a grader and a typed
-> event stream (66 tests, 92.15% statement/line coverage — gated at ≥90% in CI; branch coverage is reported but not gated). The workspace UI is intentionally unchanged until Phase 3 wires
-> it directly to the event stream. Human-owned gates remain: credential rotation (Task 0), the Vercel API
-> deploy, and live Mongo checks needing Docker. See [docs/RUNBOOK.md](./docs/RUNBOOK.md).
+> **Status: Phase 3 UI rebuild complete.** The playground now runs the real AST interpreter in a Web Worker
+> with a CodeMirror editor, engine-aware lint/autocomplete, breakpoints, a timeline scrubber, scope/call-stack
+> panels, a dynamic flow graph, a typed log, and the 5-run anonymous wall. Public pages are prerendered in
+> React Router framework mode; a 300 kB bundle budget is enforced in CI. Human-owned gates remain: credential
+> rotation (Task 0), the Vercel API deploy, and live Mongo checks needing Docker. See [docs/RUNBOOK.md](./docs/RUNBOOK.md).
 
 ## What works today
 
