@@ -18,6 +18,7 @@ import { FlowGraph } from "./FlowGraph";
 import { ScopeInspector } from "./ScopeInspector";
 import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
+import { TutorPanel } from "./TutorPanel";
 import { displayValue } from "./value-display";
 import { WatchPanel } from "./WatchPanel";
 
@@ -287,6 +288,16 @@ export function Workspace({
                 `Line ${event.line}: console.log -> ${displayValue(event.value ?? { t: "undefined" })}`,
             )}
         />
+        {user ? (
+          <TutorPanel
+            code={code}
+            line={state.current?.line ?? 1}
+            event={state.current}
+            scope={state.current?.scope}
+            stack={state.current?.stack}
+            error={error}
+          />
+        ) : null}
       </section>
 
       <AnonymousWall open={wallOpen} onClose={() => setWallOpen(false)} />

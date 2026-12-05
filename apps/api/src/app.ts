@@ -27,6 +27,7 @@ import { healthRoutes } from "./routes/healthRoutes.js";
 import { leaderboardRoutes } from "./routes/leaderboardRoutes.js";
 import { progressRoutes } from "./routes/progressRoutes.js";
 import { sessionRoutes } from "./routes/sessionRoutes.js";
+import { tutorRoutes } from "./routes/tutorRoutes.js";
 import { userRoutes } from "./routes/userRoutes.js";
 import { createRateLimitStoreClass } from "./utils/rateLimitStore.js";
 
@@ -236,6 +237,10 @@ export function buildApp(
   void app.register(challengeRoutes, { prefix: "/api/challenges" });
   void app.register(progressRoutes, { prefix: "/api/progress" });
   void app.register(leaderboardRoutes, { prefix: "/api/leaderboard" });
+  void app.register(tutorRoutes, {
+    prefix: "/api/tutor",
+    env,
+  });
 
   return app;
 }

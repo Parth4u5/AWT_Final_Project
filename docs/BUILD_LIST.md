@@ -3,7 +3,7 @@
 **Author:** Parth Thanki
 **Date:** 2026-11-13
 **Status:** Proposal v5 — awaiting approval
-**Implementation status (2026-12-05):** Phases 0–5 are implemented (Phase 5 plan: [`docs/superpowers/plans/2026-12-05-phase-5-product-depth.md`](./superpowers/plans/2026-12-05-phase-5-product-depth.md)). Remaining: Phase 6 (AI tutor) and Phase 7 (portfolio polish & launch).
+**Implementation status (2026-12-05):** Phases 0–6 are implemented (Phase 5 plan: [`docs/superpowers/plans/2026-12-05-phase-5-product-depth.md`](./superpowers/plans/2026-12-05-phase-5-product-depth.md); Phase 6: [`docs/superpowers/plans/2026-12-05-phase-6-ai-tutor.md`](./superpowers/plans/2026-12-05-phase-6-ai-tutor.md)). Remaining: Phase 7 (portfolio polish & launch).
 **Goal:** Turn the current AWT final project into a production-quality, TypeScript web app with a real execution engine, shipped and linked on a portfolio.
 
 ---

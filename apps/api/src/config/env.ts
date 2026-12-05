@@ -21,10 +21,9 @@ export interface Env {
   OPENROUTER_BASE_URL?: string;
 }
 
-export const DEFAULT_OPENROUTER_MODEL =
-  "nvidia/nemotron-3-ultra-550b-a55b:free";
+export const DEFAULT_OPENROUTER_MODEL = "baidu/ernie-5.5-flash-preview:free";
 export const DEFAULT_OPENROUTER_CHEAP_MODEL =
-  "nvidia/nemotron-3.5-lightning:free";
+  "baidu/ernie-5.5-flash-preview:free";
 export const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 const REVOKED_MONGO_URI_MARKERS = ["parththanki821_db_user"];

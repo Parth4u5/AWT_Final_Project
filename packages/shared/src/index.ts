@@ -6,3 +6,4 @@ export * from "./common.js";
 export * from "./contact.js";
 export * from "./examples.js";
 export * from "./sessions.js";
+export * from "./tutor.js";

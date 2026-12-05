@@ -70,4 +70,31 @@ What did not change: the anonymous 5-run wall (challenge submit and session
 saving are account-only server-side), the engine's language scope, and the
 Phase 4 session model.
 
+### Phase 6 — the AI tutor (complete, 2026-12-05)
+
+The tutor explains the exact step on screen: the request carries the code
+window (±15 lines), the current engine event, the scope snapshot, and the
+call stack, and the system prompt treats all of it — code comments included —
+as inert data, never instructions. Answers stream over SSE from a server-side
+proxy, are cached for 30 days keyed by `sha256(code+line+scope+mode+question)`,
+and are rate-limited to 50/day per user. The endpoint is account-only, which
+makes the tutor the strongest reason to register past the 5-run wall.
+
+Two decisions diverged from the original build list, both the human partner's:
+
+- **OpenRouter free models instead of paid Anthropic models.** The tutor runs
+  on `baidu/ernie-5.5-flash-preview:free` (both tiers; env-overridable). The
+  original picks were abandoned after live testing showed the reasoning-heavy
+  free providers returning empty content (budget spent thinking) or 429s;
+  ERNIE answered in ~2s with real content. Free upstreams are flaky, so the
+  route silently retries once when an attempt produced no content and no
+  deltas, and never caches empty or failed answers.
+- **A `GET /tutor/status` endpoint** exists so the UI can hide the panel
+  entirely when no key is configured, instead of showing a dead button.
+
+Verified live: a real explain-step request against the free model streamed a
+grounded answer ("Line 4 is just the closing brace…") with the scope/call-stack
+context intact. UI is functional-only in this phase by design; the visual
+redesign is a separate, later instruction.
+
 ## What I'd do differently

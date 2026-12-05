@@ -7,7 +7,7 @@ import {
   runSingleFlightRefresh,
 } from "./session";
 
-const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
+export const BASE_URL = import.meta.env.VITE_API_BASE_URL || "/api";
 const CSRF_COOKIE_NAME = "jsflow_csrf";
 const STATE_CHANGING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
 const AUTH_NO_RETRY_PATHS = new Set([
