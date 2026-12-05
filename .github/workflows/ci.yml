@@ -178,6 +178,7 @@ jobs:
       - name: Env validator smoke test
         run: |
           export JWT_SECRET="$(openssl rand -hex 20)"  # 40 random chars
+          export CSRF_SECRET="$(openssl rand -hex 20)"  # distinct from JWT_SECRET
           export MONGO_URI="mongodb://127.0.0.1:27017/jsflow_test"
           export ALLOWED_ORIGINS="http://localhost:5173"
           pnpm exec tsx scripts/check-env.ts
