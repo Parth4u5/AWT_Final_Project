@@ -40,6 +40,33 @@
     color: #64748b;
 }
 
+/* Flow graph nodes/edges: scoped above the library defaults (loaded later). */
+.flow-graph .react-flow__node-default {
+    background-color: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    color: #0f172a;
+    font-size: 12px;
+    line-height: 1.35;
+    overflow-wrap: anywhere;
+    text-align: left;
+    white-space: normal;
+}
+
+.dark .flow-graph .react-flow__node-default {
+    background-color: #1e293b;
+    border-color: #334155;
+    color: #e2e8f0;
+}
+
+.flow-graph .react-flow__edge-path {
+    stroke: #94a3b8;
+}
+
+.dark .flow-graph .react-flow__edge-path {
+    stroke: #cbd5e1;
+}
+
 :root {
     color-scheme: light;
     scrollbar-gutter: stable;
