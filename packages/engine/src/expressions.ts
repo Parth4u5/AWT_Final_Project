@@ -46,16 +46,24 @@ const propertyKey = (node: AstNode, ctx: EvalContext): string => {
 };
 
 const memberValue = (object: EngineValue, key: string): EngineValue => {
+  if (object.t === "error") {
+    if (key === "name") return { t: "string", v: object.name };
+    if (key === "message") return { t: "string", v: object.message };
+    if (key === "stack")
+      return { t: "string", v: `${object.name}: ${object.message}` };
+    return { t: "undefined" };
+  }
   if (object.t === "object") return object.entries[key] ?? { t: "undefined" };
   if (object.t === "array") {
-    return key === "length"
-      ? { t: "number", v: object.items.length }
-      : tagged(([] as unknown as Record<string, unknown>)[key]);
+    if (key === "length") return { t: "number", v: object.items.length };
+    // Index/method lookup must run against the actual items, not a literal.
+    const hostArray = fromEngineValue(object) as Record<string, unknown>;
+    return tagged(hostArray[key]);
   }
   if (object.t === "string") {
-    return key === "length"
-      ? { t: "number", v: object.v.length }
-      : tagged(("" as unknown as Record<string, unknown>)[key]);
+    if (key === "length") return { t: "number", v: object.v.length };
+    const hostString = object.v as unknown as Record<string, unknown>;
+    return tagged(hostString[key]);
   }
   return { t: "undefined" };
 };
@@ -190,7 +198,13 @@ function* evaluate(
         }
         if (element.type === "SpreadElement") {
           const spread = yield* evaluate(element.argument as AstNode, ctx);
-          if (spread.t === "array") items.push(...spread.items);
+          if (spread.t === "array") {
+            // Tick periodically so huge spreads stay within the step budget.
+            for (let i = 0; i < spread.items.length; i += 1000) {
+              ctx.tick();
+              items.push(...spread.items.slice(i, i + 1000));
+            }
+          }
           continue;
         }
         items.push(yield* evaluate(element, ctx));
@@ -203,7 +217,14 @@ function* evaluate(
       for (const property of (node.properties ?? []) as AstNode[]) {
         if (property.type === "SpreadElement") {
           const spread = yield* evaluate(property.argument as AstNode, ctx);
-          if (spread.t === "object") Object.assign(entries, spread.entries);
+          if (spread.t === "object") {
+            let copied = 0;
+            for (const [key, value] of Object.entries(spread.entries)) {
+              if (copied % 1000 === 0) ctx.tick();
+              entries[key] = value;
+              copied += 1;
+            }
+          }
           continue;
         }
         const key = propertyKey(property, ctx);
@@ -336,6 +357,8 @@ function* evaluate(
       result = { t: "undefined" };
   }
 
+  assertValueBounded(result);
+
   ctx.tick();
   yield ctx.tracer.emit({
     type: "expression",
@@ -345,6 +368,31 @@ function* evaluate(
     value: result,
   });
   return result;
+}
+
+/**
+ * Hard cap on any single value's size. The step budget alone cannot bound
+ * memory: string-doubling (`s = s + s`) grows exponentially between ticks.
+ * Exceeding the cap raises the same ExecutionLimitError family as the budget.
+ */
+const MAX_VALUE_SIZE = 100_000;
+
+function assertValueBounded(value: EngineValue): void {
+  const size =
+    value.t === "string"
+      ? value.v.length
+      : value.t === "array"
+        ? value.items.length
+        : value.t === "object"
+          ? Object.keys(value.entries).length
+          : 0;
+  if (size > MAX_VALUE_SIZE) {
+    const error = new Error(
+      "Execution limit reached: value too large",
+    ) as Error & { name: string };
+    error.name = "ExecutionLimitError";
+    throw error;
+  }
 }
 
 function binaryOperation(

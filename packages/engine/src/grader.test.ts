@@ -29,4 +29,23 @@ describe("grader", () => {
     expect(result.total).toBe(3);
     expect(result.results).toEqual([true, true, false]);
   });
+
+  it("compares objects regardless of key order", () => {
+    const withObject = run("let point = {a: 1, b: 2};");
+    const tests: TestAssertion[] = [
+      {
+        type: "global-equals",
+        name: "point",
+        expected: {
+          t: "object",
+          entries: {
+            b: { t: "number", v: 2 },
+            a: { t: "number", v: 1 },
+          },
+          proto: "Object",
+        },
+      },
+    ];
+    expect(grade(withObject, tests).results).toEqual([true]);
+  });
 });

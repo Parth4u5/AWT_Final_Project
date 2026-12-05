@@ -11,9 +11,68 @@ export interface MongoCollectionLike {
   ): Promise<unknown>;
   updateOne(
     filter: Record<string, unknown>,
-    update: { $setOnInsert: Record<string, unknown> },
+    update: {
+      $setOnInsert: Record<string, unknown>;
+      $set?: Record<string, unknown>;
+    },
     options: { upsert: boolean },
   ): Promise<{ upsertedCount?: number }>;
+}
+
+/**
+ * Seed-owned content fields for collections whose documents are authored in
+ * `seed-core.ts`. On re-seed these fields are `$set` (so improved content —
+ * e.g. challenge tests — reaches existing databases), while everything else
+ * (stats, authorship, timestamps) keeps the insert-only behaviour.
+ */
+export const CONTENT_FIELDS: Partial<
+  Record<SeedCollection, readonly string[]>
+> = {
+  examples: [
+    "description",
+    "code",
+    "category",
+    "difficulty",
+    "tags",
+    "isPublished",
+    "expectedOutput",
+  ],
+  challenges: [
+    "title",
+    "prompt",
+    "starterCode",
+    "solutionCode",
+    "tests",
+    "hints",
+    "category",
+    "difficulty",
+    "xp",
+    "isPublished",
+    "engineVersion",
+  ],
+};
+
+export function buildSeedUpdate(
+  collection: SeedCollection,
+  document: Record<string, unknown>,
+): {
+  $setOnInsert: Record<string, unknown>;
+  $set?: Record<string, unknown>;
+} {
+  const fields = CONTENT_FIELDS[collection];
+  if (!fields) return { $setOnInsert: document };
+  // Content fields live only in $set (which also applies on insert); MongoDB
+  // rejects upserts that mention the same path in $setOnInsert and $set.
+  const $set: Record<string, unknown> = {};
+  const $setOnInsert: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(document)) {
+    if (fields.includes(key)) {
+      $set[key] = value;
+    } else {
+      $setOnInsert[key] = value;
+    }
+  }
+  return { $setOnInsert, $set };
 }
 
 export const UNIQUE_KEYS: Record<SeedCollection, Record<string, 1 | -1>> = {
@@ -42,7 +101,7 @@ export function createMongoUpsert(
     if (!collection) throw new Error(`Unknown seed collection: ${name}`);
     const result = await collection.updateOne(
       filter,
-      { $setOnInsert: document },
+      buildSeedUpdate(name, document),
       { upsert: true },
     );
     return (result.upsertedCount ?? 0) > 0;

@@ -1,34 +1,30 @@
 /**
- * Fail-fast environment validation.
+ * Fail-fast environment validation for Backend v2.
  *
- * Import `assertEnv` at process boot (or in a serverless handler) and call it
- * before any work that depends on configuration — in particular before
- * `connectDB()`. A bad configuration throws an Error whose message names the
- * exact variable and the exact problem, and is safe to log verbatim.
- *
- * Later phases add CSRF_SECRET, REDIS_URL and ANTHROPIC_API_KEY checks here.
+ * Call `assertEnv()` at process boot (or in the serverless handler) before
+ * connecting to MongoDB or booting Fastify.
  */
 
 export interface Env {
+  NODE_ENV: "development" | "production" | "test";
+  PORT: number;
   JWT_SECRET: string;
+  CSRF_SECRET: string;
   MONGO_URI: string;
   ALLOWED_ORIGINS: string[];
+  REDIS_URL?: string;
+  REDIS_TOKEN?: string;
 }
 
-// The revoked DB user from the leaked .env (not the password). Task 0 deletes
-// this user at the database level; any URI still naming it is the old,
-// compromised config. The cluster HOST is intentionally NOT matched: Atlas
-// credentials are rotated IN PLACE on the same cluster (spec §5.7.1 / D13).
 const REVOKED_MONGO_URI_MARKERS = ["parththanki821_db_user"];
 
-// Assembled from parts so the legacy fallback literal itself never appears in
-// source (Review Focus #2: repository-wide search must return zero matches).
-const FORBIDDEN_JWT_SECRETS = new Set([
+const FORBIDDEN_SECRETS = new Set([
   ["dev", "secret", "change", "me"].join("_"),
   "changeme",
+  "CHANGE_ME",
 ]);
 
-const MIN_JWT_SECRET_LENGTH = 32;
+const MIN_SECRET_LENGTH = 32;
 
 const readRequired = (env: NodeJS.ProcessEnv, name: string): string => {
   const value = env[name];
@@ -38,24 +34,42 @@ const readRequired = (env: NodeJS.ProcessEnv, name: string): string => {
   return value;
 };
 
-/**
- * Validate the environment and return a plain object of validated values.
- *
- * @throws {Error} with an exact, secret-free message on bad configuration.
- */
-export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
-  // --- JWT_SECRET --------------------------------------------------------
-  const jwtSecret = readRequired(env, "JWT_SECRET");
-  if (FORBIDDEN_JWT_SECRETS.has(jwtSecret)) {
-    throw new Error("JWT_SECRET is set to the fallback value");
+const validateSecret = (
+  env: NodeJS.ProcessEnv,
+  name: string,
+  forbiddenLabel: string,
+): string => {
+  const value = readRequired(env, name);
+  if (FORBIDDEN_SECRETS.has(value)) {
+    throw new Error(`${name} is set to ${forbiddenLabel}`);
   }
-  if (jwtSecret.length < MIN_JWT_SECRET_LENGTH) {
+  if (value.length < MIN_SECRET_LENGTH) {
     throw new Error(
-      `JWT_SECRET is too short (must be at least ${MIN_JWT_SECRET_LENGTH} characters)`,
+      `${name} is too short (must be at least ${MIN_SECRET_LENGTH} characters)`,
     );
   }
+  return value;
+};
 
-  // --- MONGO_URI ---------------------------------------------------------
+export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
+  const rawNodeEnv = env.NODE_ENV ?? "development";
+  const nodeEnv =
+    rawNodeEnv === "production" || rawNodeEnv === "test"
+      ? rawNodeEnv
+      : "development";
+
+  const rawPort = env.PORT ?? "5000";
+  const port = Number.parseInt(rawPort, 10);
+  if (!Number.isFinite(port) || port < 1 || port > 65535) {
+    throw new Error("PORT must be a valid TCP port");
+  }
+
+  const jwtSecret = validateSecret(env, "JWT_SECRET", "the fallback value");
+  const csrfSecret = validateSecret(env, "CSRF_SECRET", "a placeholder value");
+  if (csrfSecret === jwtSecret) {
+    throw new Error("CSRF_SECRET must be distinct from JWT_SECRET");
+  }
+
   const mongoUri = readRequired(env, "MONGO_URI");
   const revokedMarker = REVOKED_MONGO_URI_MARKERS.find((marker) =>
     mongoUri.toLowerCase().includes(marker),
@@ -64,7 +78,6 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
     throw new Error("MONGO_URI contains a known revoked credential marker");
   }
 
-  // --- ALLOWED_ORIGINS (FRONTEND_URL is the transitional source) ----------
   const hasAllowedOrigins =
     typeof env.ALLOWED_ORIGINS === "string" &&
     env.ALLOWED_ORIGINS.trim() !== "";
@@ -94,11 +107,30 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
     throw new Error(`${sourceName} must not contain a wildcard entry`);
   }
 
-  return {
+  const redisUrl = env.REDIS_URL?.trim();
+  if (redisUrl && redisUrl.includes("<host>")) {
+    throw new Error("REDIS_URL is set to the placeholder value");
+  }
+
+  const result: Env = {
+    NODE_ENV: nodeEnv,
+    PORT: port,
     JWT_SECRET: jwtSecret,
+    CSRF_SECRET: csrfSecret,
     MONGO_URI: mongoUri,
     ALLOWED_ORIGINS: allowedOrigins,
   };
+
+  if (redisUrl) {
+    result.REDIS_URL = redisUrl;
+  }
+  const redisToken =
+    env.REDIS_TOKEN?.trim() || env.UPSTASH_REDIS_REST_TOKEN?.trim();
+  if (redisToken) {
+    result.REDIS_TOKEN = redisToken;
+  }
+
+  return result;
 }
 
 export default assertEnv;

@@ -1,32 +1,36 @@
-import dotenv from "dotenv";
-import type { RequestHandler } from "express";
+import type { IncomingMessage, ServerResponse } from "node:http";
 
-import app from "../app.js";
+import dotenv from "dotenv";
+import type { FastifyInstance } from "fastify";
+
+import { buildApp } from "../app.js";
 import connectDB from "../config/db.js";
-import { assertEnv } from "../config/env.js";
+import { assertEnv, type Env } from "../config/env.js";
 
 dotenv.config();
 
-let bootstrapped = false;
+let env: Env | null = null;
 let configError: Error | null = null;
+let appInstance: FastifyInstance | null = null;
+let bootstrapped = false;
 
 try {
-  assertEnv();
+  env = assertEnv();
 } catch (error) {
   configError = error instanceof Error ? error : new Error(String(error));
   console.error(configError.message);
 }
 
-type HandlerRequest = Parameters<RequestHandler>[0];
-type HandlerResponse = Parameters<RequestHandler>[1];
-
 export default async function handler(
-  req: HandlerRequest,
-  res: HandlerResponse,
-): Promise<unknown> {
+  req: IncomingMessage,
+  res: ServerResponse,
+): Promise<void> {
   try {
-    if (configError) {
-      return res.status(500).json({ message: "Server initialization failed" });
+    if (configError || !env) {
+      res.statusCode = 500;
+      res.setHeader("content-type", "application/json");
+      res.end(JSON.stringify({ message: "Server initialization failed" }));
+      return;
     }
 
     if (!bootstrapped) {
@@ -34,12 +38,19 @@ export default async function handler(
       bootstrapped = true;
     }
 
-    return app(req, res);
+    if (!appInstance) {
+      appInstance = buildApp(env);
+      await appInstance.ready();
+    }
+
+    appInstance.server.emit("request", req, res);
   } catch (error) {
     console.error(
       "Vercel function bootstrap failed:",
       error instanceof Error ? error.message : String(error),
     );
-    return res.status(500).json({ message: "Server initialization failed" });
+    res.statusCode = 500;
+    res.setHeader("content-type", "application/json");
+    res.end(JSON.stringify({ message: "Server initialization failed" }));
   }
 }

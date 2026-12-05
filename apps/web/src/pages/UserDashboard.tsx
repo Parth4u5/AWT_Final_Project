@@ -1,13 +1,24 @@
 import type { Step } from "@jsflow/engine";
+import type { Progress, Session } from "@jsflow/shared";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
+import { toast } from "sonner";
 
-import { fetchExamplesApi } from "../api/Examplesapi";
+import { fetchProgressApi } from "../api/challengesApi";
+import { fetchExamplesApi, rateExampleApi } from "../api/Examplesapi";
+import {
+  deleteSessionApi,
+  fetchMySessionsApi,
+  forkSessionApi,
+  updateSessionApi,
+} from "../api/sessionsApi";
 import CodeWorkspace from "../components/CodeWorkspace";
 import ExecutionLog from "../components/ExecutionLog";
+import { useConfirm } from "../components/ui/confirm-context";
 import VisualizerStage from "../components/VisualizerStage";
 import { simulateCodeFlow } from "../engine/simulator";
 import type { RemoteExample } from "../types";
+import { useAuthSession } from "../utils/auth";
 
 interface UserDashboardProps {
   darkMode?: boolean;
@@ -15,17 +26,22 @@ interface UserDashboardProps {
 
 const UserDashboard = ({ darkMode }: UserDashboardProps) => {
   void darkMode;
+  const confirm = useConfirm();
+  const { user } = useAuthSession();
+  const [sessions, setSessions] = useState<Session[]>([]);
+  const [progress, setProgress] = useState<Progress[]>([]);
+  const [ratings, setRatings] = useState<Record<string, number>>({});
   const beginnerExamples = useMemo(
     () => [
       {
-        _id: "beginner-1",
+        id: "beginner-1",
         title: "Variable Update Basics",
         code: `let score = 5;
 score = score + 3;
 console.log(score);`,
       },
       {
-        _id: "beginner-2",
+        id: "beginner-2",
         title: "Simple Math Chain",
         code: `let apples = 10;
 apples = apples - 2;
@@ -33,7 +49,7 @@ apples = apples + 4;
 console.log(apples);`,
       },
       {
-        _id: "beginner-3",
+        id: "beginner-3",
         title: "Dependent Values",
         code: `const price = 200;
 const discount = 50;
@@ -41,7 +57,7 @@ const finalPrice = price - discount;
 console.log(finalPrice);`,
       },
       {
-        _id: "beginner-4",
+        id: "beginner-4",
         title: "String Build",
         code: `let first = "JS";
 let second = "Flow";
@@ -57,10 +73,10 @@ console.log(message);`,
   const [currentStep, setCurrentStep] = useState(0);
   const [isExamplesOpen, setIsExamplesOpen] = useState(false);
   const [selectedExampleId, setSelectedExampleId] = useState(
-    beginnerExamples[0]?._id ?? "",
+    beginnerExamples[0]?.id ?? "",
   );
   const [editorCode, setEditorCode] = useState(beginnerExamples[0]?.code ?? "");
-  const [examples, setExamples] = useState(beginnerExamples);
+  const [examples, setExamples] = useState<RemoteExample[]>(beginnerExamples);
 
   useEffect(() => {
     const loadExamples = async () => {
@@ -77,6 +93,81 @@ console.log(message);`,
     loadExamples();
   }, [beginnerExamples]);
 
+  const loadSessionsAndProgress = async () => {
+    try {
+      const [sessionsData, progressData] = await Promise.all([
+        fetchMySessionsApi({ limit: 100 }),
+        fetchProgressApi(),
+      ]);
+      setSessions(sessionsData.sessions);
+      setProgress(progressData.progress);
+    } catch {
+      // Sections below simply stay empty when the API is unreachable.
+    }
+  };
+
+  useEffect(() => {
+    let alive = true;
+    void (async () => {
+      try {
+        const [sessionsData, progressData] = await Promise.all([
+          fetchMySessionsApi({ limit: 100 }),
+          fetchProgressApi(),
+        ]);
+        if (!alive) return;
+        setSessions(sessionsData.sessions);
+        setProgress(progressData.progress);
+      } catch {
+        // Sections below simply stay empty when the API is unreachable.
+      }
+    })();
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  const handleTogglePublic = async (session: Session, isPublic: boolean) => {
+    try {
+      const updated = await updateSessionApi(session.id, { isPublic });
+      setSessions((prev) =>
+        prev.map((s) => (s.id === session.id ? updated : s)),
+      );
+    } catch {
+      toast.error("Could not update this session");
+    }
+  };
+
+  const handleForkSession = async (session: Session) => {
+    try {
+      await forkSessionApi(session.id);
+      toast.success("Session forked into your library");
+      void loadSessionsAndProgress();
+    } catch {
+      toast.error("Could not fork this session");
+    }
+  };
+
+  const handleDeleteSession = async (session: Session) => {
+    if (!(await confirm("Delete this saved session?"))) return;
+    try {
+      await deleteSessionApi(session.id);
+      setSessions((prev) => prev.filter((s) => s.id !== session.id));
+      toast.success("Session deleted");
+    } catch {
+      toast.error("Could not delete this session");
+    }
+  };
+
+  const handleRateExample = async (exampleId: string, stars: number) => {
+    try {
+      await rateExampleApi(exampleId, { stars });
+      setRatings((prev) => ({ ...prev, [exampleId]: stars }));
+      toast.success(`Rated ${stars} star${stars === 1 ? "" : "s"}`);
+    } catch {
+      toast.error("Could not save your rating");
+    }
+  };
+
   const handleRun = (code: string) => {
     const result = simulateCodeFlow(code);
     setSteps(result.steps);
@@ -85,7 +176,7 @@ console.log(message);`,
   };
 
   const handleSelectExample = (example: RemoteExample) => {
-    setSelectedExampleId(example._id);
+    setSelectedExampleId(example.id);
     setEditorCode(example.code);
     setSteps([]);
     setLogs([]);
@@ -155,6 +246,136 @@ console.log(message);`,
         </div>
       </div>
 
+      {/* Player + library sections (Phase 5) */}
+      <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Experience (XP)
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {user?.stats.xp ?? 0}
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Streak (days)
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {user?.stats.streak ?? 0}
+            <span className="ml-2 text-sm font-semibold text-slate-500">
+              best {user?.stats.longestStreak ?? 0}
+            </span>
+          </p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
+            Challenges solved
+          </p>
+          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+            {user?.stats.completedChallenges ?? 0}
+          </p>
+        </div>
+      </div>
+
+      <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-md dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            My Saved Sessions
+          </h2>
+          {sessions.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              Nothing saved yet — run code in the{" "}
+              <Link to="/playground" className="underline">
+                playground
+              </Link>{" "}
+              and press “Save session”.
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {sessions.map((session) => (
+                <li
+                  key={session.id}
+                  className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700"
+                >
+                  <span className="font-medium">{session.title}</span>
+                  <span className="text-xs text-slate-500">
+                    {session.isPublic ? "public" : "private"} ·{" "}
+                    {session.stats.views} views · {session.stats.forks} forks
+                  </span>
+                  <span className="ml-auto flex items-center gap-2">
+                    <Link
+                      to={`/playground?session=${session.slug}`}
+                      className="underline"
+                    >
+                      Open
+                    </Link>
+                    <button
+                      type="button"
+                      onClick={() => void handleForkSession(session)}
+                      className="underline"
+                    >
+                      Fork
+                    </button>
+                    <label className="flex items-center gap-1 text-xs">
+                      <input
+                        type="checkbox"
+                        checked={session.isPublic}
+                        onChange={(e) =>
+                          void handleTogglePublic(session, e.target.checked)
+                        }
+                      />
+                      Public
+                    </label>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteSession(session)}
+                      className="text-red-500 underline"
+                    >
+                      Delete
+                    </button>
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-md dark:border-slate-800 dark:bg-slate-900">
+          <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
+            My Challenge Progress
+          </h2>
+          {progress.length === 0 ? (
+            <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+              No attempts yet —{" "}
+              <Link to="/challenges" className="underline">
+                browse challenges
+              </Link>
+              .
+            </p>
+          ) : (
+            <ul className="mt-3 space-y-2">
+              {progress.map((row) => (
+                <li
+                  key={row.id}
+                  className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700"
+                >
+                  <Link
+                    to={`/challenges/${row.slug ?? ""}`}
+                    className="font-medium underline"
+                  >
+                    {row.title ?? row.slug ?? "Challenge"}
+                  </Link>
+                  <span className="text-xs text-slate-500">
+                    {row.status} · {row.attempts} attempts · best{" "}
+                    {Math.round(row.bestScore * 100)}% · {row.xpEarned} XP
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </section>
+      </div>
+
       {/* Main Layout */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {isExamplesOpen && (
@@ -168,25 +389,49 @@ console.log(message);`,
 
             <div className="mt-4 max-h-115 space-y-2 overflow-y-auto pr-1">
               {examples.map((example) => {
-                const isSelected = selectedExampleId === example._id;
+                const isSelected = selectedExampleId === example.id;
+                const isRemote = /^[a-f\d]{24}$/i.test(example.id);
 
                 return (
-                  <button
-                    key={example._id}
-                    onClick={() => handleSelectExample(example)}
-                    className={`w-full rounded-xl border px-3 py-3 text-left transition ${
-                      isSelected
-                        ? "border-cyan-500 bg-cyan-50 dark:border-cyan-500 dark:bg-cyan-950/40"
-                        : "border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
-                    }`}
-                  >
-                    <p className="text-sm font-semibold text-slate-900 dark:text-white">
-                      {example.title}
-                    </p>
-                    <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
-                      {example.code}
-                    </p>
-                  </button>
+                  <div key={example.id}>
+                    <button
+                      onClick={() => handleSelectExample(example)}
+                      className={`w-full rounded-xl border px-3 py-3 text-left transition ${
+                        isSelected
+                          ? "border-cyan-500 bg-cyan-50 dark:border-cyan-500 dark:bg-cyan-950/40"
+                          : "border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:hover:bg-slate-800"
+                      }`}
+                    >
+                      <p className="text-sm font-semibold text-slate-900 dark:text-white">
+                        {example.title}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-xs text-slate-500 dark:text-slate-400">
+                        {example.code}
+                      </p>
+                    </button>
+                    {isRemote ? (
+                      <div className="mt-1 flex items-center gap-1 px-1 text-xs text-slate-500 dark:text-slate-400">
+                        <span>Rate:</span>
+                        {[1, 2, 3, 4, 5].map((stars) => (
+                          <button
+                            key={stars}
+                            type="button"
+                            aria-label={`Rate ${stars} stars`}
+                            onClick={() =>
+                              void handleRateExample(example.id, stars)
+                            }
+                            className={
+                              (ratings[example.id] ?? 0) >= stars
+                                ? "font-bold text-amber-500"
+                                : "hover:text-amber-500"
+                            }
+                          >
+                            ★
+                          </button>
+                        ))}
+                      </div>
+                    ) : null}
+                  </div>
                 );
               })}
             </div>

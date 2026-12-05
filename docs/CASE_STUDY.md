@@ -33,4 +33,41 @@ What did **not** change: routes, status codes, error strings, the browser UI, an
 The only visible differences are import specifiers (`react-router-dom` → `react-router`, per React Router v7)
 and file extensions.
 
+### Phase 5 — product depth (complete, 2026-12-05)
+
+Phase 5 wired the modelled-but-unrouted layer: saved sessions with step deep
+links, anonymous code sharing, server-graded challenges with XP/streaks, a
+leaderboard, public profiles, and the remaining admin tabs (messages, audit,
+challenges). Four decisions are worth recording:
+
+- **The Session `language` field is stored as `lang`.** MongoDB's text index
+  on sessions uses the default `language_override: "language"`, so any
+  document carrying `language: "javascript"` is rejected on insert
+  (error 17262, only once the index exists — which is why it hid until
+  Atlas). The API DTO still exposes `language`; storage uses `lang`.
+- **Grading bridges plain JSON to `EngineValue`.** Challenge tests are
+  authored/stored as host JSON (`expected: [5, 0]`); `gradeSubmission`
+  converts each expectation with the engine's own serializer before calling
+  `grade()`, and engine errors (including the step-budget kill for
+  `while (true) {}`) become a zero-score grade with a message, never a hang.
+- **Function challenges ship with driver calls.** A bare `function sum(…)`
+  produces no console output to grade, so starters include the driver
+  `console.log(sum(2, 3))` lines; starter and solution differ only in the
+  function body. All 10 seeded solutions were verified to score 1.0 and all
+  starters 0 through the real grading bridge before seeding.
+- **Seed content now syncs on re-seed.** Seed-owned content fields for
+  examples/challenges are `$set` (split out of `$setOnInsert`, which MongoDB
+  rejects when paths overlap), so improved tests/hints reach existing
+  databases while stats and authorship are preserved.
+
+Building the content also flushed out three Phase 2 engine bugs, fixed with
+regression tests: `memberValue` indexed empty string/array literals instead
+of the actual receiver (so `text[i]` and `nums[0]` were `undefined`),
+`Array.push`/`pop` never mutated the tagged receiver, and string `indexOf`
+was not dispatched. Engine coverage after the fixes: 92.2% lines.
+
+What did not change: the anonymous 5-run wall (challenge submit and session
+saving are account-only server-side), the engine's language scope, and the
+Phase 4 session model.
+
 ## What I'd do differently

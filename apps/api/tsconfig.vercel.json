@@ -1,12 +1,12 @@
 {
   "extends": "../../tooling/tsconfig/node.json",
   "compilerOptions": {
-    "module": "NodeNext",
-    "moduleResolution": "NodeNext",
     "exactOptionalPropertyTypes": true,
     "paths": {
+      "@jsflow/engine": ["../../packages/engine/src/index.ts"],
       "@jsflow/shared": ["../../packages/shared/src/index.ts"]
     }
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
 }

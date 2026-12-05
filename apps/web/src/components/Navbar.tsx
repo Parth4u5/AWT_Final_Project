@@ -1,6 +1,6 @@
 import { Link, useNavigate } from "react-router";
 
-import { getCurrentUser, logoutUser } from "../utils/auth";
+import { logoutUser, useAuthSession } from "../utils/auth";
 
 interface NavbarProps {
   darkMode: boolean;
@@ -11,10 +11,10 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
   void darkMode;
   const navigate = useNavigate();
 
-  const user = getCurrentUser();
+  const { user } = useAuthSession();
 
-  const handleLogout = () => {
-    logoutUser();
+  const handleLogout = async () => {
+    await logoutUser();
     navigate("/login");
   };
 
@@ -53,6 +53,20 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
             className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
           >
             Contact
+          </Link>
+
+          <Link
+            to="/challenges"
+            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
+          >
+            Challenges
+          </Link>
+
+          <Link
+            to="/leaderboard"
+            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
+          >
+            Leaderboard
           </Link>
 
           {/* NOT LOGGED IN */}

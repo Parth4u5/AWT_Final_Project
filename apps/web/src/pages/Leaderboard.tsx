@@ -1,0 +1,103 @@
+import type { LeaderboardEntry, LeaderboardRange } from "@jsflow/shared";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+
+import { fetchLeaderboardApi } from "../api/challengesApi";
+import { ApiClientError } from "../api/Client";
+
+const RANGES: { value: LeaderboardRange; label: string }[] = [
+  { value: "week", label: "Last 7 days" },
+  { value: "month", label: "Last 30 days" },
+  { value: "all", label: "All time" },
+];
+
+export default function Leaderboard() {
+  const [range, setRange] = useState<LeaderboardRange>("all");
+  const [entries, setEntries] = useState<LeaderboardEntry[]>([]);
+  const [loadedRange, setLoadedRange] = useState<LeaderboardRange | null>(null);
+  const loading = loadedRange !== range;
+
+  useEffect(() => {
+    let alive = true;
+    fetchLeaderboardApi(range)
+      .then((data) => {
+        if (alive) {
+          setEntries(data.entries);
+          setLoadedRange(range);
+        }
+      })
+      .catch((error: unknown) => {
+        if (alive) {
+          setLoadedRange(range);
+          toast.error(
+            error instanceof ApiClientError
+              ? error.message
+              : "Could not load the leaderboard",
+          );
+        }
+      });
+    return () => {
+      alive = false;
+    };
+  }, [range]);
+
+  return (
+    <div className="mx-auto max-w-3xl py-8">
+      <h1 className="font-display text-3xl font-bold">Leaderboard</h1>
+      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
+        Ranked by XP earned from solved challenges.
+      </p>
+
+      <div className="mt-4 flex gap-2" role="tablist" aria-label="Range">
+        {RANGES.map((option) => (
+          <button
+            key={option.value}
+            type="button"
+            role="tab"
+            aria-selected={range === option.value}
+            onClick={() => setRange(option.value)}
+            className={
+              range === option.value
+                ? "rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-white"
+                : "rounded-control bg-slate-200 px-3 py-1.5 text-xs font-semibold dark:bg-slate-700"
+            }
+          >
+            {option.label}
+          </button>
+        ))}
+      </div>
+
+      {loading ? (
+        <p className="mt-8 text-sm">Loading leaderboard…</p>
+      ) : entries.length === 0 ? (
+        <p className="mt-8 text-sm text-slate-500">
+          No solvers yet — be the first on the board.
+        </p>
+      ) : (
+        <table className="mt-6 w-full text-left text-sm">
+          <thead>
+            <tr className="border-b border-slate-200 dark:border-slate-800">
+              <th className="py-2 pr-4">#</th>
+              <th className="py-2 pr-4">Name</th>
+              <th className="py-2 pr-4">XP</th>
+              <th className="py-2">Solved</th>
+            </tr>
+          </thead>
+          <tbody>
+            {entries.map((entry) => (
+              <tr
+                key={entry.userId}
+                className="border-b border-slate-100 dark:border-slate-900"
+              >
+                <td className="py-2 pr-4">{entry.rank}</td>
+                <td className="py-2 pr-4 font-medium">{entry.name}</td>
+                <td className="py-2 pr-4">{entry.xp}</td>
+                <td className="py-2">{entry.solved}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
+  );
+}

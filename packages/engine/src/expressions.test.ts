@@ -85,6 +85,20 @@ describe("expression evaluator", () => {
     });
   });
 
+  it("indexes arrays and strings by computed keys", () => {
+    expect(evaluateAll(expressionOf("[10, 20, 30][1]"), context())).toEqual({
+      t: "number",
+      v: 20,
+    });
+    expect(evaluateAll(expressionOf('"abc"[1]'), context())).toEqual({
+      t: "string",
+      v: "b",
+    });
+    expect(evaluateAll(expressionOf("[10, 20][5]"), context())).toEqual({
+      t: "undefined",
+    });
+  });
+
   it("supports typeof", () => {
     expect(evaluateAll(expressionOf("typeof 42"), context())).toEqual({
       t: "string",

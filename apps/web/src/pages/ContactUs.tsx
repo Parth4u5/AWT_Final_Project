@@ -1,29 +1,43 @@
-import { type ChangeEvent, type FormEvent, useState } from "react";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { type CreateContactInput, createContactSchema } from "@jsflow/shared";
+import { useForm } from "react-hook-form";
 import { toast } from "sonner";
+import type { z } from "zod";
+
+import { submitContactApi } from "../api/contactApi";
+
+type ContactFormValues = z.input<typeof createContactSchema>;
 
 const ContactUs = () => {
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors, isSubmitting },
+  } = useForm<ContactFormValues, unknown, CreateContactInput>({
+    resolver: zodResolver(createContactSchema),
+    defaultValues: {
+      name: "",
+      email: "",
+      subject: "General inquiry",
+      message: "",
+      website: "",
+    },
   });
 
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement>,
-  ) => {
-    const { name, value } = e.target;
-    setForm((prev) => ({ ...prev, [name]: value }));
-  };
-
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
-    if (!form.name || !form.email || !form.message) {
-      toast("Please fill all fields before submitting.");
-      return;
+  const onSubmit = async (values: CreateContactInput) => {
+    try {
+      const response = await submitContactApi(values);
+      toast.success(
+        response.message ||
+          "Thanks for contacting us. We received your message.",
+      );
+      reset();
+    } catch (error) {
+      toast.error(
+        error instanceof Error ? error.message : "Failed to send message",
+      );
     }
-
-    toast("Thanks for contacting us. We received your message.");
-    setForm({ name: "", email: "", message: "" });
   };
 
   return (
@@ -44,40 +58,84 @@ const ContactUs = () => {
 
         <div className="mt-8 grid gap-6 md:grid-cols-2">
           <form
-            onSubmit={handleSubmit}
+            onSubmit={handleSubmit(onSubmit)}
+            noValidate
             className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
           >
-            <input
-              name="name"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Your name"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
+            <div>
+              <input
+                placeholder="Your name"
+                aria-invalid={Boolean(errors.name)}
+                {...register("name")}
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              {errors.name && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {errors.name.message}
+                </p>
+              )}
+            </div>
 
-            <input
-              name="email"
-              type="email"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Your email"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
-            />
+            <div>
+              <input
+                type="email"
+                placeholder="Your email"
+                aria-invalid={Boolean(errors.email)}
+                {...register("email")}
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              {errors.email && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {errors.email.message}
+                </p>
+              )}
+            </div>
 
-            <textarea
-              name="message"
-              rows={5}
-              value={form.message}
-              onChange={handleChange}
-              placeholder="Tell us what you need..."
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+            <div>
+              <input
+                placeholder="Subject"
+                aria-invalid={Boolean(errors.subject)}
+                {...register("subject")}
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              {errors.subject && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {errors.subject.message}
+                </p>
+              )}
+            </div>
+
+            <div>
+              <textarea
+                rows={5}
+                placeholder="Tell us what you need..."
+                aria-invalid={Boolean(errors.message)}
+                {...register("message")}
+                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              />
+              {errors.message && (
+                <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
+                  {errors.message.message}
+                </p>
+              )}
+            </div>
+
+            {/* Honeypot field for bot filtering */}
+            <input
+              type="text"
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              {...register("website")}
+              className="hidden"
             />
 
             <button
               type="submit"
-              className="w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white shadow-lg shadow-emerald-400/25 transition hover:bg-emerald-700"
+              disabled={isSubmitting}
+              className="w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white shadow-lg shadow-emerald-400/25 transition hover:bg-emerald-700 disabled:opacity-50"
             >
-              Send Message
+              {isSubmitting ? "Sending..." : "Send Message"}
             </button>
           </form>
 

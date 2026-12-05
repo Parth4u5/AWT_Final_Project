@@ -1,4 +1,5 @@
 import type { EngineValue } from "@jsflow/engine";
+import { fromEngineValue } from "@jsflow/engine";
 
 export function displayValue(value: EngineValue): string {
   switch (value.t) {
@@ -14,8 +15,9 @@ export function displayValue(value: EngineValue): string {
       return `[Function ${value.name}]`;
     case "array":
     case "object":
+      return JSON.stringify(fromEngineValue(value));
     case "date":
-      return JSON.stringify(value);
+      return String(fromEngineValue(value));
     default:
       return String(value.v);
   }

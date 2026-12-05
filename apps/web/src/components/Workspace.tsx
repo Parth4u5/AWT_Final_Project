@@ -1,6 +1,12 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from "react";
+import { ENGINE_VERSION } from "@jsflow/engine";
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
+import { toast } from "sonner";
 
+import { ApiClientError } from "../api/Client";
+import { createSessionApi } from "../api/sessionsApi";
 import { recordRun } from "../lib/anonymous-runs";
+import { encodeShareCode } from "../lib/share-link";
+import { useAuthSession } from "../utils/auth";
 import { PlaybackController } from "../workspace/PlaybackController";
 import { useEngine } from "../workspace/useEngine";
 import { AnonymousWall } from "./AnonymousWall";
@@ -17,11 +23,40 @@ import { WatchPanel } from "./WatchPanel";
 
 const CodeEditor = lazy(() => import("./editor/CodeEditor"));
 
+export interface WorkspaceProps {
+  /** Code to start with (shared link, saved session, or challenge starter). */
+  initialCode?: string | undefined;
+  /** Event index to pause on after the first run (session deep links). */
+  initialStep?: number | undefined;
+  /** Notified on every code change (challenge pages mirror code to submit). */
+  onCodeChange?: ((code: string) => void) | undefined;
+}
+
+const DEFAULT_CODE =
+  "function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}\nconsole.log(factorial(5));";
+
 /** The screen that matters: editor, live visualizer, log and inspectors. */
-export function Workspace() {
-  const [code, setCode] = useState(
-    "function factorial(n) {\n  if (n <= 1) return 1;\n  return n * factorial(n - 1);\n}\nconsole.log(factorial(5));",
-  );
+export function Workspace({
+  initialCode,
+  initialStep,
+  onCodeChange,
+}: WorkspaceProps = {}) {
+  const [code, setCode] = useState(initialCode ?? DEFAULT_CODE);
+  const { user } = useAuthSession();
+  const [saveOpen, setSaveOpen] = useState(false);
+  const [saveTitle, setSaveTitle] = useState("Untitled session");
+  const [savePublic, setSavePublic] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const appliedStepRef = useRef(false);
+  const runCodeRef = useRef<string | null>(null);
+
+  const handleCodeChange = (next: string) => {
+    setCode(next);
+    // Editing invalidates any previously saved slug/snapshot pair.
+    setSavedSlug(null);
+    onCodeChange?.(next);
+  };
   const [breakpoints, setBreakpoints] = useState<Set<number>>(new Set());
   const [watch, setWatch] = useState<string[]>(["n"]);
   const [wallOpen, setWallOpen] = useState(false);
@@ -35,9 +70,56 @@ export function Workspace() {
   useEffect(() => {
     if (result) {
       controller.load(result);
-      controller.play();
+      if (initialStep !== undefined && !appliedStepRef.current) {
+        appliedStepRef.current = true;
+        controller.seek(initialStep);
+      } else {
+        controller.play();
+      }
     }
-  }, [result, controller]);
+  }, [result, controller, initialStep]);
+
+  const handleSave = async () => {
+    setSaving(true);
+    try {
+      const session = await createSessionApi({
+        title: saveTitle.trim() || "Untitled session",
+        code,
+        engineVersion: ENGINE_VERSION,
+        // Only persist a snapshot produced from the exact current code.
+        eventSnapshot:
+          result && runCodeRef.current === code
+            ? (result.events as unknown[])
+            : [],
+        tags: [],
+        isPublic: savePublic,
+      });
+      setSavedSlug(session.slug);
+      setSaveOpen(false);
+      toast.success("Session saved");
+    } catch (error) {
+      toast.error(
+        error instanceof ApiClientError
+          ? error.message
+          : "Could not save this session",
+      );
+    } finally {
+      setSaving(false);
+    }
+  };
+
+  const handleShare = async () => {
+    const origin = window.location.origin;
+    const link = savedSlug
+      ? `${origin}/playground?session=${savedSlug}&step=${state.cursor}`
+      : `${origin}/playground?code=${encodeShareCode(code)}`;
+    try {
+      await navigator.clipboard.writeText(link);
+      toast.success("Share link copied to clipboard");
+    } catch {
+      toast.error("Clipboard unavailable — copy the link from the address bar");
+    }
+  };
 
   const handleRun = () => {
     if (!recordRun()) {
@@ -45,6 +127,7 @@ export function Workspace() {
       setWalled(true);
       return;
     }
+    runCodeRef.current = code;
     runCode(code, [...breakpoints]);
   };
 
@@ -86,11 +169,67 @@ export function Workspace() {
             Paused at line {pausedLine}
           </p>
         ) : null}
-        <Suspense fallback={<TextAreaEditor value={code} onChange={setCode} />}>
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {user ? (
+            <button
+              type="button"
+              onClick={() => setSaveOpen((open) => !open)}
+              className="rounded-control bg-slate-200 px-3 py-1.5 text-xs font-semibold transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
+            >
+              Save session
+            </button>
+          ) : null}
+          <button
+            type="button"
+            onClick={() => void handleShare()}
+            className="rounded-control bg-slate-200 px-3 py-1.5 text-xs font-semibold transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
+          >
+            Share
+          </button>
+          {savedSlug ? (
+            <span className="text-xs text-slate-500 dark:text-slate-400">
+              Saved — Share copies a link to this exact step
+            </span>
+          ) : null}
+        </div>
+        {saveOpen && user ? (
+          <form
+            className="mt-2 flex flex-wrap items-center gap-2"
+            onSubmit={(event) => {
+              event.preventDefault();
+              void handleSave();
+            }}
+          >
+            <input
+              aria-label="Session title"
+              value={saveTitle}
+              onChange={(event) => setSaveTitle(event.target.value)}
+              className="rounded-control border border-slate-300 bg-white px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-900"
+            />
+            <label className="flex items-center gap-1 text-xs">
+              <input
+                type="checkbox"
+                checked={savePublic}
+                onChange={(event) => setSavePublic(event.target.checked)}
+              />
+              Public link
+            </label>
+            <button
+              type="submit"
+              disabled={saving}
+              className="rounded-control bg-accent px-3 py-1.5 text-xs font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
+            >
+              {saving ? "Saving…" : "Save"}
+            </button>
+          </form>
+        ) : null}
+        <Suspense
+          fallback={<TextAreaEditor value={code} onChange={handleCodeChange} />}
+        >
           <div className="mt-3 h-[24rem]">
             <CodeEditor
               value={code}
-              onChange={walled ? () => undefined : setCode}
+              onChange={walled ? () => undefined : handleCodeChange}
               breakpoints={breakpoints}
               onToggleBreakpoint={toggleBreakpoint}
               activeLine={state.current?.line}

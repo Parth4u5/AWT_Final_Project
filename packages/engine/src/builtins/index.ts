@@ -74,7 +74,11 @@ export function* callBuiltin(
   const values = argsOf(args);
 
   if (name.startsWith("console.")) {
-    ctx.output.push(args[0] ?? { t: "undefined" });
+    if (args.length === 0) {
+      ctx.output.push({ t: "undefined" });
+    } else {
+      for (const arg of args) ctx.output.push(arg);
+    }
     return undefined;
   }
 
@@ -199,9 +203,13 @@ export function* callBuiltin(
       case "concat":
         return tagged(items.concat(...values));
       case "push":
-        return tagged(items.length + values.length);
-      case "pop":
-        return tagged(items[items.length - 1]);
+        // Mutate the receiver's tagged items — `items` here is a host copy.
+        receiver.items.push(...args);
+        return tagged(receiver.items.length);
+      case "pop": {
+        const popped = receiver.items.pop();
+        return popped ?? { t: "undefined" };
+      }
       default:
         break;
     }
@@ -220,6 +228,8 @@ export function* callBuiltin(
         return tagged(text.split(String(values[0] ?? "")));
       case "includes":
         return tagged(text.includes(String(values[0])));
+      case "indexOf":
+        return tagged(text.indexOf(String(values[0] ?? "")));
       case "slice":
         return tagged(
           text.slice(Number(values[0] ?? 0), Number(values[1] ?? text.length)),

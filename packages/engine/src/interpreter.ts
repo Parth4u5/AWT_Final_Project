@@ -48,15 +48,18 @@ function* callFunction(
   const fn = ctx.functions.get(callee.name);
   if (!fn) {
     if (callee.name.startsWith("console.")) {
-      ctx.tracer.emit({
-        type: "log",
-        line,
-        column,
-        action: "Console output",
-        value: args[0],
-        scope: ctx.scopes.snapshot(),
-        stack: ctx.stack.slice(),
-      });
+      // One log event per argument, matching real console output.
+      for (const arg of args.length > 0 ? args : [UNDEFINED]) {
+        ctx.tracer.emit({
+          type: "log",
+          line,
+          column,
+          action: "Console output",
+          value: arg,
+          scope: ctx.scopes.snapshot(),
+          stack: ctx.stack.slice(),
+        });
+      }
     }
     const builtinResult = yield* callBuiltin(callee.name, args, ctx, receiver);
     return builtinResult ?? UNDEFINED;

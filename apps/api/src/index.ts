@@ -1,31 +1,26 @@
 import dotenv from "dotenv";
 
-import app from "./app.js";
+import { buildApp } from "./app.js";
 import connectDB from "./config/db.js";
-import { assertEnv } from "./config/env.js";
+import { assertEnv, type Env } from "./config/env.js";
 
 dotenv.config();
 
+let env: Env;
 try {
-  assertEnv();
+  env = assertEnv();
 } catch (error) {
   console.error(error instanceof Error ? error.message : String(error));
   process.exit(1);
 }
 
-const port = process.env.PORT || "5000";
-
 const startServer = async (): Promise<void> => {
+  const app = buildApp(env);
   try {
     await connectDB();
-    app.listen(port, () => {
-      console.log(`Server running on port ${port}`);
-    });
+    await app.listen({ port: env.PORT, host: "0.0.0.0" });
   } catch (error) {
-    console.error(
-      "Failed to start server:",
-      error instanceof Error ? error.message : String(error),
-    );
+    app.log.error({ err: error }, "Failed to start server");
     process.exit(1);
   }
 };

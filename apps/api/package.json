@@ -13,18 +13,30 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@fastify/cookie": "catalog:",
+    "@fastify/cors": "catalog:",
+    "@fastify/helmet": "catalog:",
+    "@fastify/jwt": "catalog:",
+    "@fastify/rate-limit": "catalog:",
+    "@fastify/swagger": "catalog:",
+    "@fastify/swagger-ui": "catalog:",
+    "@fastify/under-pressure": "catalog:",
+    "@jsflow/engine": "workspace:*",
+    "@jsflow/shared": "workspace:*",
+    "@node-rs/argon2": "catalog:",
     "bcryptjs": "catalog:",
-    "cors": "catalog:",
     "dotenv": "catalog:",
-    "express": "catalog:",
-    "jsonwebtoken": "catalog:",
-    "mongoose": "catalog:"
+    "fastify": "catalog:",
+    "fastify-type-provider-zod": "catalog:",
+    "mongoose": "catalog:",
+    "nanoid": "catalog:",
+    "pino": "catalog:",
+    "pino-pretty": "catalog:",
+    "zod": "catalog:"
   },
   "devDependencies": {
-    "@types/cors": "catalog:",
-    "@types/express": "catalog:",
-    "@types/jsonwebtoken": "catalog:",
     "@types/node": "catalog:",
+    "mongodb-memory-server": "catalog:",
     "tsx": "catalog:",
     "typescript": "catalog:",
     "vitest": "catalog:"

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "exactOptionalPropertyTypes": true,
     "paths": {
+      "@jsflow/engine": ["../../packages/engine/src/index.ts"],
       "@jsflow/shared": ["../../packages/shared/src/index.ts"]
     }
   },

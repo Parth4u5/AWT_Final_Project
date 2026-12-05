@@ -1,38 +1,38 @@
+import type {
+  AdminStats,
+  AdminUserResponse,
+  AuditLogEntry,
+  AuthResponse,
+  ContactMessage,
+  Example,
+  User,
+  UserRole,
+  UserStatus,
+} from "@jsflow/shared";
+
+export type {
+  AdminStats,
+  AdminUserResponse,
+  AuditLogEntry,
+  AuthResponse,
+  ContactMessage,
+  Example,
+  User,
+  UserRole,
+  UserStatus,
+};
+
 export interface ApiError {
   message: string;
+  code?: string;
 }
 
-export interface AuthUser {
-  id: string;
-  name: string;
-  email: string;
-  role: "user" | "admin";
-}
-
-export interface AuthResponse {
-  message: string;
-  token: string;
-  user: AuthUser;
-}
-
-export interface AdminUser {
-  _id: string;
-  name: string;
-  email: string;
-  role: "user" | "admin";
-  createdAt?: string;
-}
-
-export interface AdminExample {
-  _id: string;
-  title: string;
-  code: string;
-  createdBy?: { name: string; email: string } | string;
-  createdAt?: string;
-}
+export type AuthUser = User;
+export type AdminUser = User;
+export type AdminExample = Example;
 
 export interface RemoteExample {
-  _id: string;
+  id: string;
   title: string;
   code: string;
 }

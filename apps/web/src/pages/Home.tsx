@@ -1,7 +1,6 @@
-import { useState } from "react";
 import { useNavigate } from "react-router";
 
-import { getCurrentUser } from "../utils/auth";
+import { useAuthSession } from "../utils/auth";
 
 interface HomeProps {
   darkMode?: boolean;
@@ -10,13 +9,7 @@ interface HomeProps {
 const Home = ({ darkMode }: HomeProps) => {
   void darkMode;
   const navigate = useNavigate();
-  const [user, setUser] = useState<ReturnType<typeof getCurrentUser>>(null);
-  const [synced, setSynced] = useState(false);
-  // Read localStorage after hydration, during render (React-sanctioned pattern).
-  if (!synced && typeof window !== "undefined") {
-    setSynced(true);
-    setUser(getCurrentUser());
-  }
+  const { user } = useAuthSession();
 
   return (
     <div className="min-h-[82vh] py-10 transition">

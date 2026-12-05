@@ -1,12 +1,24 @@
-import { type FormEvent, useState } from "react";
+import type { AuditLogEntry, Challenge, ContactMessage } from "@jsflow/shared";
+import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
+  deleteAdminUserApi,
+  fetchAdminUsersPageApi,
+  fetchAuditLogsApi,
+  fetchContactMessagesApi,
+  updateContactStatusApi,
+} from "../api/adminApi";
+import {
+  createChallengeApi,
+  deleteChallengeApi,
+  fetchChallengesApi,
+  updateChallengeApi,
+} from "../api/challengesApi";
+import {
   createExampleApi,
   deleteExampleApi,
-  deleteUserApi,
   fetchExamplesApi,
-  fetchUsersApi,
 } from "../api/Examplesapi";
 import { useConfirm } from "../components/ui/confirm-context";
 import type { AdminExample, AdminUser } from "../types";
@@ -27,12 +39,123 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
   const [activeTab, setActiveTab] = useState("stats");
   const [newExample, setNewExample] = useState({ title: "", code: "" });
   const [searchUser, setSearchUser] = useState("");
+  const [messages, setMessages] = useState<ContactMessage[]>([]);
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [challenges, setChallenges] = useState<Challenge[]>([]);
+  const [newChallenge, setNewChallenge] = useState({
+    slug: "",
+    title: "",
+    prompt: "",
+    starterCode: "",
+    solutionCode: "",
+    testsJson: '[{"type":"output-equals","expected":[42]}]',
+    difficulty: "beginner",
+    category: "basics",
+    xp: "10",
+    hints: "",
+  });
+
+  useEffect(() => {
+    if (activeTab === "messages") {
+      fetchContactMessagesApi({ limit: 100 })
+        .then((data) => setMessages(data.messages))
+        .catch((error: unknown) =>
+          toast(messageOf(error, "Failed to load messages")),
+        );
+    }
+    if (activeTab === "audit") {
+      fetchAuditLogsApi({ limit: 100 })
+        .then((data) => setAuditLogs(data.logs))
+        .catch((error: unknown) =>
+          toast(messageOf(error, "Failed to load audit log")),
+        );
+    }
+    if (activeTab === "challenges") {
+      fetchChallengesApi({ includeUnpublished: true, limit: 100 })
+        .then((data) => setChallenges(data.challenges))
+        .catch((error: unknown) =>
+          toast(messageOf(error, "Failed to load challenges")),
+        );
+    }
+  }, [activeTab]);
+
+  const handleMessageStatus = async (
+    id: string,
+    status: ContactMessage["status"],
+  ) => {
+    try {
+      await updateContactStatusApi(id, { status });
+      setMessages((prev) =>
+        prev.map((m) => (m.id === id ? { ...m, status } : m)),
+      );
+      toast.success("Message status updated");
+    } catch (error) {
+      toast(messageOf(error, "Failed to update message"));
+    }
+  };
+
+  const handleCreateChallenge = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    let tests: { type: string; expected: unknown; name?: string }[];
+    try {
+      tests = JSON.parse(newChallenge.testsJson) as typeof tests;
+    } catch {
+      toast.error("Tests must be valid JSON");
+      return;
+    }
+    try {
+      const created = await createChallengeApi({
+        slug: newChallenge.slug.trim(),
+        title: newChallenge.title.trim(),
+        prompt: newChallenge.prompt,
+        starterCode: newChallenge.starterCode,
+        solutionCode: newChallenge.solutionCode,
+        tests: tests as never,
+        difficulty: newChallenge.difficulty as never,
+        category: newChallenge.category || "basics",
+        xp: Number(newChallenge.xp) || 10,
+        hints: newChallenge.hints
+          .split(",")
+          .map((h) => h.trim())
+          .filter(Boolean),
+        isPublished: true,
+      });
+      setChallenges((prev) => [created, ...prev]);
+      toast.success("Challenge created");
+    } catch (error) {
+      toast(messageOf(error, "Failed to create challenge"));
+    }
+  };
+
+  const handleToggleChallengePublished = async (challenge: Challenge) => {
+    try {
+      const updated = await updateChallengeApi(challenge.id, {
+        isPublished: !challenge.isPublished,
+      });
+      setChallenges((prev) =>
+        prev.map((c) => (c.id === challenge.id ? updated : c)),
+      );
+    } catch (error) {
+      toast(messageOf(error, "Failed to update challenge"));
+    }
+  };
+
+  const handleDeleteChallenge = async (challenge: Challenge) => {
+    if (!(await confirm(`Delete challenge "${challenge.title}"?`))) return;
+    try {
+      await deleteChallengeApi(challenge.id);
+      setChallenges((prev) => prev.filter((c) => c.id !== challenge.id));
+      toast.success("Challenge deleted");
+    } catch (error) {
+      toast(messageOf(error, "Failed to delete challenge"));
+    }
+  };
 
   const loadAdminData = async () => {
     try {
       setLoading(true);
       const [usersData, examplesData] = await Promise.all([
-        fetchUsersApi(),
+        fetchAdminUsersPageApi(),
         fetchExamplesApi(),
       ]);
       setUsers(usersData);
@@ -54,8 +177,8 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
   const handleDeleteUser = async (id: string) => {
     if (await confirm("Are you sure you want to delete this user?")) {
       try {
-        await deleteUserApi(id);
-        setUsers((prev) => prev.filter((user) => user._id !== id));
+        await deleteAdminUserApi(id);
+        setUsers((prev) => prev.filter((user) => user.id !== id));
       } catch (error) {
         toast(messageOf(error, "Failed to delete user"));
       }
@@ -66,7 +189,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
     if (await confirm("Are you sure you want to delete this example?")) {
       try {
         await deleteExampleApi(id);
-        setExamples((prev) => prev.filter((ex) => ex._id !== id));
+        setExamples((prev) => prev.filter((ex) => ex.id !== id));
       } catch (error) {
         toast(messageOf(error, "Failed to delete example"));
       }
@@ -82,7 +205,16 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
     }
 
     try {
-      const created = await createExampleApi(newExample);
+      const created = await createExampleApi({
+        title: newExample.title,
+        code: newExample.code,
+        description: "",
+        category: "basics",
+        difficulty: "beginner",
+        tags: [],
+        isPublished: true,
+        expectedOutput: [],
+      });
       setExamples((prev) => [created, ...prev]);
       setNewExample({ title: "", code: "" });
       toast("Example created successfully!");
@@ -155,7 +287,15 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Tab Navigation */}
       <div className="mb-6 flex gap-2 border-b border-slate-300 dark:border-slate-700">
-        {["stats", "users", "examples", "create"].map((tab) => (
+        {[
+          "stats",
+          "users",
+          "examples",
+          "create",
+          "messages",
+          "audit",
+          "challenges",
+        ].map((tab) => (
           <button
             key={tab}
             onClick={() => setActiveTab(tab)}
@@ -241,7 +381,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               <tbody>
                 {filteredUsers.map((user) => (
                   <tr
-                    key={user._id}
+                    key={user.id}
                     className="border-t border-slate-200 transition hover:bg-purple-50/50 dark:border-slate-700 dark:hover:bg-purple-900/10"
                   >
                     <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
@@ -263,7 +403,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                     </td>
                     <td className="px-4 py-3 text-center">
                       <button
-                        onClick={() => handleDeleteUser(user._id)}
+                        onClick={() => handleDeleteUser(user.id)}
                         className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
                       >
                         🗑️ Delete
@@ -287,7 +427,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
           <div className="space-y-4">
             {examples.map((ex) => (
               <div
-                key={ex._id}
+                key={ex.id}
                 className="rounded-xl border border-slate-300 bg-slate-50 p-4 transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
               >
                 <div className="mb-2 flex items-start justify-between">
@@ -295,7 +435,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                     {ex.title}
                   </h3>
                   <button
-                    onClick={() => handleDeleteExample(ex._id)}
+                    onClick={() => handleDeleteExample(ex.id)}
                     className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
                   >
                     🗑️ Delete
@@ -307,6 +447,268 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* Messages Tab */}
+      {activeTab === "messages" && !loading && (
+        <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+          <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
+            Contact Messages ({messages.length})
+          </h2>
+          {messages.length === 0 ? (
+            <p className="text-sm text-slate-500">No messages yet.</p>
+          ) : (
+            <div className="space-y-4">
+              {messages.map((msg) => (
+                <div
+                  key={msg.id}
+                  className="rounded-xl border border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
+                    <div>
+                      <p className="font-semibold text-slate-900 dark:text-white">
+                        {msg.subject}
+                      </p>
+                      <p className="text-xs text-slate-500">
+                        {msg.name} · {msg.email} ·{" "}
+                        {new Date(msg.createdAt).toLocaleString()}
+                      </p>
+                    </div>
+                    <select
+                      aria-label={`Status for message from ${msg.name}`}
+                      value={msg.status}
+                      onChange={(e) =>
+                        void handleMessageStatus(
+                          msg.id,
+                          e.target.value as ContactMessage["status"],
+                        )
+                      }
+                      className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                    >
+                      <option value="new">New</option>
+                      <option value="read">Read</option>
+                      <option value="replied">Replied</option>
+                    </select>
+                  </div>
+                  <p className="text-sm whitespace-pre-wrap text-slate-700 dark:text-slate-300">
+                    {msg.message}
+                  </p>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Audit Tab */}
+      {activeTab === "audit" && !loading && (
+        <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+          <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
+            Audit Log ({auditLogs.length})
+          </h2>
+          {auditLogs.length === 0 ? (
+            <p className="text-sm text-slate-500">No audit entries yet.</p>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b border-slate-300 dark:border-slate-700">
+                  <tr>
+                    <th className="py-2 pr-4">When</th>
+                    <th className="py-2 pr-4">Action</th>
+                    <th className="py-2 pr-4">Actor</th>
+                    <th className="py-2">Target</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {auditLogs.map((entry) => (
+                    <tr
+                      key={entry.id}
+                      className="border-b border-slate-100 dark:border-slate-900"
+                    >
+                      <td className="py-2 pr-4 whitespace-nowrap">
+                        {new Date(entry.createdAt).toLocaleString()}
+                      </td>
+                      <td className="py-2 pr-4 font-mono text-xs">
+                        {entry.action}
+                      </td>
+                      <td className="py-2 pr-4">
+                        {typeof entry.actor === "object" && entry.actor
+                          ? entry.actor.name
+                          : (entry.actorEmail ?? "—")}
+                      </td>
+                      <td className="py-2">
+                        {entry.targetType}: {entry.targetId ?? "—"}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Challenges Tab */}
+      {activeTab === "challenges" && !loading && (
+        <div className="space-y-6">
+          <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+            <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
+              Challenges ({challenges.length})
+            </h2>
+            <div className="space-y-3">
+              {challenges.map((challenge) => (
+                <div
+                  key={challenge.id}
+                  className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-300 bg-slate-50 px-4 py-3 dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <span className="font-semibold">{challenge.title}</span>
+                  <span className="text-xs text-slate-500">
+                    {challenge.slug} · {challenge.difficulty} · {challenge.xp}{" "}
+                    XP · {challenge.isPublished ? "published" : "draft"}
+                  </span>
+                  <span className="ml-auto flex gap-2">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        void handleToggleChallengePublished(challenge)
+                      }
+                      className="rounded-lg bg-slate-200 px-3 py-1.5 text-xs font-semibold dark:bg-slate-700"
+                    >
+                      {challenge.isPublished ? "Unpublish" : "Publish"}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => void handleDeleteChallenge(challenge)}
+                      className="rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 dark:text-red-400"
+                    >
+                      Delete
+                    </button>
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <form
+            onSubmit={handleCreateChallenge}
+            className="space-y-3 rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90"
+          >
+            <h3 className="text-xl font-bold text-slate-900 dark:text-white">
+              Create Challenge
+            </h3>
+            <div className="grid gap-3 md:grid-cols-2">
+              <input
+                required
+                placeholder="Slug (kebab-case)"
+                value={newChallenge.slug}
+                onChange={(e) =>
+                  setNewChallenge((p) => ({ ...p, slug: e.target.value }))
+                }
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+              <input
+                required
+                placeholder="Title"
+                value={newChallenge.title}
+                onChange={(e) =>
+                  setNewChallenge((p) => ({ ...p, title: e.target.value }))
+                }
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <textarea
+              required
+              placeholder="Prompt"
+              rows={2}
+              value={newChallenge.prompt}
+              onChange={(e) =>
+                setNewChallenge((p) => ({ ...p, prompt: e.target.value }))
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <textarea
+              required
+              placeholder="Starter code"
+              rows={4}
+              value={newChallenge.starterCode}
+              onChange={(e) =>
+                setNewChallenge((p) => ({
+                  ...p,
+                  starterCode: e.target.value,
+                }))
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <textarea
+              placeholder="Solution code"
+              rows={4}
+              value={newChallenge.solutionCode}
+              onChange={(e) =>
+                setNewChallenge((p) => ({
+                  ...p,
+                  solutionCode: e.target.value,
+                }))
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <textarea
+              placeholder='Tests JSON, e.g. [{"type":"output-equals","expected":[42]}]'
+              rows={2}
+              value={newChallenge.testsJson}
+              onChange={(e) =>
+                setNewChallenge((p) => ({ ...p, testsJson: e.target.value }))
+              }
+              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-sm dark:border-slate-700 dark:bg-slate-800"
+            />
+            <div className="grid gap-3 md:grid-cols-4">
+              <select
+                value={newChallenge.difficulty}
+                onChange={(e) =>
+                  setNewChallenge((p) => ({
+                    ...p,
+                    difficulty: e.target.value,
+                  }))
+                }
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              >
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
+              </select>
+              <input
+                placeholder="Category"
+                value={newChallenge.category}
+                onChange={(e) =>
+                  setNewChallenge((p) => ({ ...p, category: e.target.value }))
+                }
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+              <input
+                placeholder="XP"
+                inputMode="numeric"
+                value={newChallenge.xp}
+                onChange={(e) =>
+                  setNewChallenge((p) => ({ ...p, xp: e.target.value }))
+                }
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+              <input
+                placeholder="Hints (comma separated)"
+                value={newChallenge.hints}
+                onChange={(e) =>
+                  setNewChallenge((p) => ({ ...p, hints: e.target.value }))
+                }
+                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              />
+            </div>
+            <button
+              type="submit"
+              className="rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-6 py-2.5 font-semibold text-white shadow-lg transition hover:from-purple-700 hover:to-indigo-700"
+            >
+              Create Challenge
+            </button>
+          </form>
         </div>
       )}
     </div>
