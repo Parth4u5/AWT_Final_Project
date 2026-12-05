@@ -19,6 +19,7 @@ const ROTATED_CLUSTER_HOST = "cluster0.79wzy7b" + ".mongodb.net";
 const validBase = () => ({
   // 48 random hex chars — comfortably past the 32-character minimum.
   JWT_SECRET: randomBytes(24).toString("hex"),
+  CSRF_SECRET: randomBytes(24).toString("hex"),
   ALLOWED_ORIGINS: "http://localhost:5173",
 });
 
