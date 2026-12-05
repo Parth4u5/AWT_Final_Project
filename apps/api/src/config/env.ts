@@ -14,7 +14,16 @@ export interface Env {
   ALLOWED_ORIGINS: string[];
   REDIS_URL?: string;
   REDIS_TOKEN?: string;
+  /** OpenRouter key for the AI tutor (Phase 6). Absent = tutor disabled. */
+  OPENROUTER_API_KEY?: string;
+  OPENROUTER_MODEL?: string;
+  OPENROUTER_CHEAP_MODEL?: string;
+  OPENROUTER_BASE_URL?: string;
 }
+
+export const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-4.5";
+export const DEFAULT_OPENROUTER_CHEAP_MODEL = "anthropic/claude-haiku-4.5";
+export const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 const REVOKED_MONGO_URI_MARKERS = ["parththanki821_db_user"];
 
@@ -129,6 +138,20 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
   if (redisToken) {
     result.REDIS_TOKEN = redisToken;
   }
+
+  const openRouterKey = env.OPENROUTER_API_KEY?.trim();
+  if (openRouterKey?.includes("<")) {
+    throw new Error("OPENROUTER_API_KEY is set to the placeholder value");
+  }
+  if (openRouterKey) {
+    result.OPENROUTER_API_KEY = openRouterKey;
+  }
+  result.OPENROUTER_MODEL =
+    env.OPENROUTER_MODEL?.trim() || DEFAULT_OPENROUTER_MODEL;
+  result.OPENROUTER_CHEAP_MODEL =
+    env.OPENROUTER_CHEAP_MODEL?.trim() || DEFAULT_OPENROUTER_CHEAP_MODEL;
+  result.OPENROUTER_BASE_URL =
+    env.OPENROUTER_BASE_URL?.trim() || DEFAULT_OPENROUTER_BASE_URL;
 
   return result;
 }
