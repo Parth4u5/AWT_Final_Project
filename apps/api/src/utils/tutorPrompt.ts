@@ -57,6 +57,9 @@ export function tutorCacheKey(req: TutorRequest): string {
     req.mode,
     req.question ?? "",
     stableStringify(req.scope ?? null),
+    // The event matters: the same code+scope with a different error must not
+    // serve a cached explanation written for the other failure.
+    stableStringify(req.event ?? null),
   ].join("\u0000");
   return createHash("sha256").update(material).digest("hex");
 }

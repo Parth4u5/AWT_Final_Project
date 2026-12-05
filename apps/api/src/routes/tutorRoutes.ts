@@ -15,7 +15,7 @@ import {
 import TutorCache from "../models/TutorCache.js";
 import { authenticate } from "../plugins/rbac.js";
 import { recordAuditLog } from "../utils/audit.js";
-import { streamChatCompletion } from "../utils/openRouter.js";
+import { OpenRouterError, streamChatCompletion } from "../utils/openRouter.js";
 import { buildTutorMessages, tutorCacheKey } from "../utils/tutorPrompt.js";
 
 export interface TutorRouteOptions {
@@ -54,6 +54,8 @@ export const tutorRoutes: FastifyPluginAsync<TutorRouteOptions> = async (
       config: {
         rateLimit: {
           ...TUTOR_RATE_LIMIT,
+          // Run after `authenticate` so the per-user key exists.
+          hook: "preHandler",
           keyGenerator: (request) => request.authUser?.id ?? request.ip,
         },
       },
@@ -95,10 +97,16 @@ export const tutorRoutes: FastifyPluginAsync<TutorRouteOptions> = async (
 
       const abort = new AbortController();
       const onClose = () => abort.abort();
-      request.raw.once("close", onClose);
+      reply.raw.once("close", onClose);
+      // Bound a stalled free provider so the SSE stream cannot hang forever.
+      const upstreamSignal = AbortSignal.any([
+        abort.signal,
+        AbortSignal.timeout(60_000),
+      ]);
 
       let answer = "";
       let cached = false;
+      let responseModel = model;
       try {
         const cachedDoc = await TutorCache.findOne({
           key: cacheKey,
@@ -108,6 +116,7 @@ export const tutorRoutes: FastifyPluginAsync<TutorRouteOptions> = async (
         if (cachedDoc) {
           cached = true;
           answer = cachedDoc.answer;
+          responseModel = cachedDoc.model;
           writeEvent({ type: "delta", text: answer });
         } else {
           const { system, user } = buildTutorMessages(reqBody);
@@ -125,7 +134,7 @@ export const tutorRoutes: FastifyPluginAsync<TutorRouteOptions> = async (
                   { role: "user", content: user },
                 ],
                 maxTokens: reqBody.mode === "quiz-me" ? 600 : 1500,
-                signal: abort.signal,
+                signal: upstreamSignal,
               });
               for await (const delta of stream) {
                 if (abort.signal.aborted) break;
@@ -138,35 +147,55 @@ export const tutorRoutes: FastifyPluginAsync<TutorRouteOptions> = async (
               }
             }
           }
-          if (!abort.signal.aborted && answer !== "") {
-            await TutorCache.updateOne(
-              { key: cacheKey },
-              {
-                $set: {
-                  answer,
-                  model,
-                  mode: reqBody.mode,
-                  expiresAt: new Date(Date.now() + CACHE_TTL_MS),
+          if (!abort.signal.aborted && answer.trim() !== "") {
+            try {
+              await TutorCache.updateOne(
+                { key: cacheKey },
+                {
+                  $set: {
+                    answer,
+                    model,
+                    mode: reqBody.mode,
+                    expiresAt: new Date(Date.now() + CACHE_TTL_MS),
+                  },
                 },
-              },
-              { upsert: true },
-            );
+                { upsert: true },
+              );
+            } catch (cacheError) {
+              // A cache-write failure must not destroy a completed answer.
+              request.log.error(
+                { err: cacheError },
+                "Tutor cache write failed",
+              );
+            }
           }
         }
 
         if (!abort.signal.aborted) {
-          writeEvent({ type: "done", cached, model });
+          if (answer.trim() === "") {
+            writeEvent({
+              type: "error",
+              message:
+                "The AI provider returned an empty response — please try again",
+            });
+          } else {
+            writeEvent({ type: "done", cached, model: responseModel });
+          }
         }
       } catch (error) {
+        request.log.error({ err: error }, "Tutor explain failed");
         if (!abort.signal.aborted) {
+          const status = error instanceof OpenRouterError ? error.status : 0;
           writeEvent({
             type: "error",
             message:
-              error instanceof Error ? error.message : "Tutor request failed",
+              status === 429
+                ? "The AI provider is rate limited — please try again shortly"
+                : "Tutor request failed",
           });
         }
       } finally {
-        request.raw.off("close", onClose);
+        reply.raw.off("close", onClose);
         try {
           reply.raw.end();
         } catch {

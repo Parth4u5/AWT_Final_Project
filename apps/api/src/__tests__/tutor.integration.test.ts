@@ -44,6 +44,9 @@ describe("AI tutor (OpenRouter)", () => {
   let upstreamCalls = 0;
   let upstreamBodies: Record<string, unknown>[] = [];
   let upstreamFails = false;
+  let upstreamHangs = false;
+  let upstreamSignal: AbortSignal | undefined;
+  let realFetch: typeof fetch;
 
   const env: Env = {
     NODE_ENV: "test",
@@ -68,9 +71,17 @@ describe("AI tutor (OpenRouter)", () => {
         throw new Error(`unexpected fetch: ${target}`);
       }
       upstreamCalls += 1;
+      upstreamSignal = init?.signal ?? undefined;
       upstreamBodies.push(
         JSON.parse(String(init?.body ?? "{}")) as Record<string, unknown>,
       );
+      if (upstreamHangs) {
+        // Never enqueues: simulates a stalled free provider.
+        return new Response(new ReadableStream<Uint8Array>({ start() {} }), {
+          status: 200,
+          headers: { "content-type": "text/event-stream" },
+        });
+      }
       if (upstreamFails) {
         return new Response(
           JSON.stringify({
@@ -100,12 +111,13 @@ describe("AI tutor (OpenRouter)", () => {
         headers: { "content-type": "text/event-stream" },
       });
     });
+    realFetch = globalThis.fetch.bind(globalThis);
     vi.stubGlobal("fetch", fetchStub);
   });
 
   afterAll(async () => {
     vi.unstubAllGlobals();
-    await app.close();
+    await app.close().catch(() => undefined);
     await mongoose.disconnect();
     await mongod.stop();
   });
@@ -115,6 +127,8 @@ describe("AI tutor (OpenRouter)", () => {
     upstreamCalls = 0;
     upstreamBodies = [];
     upstreamFails = false;
+    upstreamHangs = false;
+    upstreamSignal = undefined;
     const collections = mongoose.connection.collections;
     for (const key of Object.keys(collections)) {
       await collections[key]?.deleteMany({});
@@ -300,5 +314,90 @@ describe("AI tutor (OpenRouter)", () => {
       lastStatus = res.statusCode;
     }
     expect(lastStatus).toBe(429);
+
+    // A different user from the same IP has an independent bucket.
+    const other = await registerAndLogin("other-spammer@example.com");
+    const ok = await authedExplain(other, {
+      code: "let z = 1;",
+      line: 1,
+      mode: "quiz-me",
+    });
+    expect(ok.statusCode).toBe(200);
+  });
+
+  it("does not cache answers polluted by a different error event", async () => {
+    const token = await registerAndLogin("events@example.com");
+    const base = {
+      code: "console.log(missing);",
+      line: 1,
+      mode: "why-is-this-wrong",
+      scope: { name: "global", variables: {} },
+    };
+    await authedExplain(token, {
+      ...base,
+      event: {
+        type: "error",
+        action: "ReferenceError: missing is not defined",
+      },
+    });
+    expect(upstreamCalls).toBe(1);
+    await authedExplain(token, {
+      ...base,
+      event: { type: "error", action: "TypeError: other failure" },
+    });
+    expect(upstreamCalls).toBe(2);
+  });
+
+  it("aborts the upstream request when the client disconnects", async () => {
+    const token = await registerAndLogin("disconnect@example.com");
+    upstreamHangs = true;
+
+    const address = await app.listen({ port: 0, host: "127.0.0.1" });
+    const port = Number(new URL(address).port);
+
+    const csrf = await getCsrfPair();
+    const payload = {
+      code: "let hang = 1;",
+      line: 1,
+      mode: "explain-step",
+      question: "disconnect-probe",
+    };
+    const client = new AbortController();
+    const requestPromise = realFetch(
+      `http://127.0.0.1:${port}/api/tutor/explain`,
+      {
+        method: "POST",
+        signal: client.signal,
+        headers: {
+          "Content-Type": "application/json",
+          cookie: csrf.cookie,
+          "x-csrf-token": csrf.token,
+          authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      },
+    ).catch((error: unknown) => error);
+
+    // Let the server attach its disconnect handling + call upstream.
+    for (let i = 0; i < 30 && upstreamCalls === 0; i += 1) {
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    }
+    expect(upstreamCalls).toBe(1);
+
+    client.abort();
+    await requestPromise;
+
+    let aborted = false;
+    for (let i = 0; i < 30 && !aborted; i += 1) {
+      aborted = upstreamSignal?.aborted ?? false;
+      if (!aborted) await new Promise((r) => setTimeout(r, 100));
+    }
+    expect(aborted).toBe(true);
+    expect(
+      await TutorCache.findOne({ key: tutorCacheKey(payload as never) }),
+    ).toBeNull();
+
+    // This app instance is now closed; afterAll tolerates the second close.
+    await app.close();
   });
 });

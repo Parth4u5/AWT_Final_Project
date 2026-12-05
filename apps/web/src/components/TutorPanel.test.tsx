@@ -54,6 +54,7 @@ describe("TutorPanel", () => {
     expect(mockedStream).toHaveBeenCalledWith(
       expect.objectContaining({ mode: "explain-step", line: 2 }),
       expect.anything(),
+      expect.anything(),
     );
   });
 
@@ -72,11 +73,42 @@ describe("TutorPanel", () => {
 
   it("offers why-is-this-wrong only when an engine error is present", async () => {
     mockedStatus.mockResolvedValue({ enabled: true, model: "m" });
+    mockedStream.mockResolvedValue({ cached: false, model: "m" });
     render(
       <TutorPanel {...baseProps} error="ReferenceError: x is not defined" />,
     );
-    expect(
+    fireEvent.click(
       await screen.findByRole("button", { name: /why is this wrong/i }),
-    ).toBeDefined();
+    );
+    await waitFor(() => expect(mockedStream).toHaveBeenCalled());
+    expect(mockedStream).toHaveBeenCalledWith(
+      expect.objectContaining({
+        mode: "why-is-this-wrong",
+        event: expect.objectContaining({
+          error: expect.stringContaining("ReferenceError"),
+        }),
+      }),
+      expect.anything(),
+      expect.anything(),
+    );
+  });
+
+  it("clears the previous answer when the step changes", async () => {
+    mockedStatus.mockResolvedValue({ enabled: true, model: "m" });
+    mockedStream.mockImplementation(async (_req, callbacks) => {
+      callbacks.onDelta("stale answer");
+      return { cached: false, model: "m" };
+    });
+
+    const { rerender } = render(<TutorPanel {...baseProps} />);
+    fireEvent.click(
+      await screen.findByRole("button", { name: /explain this step/i }),
+    );
+    expect(await screen.findByText(/stale answer/)).toBeDefined();
+
+    rerender(<TutorPanel {...baseProps} line={99} />);
+    await waitFor(() => {
+      expect(screen.queryByText(/stale answer/)).toBeNull();
+    });
   });
 });

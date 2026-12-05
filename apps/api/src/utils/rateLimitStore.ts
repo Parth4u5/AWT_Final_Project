@@ -5,14 +5,51 @@ export interface RateLimitStoreResult {
   ttl: number;
 }
 
+/**
+ * What @fastify/rate-limit actually passes to `store.child(...)`: the merged
+ * global+route params (including the effective `timeWindow`) plus the raw
+ * route options under `routeInfo`. Reading `config.rateLimit` instead misses
+ * the per-route window entirely (it falls back to the root 60s).
+ */
+export interface RateLimitChildParams {
+  timeWindow?: number;
+  routeInfo?: { prefix?: string; path?: string; url?: string };
+  config?: RouteOptions["config"];
+}
+
 export interface RateLimitStore {
   incr(
     key: string,
     callback: (error: Error | null, result?: RateLimitStoreResult) => void,
   ): void;
-  child(
-    routeOptions: RouteOptions & { path: string; prefix: string },
-  ): RateLimitStore;
+  child(routeOptions: RateLimitChildParams): RateLimitStore;
+}
+
+function resolveChildConfig(
+  base: SharedRateLimitConfig,
+  merged: RateLimitChildParams,
+): SharedRateLimitConfig {
+  const routeWindow =
+    merged.config?.rateLimit &&
+    typeof merged.config.rateLimit === "object" &&
+    typeof merged.config.rateLimit.timeWindow === "number"
+      ? merged.config.rateLimit.timeWindow
+      : undefined;
+  const timeWindowMs =
+    typeof merged.timeWindow === "number"
+      ? merged.timeWindow
+      : (routeWindow ?? base.timeWindowMs);
+
+  const routePath =
+    typeof merged.routeInfo?.path === "string"
+      ? merged.routeInfo.path
+      : typeof merged.routeInfo?.url === "string"
+        ? merged.routeInfo.url
+        : "";
+  const routePrefix =
+    typeof merged.routeInfo?.prefix === "string" ? merged.routeInfo.prefix : "";
+
+  return { ...base, timeWindowMs, prefix: `${routePrefix}${routePath}` };
 }
 
 interface MemoryBucket {
@@ -131,20 +168,10 @@ export function createRateLimitStoreClass(config: SharedRateLimitConfig) {
       incrMemory(fullKey, this.timeWindowMs, callback);
     }
 
-    child(
-      routeOptions: RouteOptions & { path: string; prefix: string },
-    ): RateLimitStore {
-      const childWindow =
-        typeof routeOptions.config?.rateLimit === "object" &&
-        typeof routeOptions.config.rateLimit.timeWindow === "number"
-          ? routeOptions.config.rateLimit.timeWindow
-          : this.timeWindowMs;
-
-      return new SharedRateLimitStoreClass({
-        ...config,
-        timeWindowMs: childWindow,
-        prefix: `${routeOptions.prefix}${routeOptions.path}`,
-      });
+    child(routeOptions: RateLimitChildParams): RateLimitStore {
+      return new SharedRateLimitStoreClass(
+        resolveChildConfig(config, routeOptions),
+      );
     }
   };
 }
@@ -182,19 +209,9 @@ class SharedRateLimitStoreClass implements RateLimitStore {
     incrMemory(fullKey, this.config.timeWindowMs, callback);
   }
 
-  child(
-    routeOptions: RouteOptions & { path: string; prefix: string },
-  ): RateLimitStore {
-    const childWindow =
-      typeof routeOptions.config?.rateLimit === "object" &&
-      typeof routeOptions.config.rateLimit.timeWindow === "number"
-        ? routeOptions.config.rateLimit.timeWindow
-        : this.config.timeWindowMs;
-
-    return new SharedRateLimitStoreClass({
-      ...this.config,
-      timeWindowMs: childWindow,
-      prefix: `${routeOptions.prefix}${routeOptions.path}`,
-    });
+  child(routeOptions: RateLimitChildParams): RateLimitStore {
+    return new SharedRateLimitStoreClass(
+      resolveChildConfig(this.config, routeOptions),
+    );
   }
 }

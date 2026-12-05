@@ -72,6 +72,7 @@ export const sessionRoutes: FastifyPluginAsync = async (fastify) => {
         rateLimit: {
           max: 60,
           timeWindow: 60_000,
+          hook: "preHandler",
           keyGenerator: (request) => request.authUser?.id ?? request.ip,
         },
       },

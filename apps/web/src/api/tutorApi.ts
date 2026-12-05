@@ -41,6 +41,7 @@ interface TutorStreamEvent {
 export const streamTutorExplain = async (
   req: TutorRequest,
   callbacks: StreamTutorCallbacks,
+  signal?: AbortSignal,
 ): Promise<TutorStreamResult> => {
   const doFetch = async (forceCsrf = false): Promise<Response> => {
     const csrfToken = await ensureCsrfToken(forceCsrf);
@@ -54,6 +55,7 @@ export const streamTutorExplain = async (
         ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
       },
       body: JSON.stringify(req),
+      ...(signal ? { signal } : {}),
     });
   };
 
@@ -129,6 +131,11 @@ export const streamTutorExplain = async (
     buffer += decoder.decode();
     if (buffer.trim() !== "") handleEvent(buffer);
   } finally {
+    try {
+      await reader.cancel();
+    } catch {
+      // Stream already finished or aborted.
+    }
     try {
       reader.releaseLock();
     } catch {

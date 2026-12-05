@@ -37,6 +37,7 @@ export function TutorPanel({
   const [streamError, setStreamError] = useState<string | null>(null);
   const [streaming, setStreaming] = useState(false);
   const mountedRef = useRef(true);
+  const abortRef = useRef<AbortController | null>(null);
 
   useEffect(() => {
     mountedRef.current = true;
@@ -47,19 +48,48 @@ export function TutorPanel({
     return () => {
       alive = false;
       mountedRef.current = false;
+      abortRef.current?.abort();
     };
   }, []);
 
+  // A new step/code aborts any in-flight stream; the displayed answer is
+  // additionally gated on the step it was asked at (see answerCtx below).
+  useEffect(() => {
+    abortRef.current?.abort();
+  }, [code, line]);
+
+  const [answerCtx, setAnswerCtx] = useState<{
+    code: string;
+    line: number;
+  } | null>(null);
+  const answerIsCurrent =
+    answerCtx !== null && answerCtx.code === code && answerCtx.line === line;
+
   const ask = async (mode: TutorMode) => {
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
     setAnswer("");
+    setAnswerCtx({ code, line });
     setStreamError(null);
     setStreaming(true);
+    // The engine error text itself must reach the model for this mode —
+    // the current event alone often doesn't carry it.
+    const eventPayload =
+      mode === "why-is-this-wrong" && error
+        ? {
+            ...(event && typeof event === "object" && !Array.isArray(event)
+              ? (event as Record<string, unknown>)
+              : { event }),
+            error,
+          }
+        : event;
     try {
       await streamTutorExplain(
         {
           code,
           line,
-          event: event ?? undefined,
+          event: eventPayload ?? undefined,
           scope: scope ?? undefined,
           stack: stack ? [...stack] : undefined,
           question: question.trim() || undefined,
@@ -67,12 +97,15 @@ export function TutorPanel({
         },
         {
           onDelta: (text) => {
-            if (mountedRef.current) setAnswer((prev) => prev + text);
+            if (mountedRef.current && !controller.signal.aborted) {
+              setAnswer((prev) => prev + text);
+            }
           },
         },
+        controller.signal,
       );
     } catch (caught) {
-      if (mountedRef.current) {
+      if (mountedRef.current && !controller.signal.aborted) {
         setStreamError(
           caught instanceof ApiClientError
             ? caught.message
@@ -80,7 +113,9 @@ export function TutorPanel({
         );
       }
     } finally {
-      if (mountedRef.current) setStreaming(false);
+      if (mountedRef.current && !controller.signal.aborted) {
+        setStreaming(false);
+      }
     }
   };
 
@@ -142,13 +177,13 @@ export function TutorPanel({
         </button>
       </form>
 
-      {streamError ? (
+      {streamError && answerIsCurrent ? (
         <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
           {streamError}
         </p>
       ) : null}
 
-      {answer ? (
+      {answer && answerIsCurrent ? (
         <div
           role="status"
           aria-live="polite"

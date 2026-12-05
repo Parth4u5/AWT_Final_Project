@@ -326,6 +326,7 @@ export const challengeRoutes: FastifyPluginAsync = async (fastify) => {
         rateLimit: {
           max: 30,
           timeWindow: 60_000,
+          hook: "preHandler",
           keyGenerator: (request) => request.authUser?.id ?? request.ip,
         },
       },
