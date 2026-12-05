@@ -21,8 +21,10 @@ export interface Env {
   OPENROUTER_BASE_URL?: string;
 }
 
-export const DEFAULT_OPENROUTER_MODEL = "anthropic/claude-sonnet-4.5";
-export const DEFAULT_OPENROUTER_CHEAP_MODEL = "anthropic/claude-haiku-4.5";
+export const DEFAULT_OPENROUTER_MODEL =
+  "nvidia/nemotron-3-ultra-550b-a55b:free";
+export const DEFAULT_OPENROUTER_CHEAP_MODEL =
+  "nvidia/nemotron-3.5-lightning:free";
 export const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 const REVOKED_MONGO_URI_MARKERS = ["parththanki821_db_user"];

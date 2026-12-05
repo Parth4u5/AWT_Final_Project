@@ -46,8 +46,10 @@ describe("assertEnv", () => {
   it("defaults the OpenRouter tutor config and leaves the key unset", () => {
     const env = assertEnv(valid());
     expect(env.OPENROUTER_API_KEY).toBeUndefined();
-    expect(env.OPENROUTER_MODEL).toBe("anthropic/claude-sonnet-4.5");
-    expect(env.OPENROUTER_CHEAP_MODEL).toBe("anthropic/claude-haiku-4.5");
+    expect(env.OPENROUTER_MODEL).toBe("nvidia/nemotron-3-ultra-550b-a55b:free");
+    expect(env.OPENROUTER_CHEAP_MODEL).toBe(
+      "nvidia/nemotron-3.5-lightning:free",
+    );
     expect(env.OPENROUTER_BASE_URL).toBe("https://openrouter.ai/api/v1");
   });
 
