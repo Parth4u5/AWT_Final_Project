@@ -4,13 +4,13 @@ interface ExecutionLogProps {
 
 export function ExecutionLog({ logs }: ExecutionLogProps) {
   return (
-    <section className="rounded-card flex h-full flex-col border border-slate-200 p-4 dark:border-slate-800">
+    <section className="rounded-card flex max-h-64 flex-col border border-slate-200 p-4 dark:border-slate-800">
       <h3 className="text-xs tracking-wide uppercase">Execution Log</h3>
       <div
         role="log"
         aria-live="polite"
         aria-label="Execution output"
-        className="mt-3 flex-1 overflow-auto font-mono text-xs"
+        className="mt-3 min-h-0 flex-1 overflow-auto font-mono text-xs"
       >
         {logs.length === 0 ? (
           <p className="text-state-idle">No logs yet</p>

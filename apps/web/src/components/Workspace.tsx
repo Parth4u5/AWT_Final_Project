@@ -144,7 +144,7 @@ export function Workspace({
   const variables = state.current?.scope?.variables ?? {};
 
   return (
-    <div className="grid gap-4 lg:grid-cols-3">
+    <div className="grid items-start gap-4 lg:grid-cols-3">
       <section className="lg:col-span-1">
         <Toolbar
           playing={state.playing}

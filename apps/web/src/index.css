@@ -15,6 +15,31 @@
 
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* React Flow controls/attribution need dark surfaces (default is white). */
+.dark .react-flow__controls {
+    background: #1e293b;
+    border: 1px solid #334155;
+    box-shadow: none;
+}
+
+.dark .react-flow__controls-button {
+    background: transparent;
+    border-bottom: 1px solid #334155;
+    fill: #e2e8f0;
+}
+
+.dark .react-flow__controls-button:hover {
+    background: #334155;
+}
+
+.dark .react-flow__attribution {
+    background: transparent;
+}
+
+.dark .react-flow__attribution a {
+    color: #64748b;
+}
+
 :root {
     color-scheme: light;
     scrollbar-gutter: stable;
