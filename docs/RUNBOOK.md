@@ -12,16 +12,16 @@ has a working checkout.
 
 ## Service inventory
 
-| Service             | Purpose                              | Dashboard URL (fill in)   | Credential stored in      |
-| ------------------- | ------------------------------------ | ------------------------- | ------------------------- |
-| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`   | `MONGO_URI`               |
-| Vercel — web        | React app, SSR + static pages        | `<VERCEL_WEB_URL>`        | Vercel dashboard env vars |
-| Vercel — api        | Fastify/Express API, serverless      | `<VERCEL_API_URL>`        | Vercel dashboard env vars |
-| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`           | `REDIS_URL`               |
-| Anthropic           | AI tutor (Phase 6+)                  | `<ANTHROPIC_CONSOLE_URL>` | `ANTHROPIC_API_KEY`       |
-| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`            | `SENTRY_DSN`              |
-| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`         | client-side site id       |
-| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`            | monitor URL only          |
+| Service             | Purpose                              | Dashboard URL (fill in)    | Credential stored in      |
+| ------------------- | ------------------------------------ | -------------------------- | ------------------------- |
+| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`    | `MONGO_URI`               |
+| Vercel — web        | React app, SSR + static pages        | `<VERCEL_WEB_URL>`         | Vercel dashboard env vars |
+| Vercel — api        | Fastify/Express API, serverless      | `<VERCEL_API_URL>`         | Vercel dashboard env vars |
+| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`            | `REDIS_URL`               |
+| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>` | `OPENROUTER_API_KEY`      |
+| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`             | `SENTRY_DSN`              |
+| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`          | client-side site id       |
+| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`             | monitor URL only          |
 
 **Vercel monorepo settings (Phase 1 task 1.10 — dashboard, human-owned):** the Vercel
 Root Directory setting is per project, not a file. Set Root Directory to `apps/web` for
@@ -47,8 +47,8 @@ it as an incident.
    that would let a PR write production data.
 3. **Upstash** — create a Redis database in the same region as the API; copy the URL
    into `REDIS_URL` (consumed from Phase 4).
-4. **Anthropic** — create an API key with a spend cap; store it only in the API's
-   environment. The key must never reach the browser.
+4. **OpenRouter** — create an API key (free models only by default); store it
+   only in the API's environment. The key must never reach the browser.
 5. **Sentry** — create one project per app; copy each DSN. Upload source maps in the
    deploy pipeline once Phase 7 lands.
 6. **Plausible / PostHog** — add the site; record the public site id (not a secret).
@@ -68,7 +68,7 @@ starting feature work. Both must pass locally and on a Vercel preview deploy.
 | Refresh-token families | `PATCH` the user's status to `banned` or revoke the family record (Phase 4)                                                 | All refresh tokens in that family                           | Mark `revokedAt` on the `RefreshToken` documents        |
 | `CSRF_SECRET`          | Generate a new independent 32+ char value                                                                                   | Outstanding CSRF cookies                                    | Update every environment together                       |
 | `REDIS_URL`            | Create a new Upstash database, update env, verify rate limits, delete the old database                                      | Rate-limit counters (reset is acceptable)                   | Delete old database                                     |
-| `ANTHROPIC_API_KEY`    | Create a new key, update API env, verify the tutor, then revoke the old key                                                 | In-flight tutor requests only                               | Revoke in the Anthropic console                         |
+| `OPENROUTER_API_KEY`   | Create a new key, update API env, verify the tutor, then revoke the old key                                                 | In-flight tutor requests only                               | Revoke in the OpenRouter console                        |
 | `SENTRY_DSN`           | Recreate the project key if exposed; update env                                                                             | Event ingestion from old builds                             | Revoke the DSN key in Sentry                            |
 | Seed admin password    | Set a new `SEED_ADMIN_PASSWORD`, re-run `pnpm seed` **after** clearing the old hash (Phase 4 owns the proper rotation path) | Local/admin login with the old password                     | Replace the stored `passwordHash`                       |
 
