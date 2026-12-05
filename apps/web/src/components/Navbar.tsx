@@ -1,3 +1,4 @@
+import { Moon, Shield, Sun, Workflow } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
 import { logoutUser, useAuthSession } from "../utils/auth";
@@ -7,10 +8,11 @@ interface NavbarProps {
   onToggleTheme: () => void;
 }
 
-const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
-  void darkMode;
-  const navigate = useNavigate();
+const NAV_LINK =
+  "rounded-control px-2 py-1 text-sm font-medium text-slate-600 transition hover:bg-slate-100 hover:text-slate-950 dark:text-slate-300 dark:hover:bg-slate-800 dark:hover:text-white";
 
+const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
+  const navigate = useNavigate();
   const { user } = useAuthSession();
 
   const handleLogout = async () => {
@@ -19,98 +21,70 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
   };
 
   return (
-    <nav className="sticky top-0 z-40 border border-slate-200/70 bg-white/80 px-6 py-4 shadow-sm backdrop-blur-md transition dark:border-slate-800 dark:bg-slate-900/80">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between">
-        {/* Logo */}
-        <h1 className="text-xl font-black tracking-tight text-slate-900 dark:text-white">
-          <button
-            type="button"
-            onClick={() => navigate("/")}
-            className="cursor-pointer"
-          >
+    <nav className="sticky top-0 z-40 bg-white dark:bg-slate-900">
+      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
+        {/* Brand (the logo is the Home link) */}
+        <Link to="/" className="flex shrink-0 items-center gap-2">
+          <span className="rounded-control bg-accent-soft text-accent p-1.5 dark:bg-cyan-950">
+            <Workflow size={18} aria-hidden />
+          </span>
+          <span className="font-display hidden text-base font-bold tracking-tight text-slate-900 min-[420px]:inline dark:text-white">
             JS Flow
-          </button>
-        </h1>
+          </span>
+        </Link>
 
         {/* Links */}
-        <div className="flex items-center gap-3 text-sm font-semibold text-slate-700 md:gap-5 md:text-base dark:text-slate-200">
-          <Link
-            to="/"
-            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
-          >
-            Home
-          </Link>
-
+        <div className="flex items-center gap-1 text-sm md:gap-2">
           <Link
             to="/how-it-works"
-            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
+            className={`${NAV_LINK} hidden lg:inline-flex`}
           >
             How It Works
           </Link>
-
-          <Link
-            to="/contact"
-            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
-          >
+          <Link to="/contact" className={`${NAV_LINK} hidden md:inline-flex`}>
             Contact
           </Link>
-
-          <Link
-            to="/challenges"
-            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
-          >
+          <Link to="/challenges" className={NAV_LINK}>
             Challenges
           </Link>
-
           <Link
             to="/leaderboard"
-            className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
+            className={`${NAV_LINK} hidden sm:inline-flex`}
           >
             Leaderboard
           </Link>
 
-          {/* NOT LOGGED IN */}
           {!user && (
             <>
-              <Link
-                to="/login"
-                className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
-              >
+              <Link to="/login" className={NAV_LINK}>
                 Login
               </Link>
-
               <Link
                 to="/register"
-                className="rounded-lg bg-cyan-600 px-4 py-1.5 text-white shadow-sm transition hover:bg-cyan-700"
+                className="rounded-control bg-accent px-3.5 py-1.5 text-sm font-semibold text-white transition hover:brightness-110"
               >
                 Register
               </Link>
             </>
           )}
 
-          {/* LOGGED IN */}
           {user && (
             <>
-              <Link
-                to="/dashboard"
-                className="rounded-md px-2 py-1 transition hover:bg-slate-100 hover:text-cyan-700 dark:hover:bg-slate-800 dark:hover:text-cyan-300"
-              >
+              <Link to="/dashboard" className={NAV_LINK}>
                 Dashboard
               </Link>
-
               {user.role === "admin" && (
                 <Link
                   to="/admin"
-                  className="rounded-lg bg-linear-to-r from-purple-600 to-indigo-600 px-3.5 py-1.5 text-sm font-semibold text-white shadow-lg shadow-purple-400/20 transition hover:from-purple-700 hover:to-indigo-700"
+                  className="rounded-control bg-accent-soft hidden items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-cyan-900 transition hover:brightness-95 sm:inline-flex dark:bg-cyan-950 dark:text-cyan-200"
                 >
-                  🔐 Admin Panel
+                  <Shield size={14} aria-hidden />
+                  Admin
                 </Link>
               )}
-
-              {/* Logout Button */}
               <button
                 onClick={handleLogout}
-                className="rounded-lg bg-red-500 px-4 py-1.5 text-white shadow-sm transition hover:bg-red-600"
+                className="rounded-control px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
               >
                 Logout
               </button>
@@ -119,9 +93,19 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
 
           <button
             onClick={onToggleTheme}
-            className="ml-1 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-bold tracking-wide text-slate-700 uppercase transition hover:bg-slate-100 md:text-sm dark:border-slate-700 dark:text-slate-100 dark:hover:bg-slate-800"
+            aria-label={
+              darkMode ? "Switch to light theme" : "Switch to dark theme"
+            }
+            className="rounded-control ml-1 inline-flex items-center gap-1.5 border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
-            {darkMode ? "Light" : "Dark"}
+            {darkMode ? (
+              <Sun size={14} aria-hidden />
+            ) : (
+              <Moon size={14} aria-hidden />
+            )}
+            <span className="hidden sm:inline">
+              {darkMode ? "Light" : "Dark"}
+            </span>
           </button>
         </div>
       </div>

@@ -40,9 +40,9 @@ const Login = ({ darkMode }: LoginProps) => {
 
   return (
     <div className="m-0 flex min-h-[82vh] items-center justify-center transition">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200 bg-white/85 p-8 shadow-xl backdrop-blur-sm dark:border-slate-800 dark:bg-slate-900/80">
+      <div className="ui-card w-full max-w-md p-8">
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
-          <h2 className="mb-3 text-center text-3xl font-black text-slate-900 dark:text-white">
+          <h2 className="font-display mb-3 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             Welcome Back
           </h2>
 
@@ -57,7 +57,7 @@ const Login = ({ darkMode }: LoginProps) => {
               autoComplete="email"
               aria-invalid={Boolean(errors.email)}
               {...register("email")}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="ui-input"
             />
             {errors.email && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -73,7 +73,7 @@ const Login = ({ darkMode }: LoginProps) => {
               autoComplete="current-password"
               aria-invalid={Boolean(errors.password)}
               {...register("password")}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="ui-input"
             />
             {errors.password && (
               <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -85,7 +85,7 @@ const Login = ({ darkMode }: LoginProps) => {
           <button
             type="submit"
             disabled={isSubmitting}
-            className="w-full rounded-xl bg-cyan-600 py-2.5 font-semibold text-white shadow-lg shadow-cyan-400/25 transition hover:bg-cyan-700 disabled:opacity-50"
+            className="rounded-control bg-accent w-full py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
             {isSubmitting ? "Logging in..." : "Login"}
           </button>
@@ -95,7 +95,7 @@ const Login = ({ darkMode }: LoginProps) => {
             <button
               type="button"
               onClick={() => navigate("/register")}
-              className="cursor-pointer font-semibold text-cyan-600 hover:underline dark:text-cyan-400"
+              className="text-accent cursor-pointer font-semibold hover:underline dark:text-cyan-300"
             >
               Register
             </button>

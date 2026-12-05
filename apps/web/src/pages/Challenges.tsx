@@ -68,7 +68,7 @@ export default function Challenges() {
               <Link
                 key={challenge.id}
                 to={`/challenges/${challenge.slug}`}
-                className="rounded-card border border-slate-200 bg-white/80 p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md dark:border-slate-800 dark:bg-slate-900/70"
+                className="ui-card hover:border-accent/60 block p-5 transition"
               >
                 <div className="flex items-center justify-between gap-2">
                   <h2 className="font-semibold">{challenge.title}</h2>

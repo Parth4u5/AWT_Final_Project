@@ -42,12 +42,8 @@ const ContactUs = () => {
 
   return (
     <div className="min-h-[82vh] py-10">
-      <div className="mx-auto max-w-4xl rounded-3xl border border-slate-200/70 bg-white/80 p-8 shadow-lg backdrop-blur-sm md:p-10 dark:border-slate-800 dark:bg-slate-900/75">
-        <p className="mb-3 inline-flex rounded-full bg-emerald-100 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-700 uppercase dark:bg-emerald-900/50 dark:text-emerald-200">
-          Support
-        </p>
-
-        <h1 className="text-3xl font-black text-slate-900 md:text-5xl dark:text-white">
+      <div className="ui-card mx-auto max-w-4xl p-8 md:p-10">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white">
           Contact Us
         </h1>
 
@@ -60,14 +56,14 @@ const ContactUs = () => {
           <form
             onSubmit={handleSubmit(onSubmit)}
             noValidate
-            className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+            className="ui-card space-y-4 p-5"
           >
             <div>
               <input
                 placeholder="Your name"
                 aria-invalid={Boolean(errors.name)}
                 {...register("name")}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="ui-input"
               />
               {errors.name && (
                 <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -82,7 +78,7 @@ const ContactUs = () => {
                 placeholder="Your email"
                 aria-invalid={Boolean(errors.email)}
                 {...register("email")}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="ui-input"
               />
               {errors.email && (
                 <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -96,7 +92,7 @@ const ContactUs = () => {
                 placeholder="Subject"
                 aria-invalid={Boolean(errors.subject)}
                 {...register("subject")}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="ui-input"
               />
               {errors.subject && (
                 <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -111,7 +107,7 @@ const ContactUs = () => {
                 placeholder="Tell us what you need..."
                 aria-invalid={Boolean(errors.message)}
                 {...register("message")}
-                className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-cyan-500 focus:ring-2 focus:ring-cyan-400/40 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+                className="ui-input"
               />
               {errors.message && (
                 <p className="mt-1 text-xs text-rose-600 dark:text-rose-400">
@@ -133,13 +129,13 @@ const ContactUs = () => {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full rounded-xl bg-emerald-600 py-2.5 font-semibold text-white shadow-lg shadow-emerald-400/25 transition hover:bg-emerald-700 disabled:opacity-50"
+              className="rounded-control bg-accent w-full py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
             >
               {isSubmitting ? "Sending..." : "Send Message"}
             </button>
           </form>
 
-          <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div className="ui-card p-5">
             <h2 className="text-lg font-bold text-slate-900 dark:text-white">
               Quick Help
             </h2>

@@ -126,7 +126,7 @@ export function TutorPanel({
   return (
     <section
       aria-label="AI tutor"
-      className="rounded-card border border-slate-700 p-4"
+      className="rounded-card border border-slate-200 p-4 dark:border-slate-800"
     >
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-xs font-bold tracking-wide uppercase">AI Tutor</h3>

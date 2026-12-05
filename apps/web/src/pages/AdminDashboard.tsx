@@ -1,4 +1,5 @@
 import type { AuditLogEntry, Challenge, ContactMessage } from "@jsflow/shared";
+import { Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -233,11 +234,11 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
   const userCount = users.length - adminCount;
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-slate-50 via-purple-50 to-slate-50 p-4 md:p-8 dark:from-slate-950 dark:via-purple-950 dark:to-slate-950">
+    <div className="min-h-screen p-4 md:p-8">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="mb-2 text-4xl font-black text-slate-900 dark:text-white">
-          🔐 Admin Dashboard
+        <h1 className="mb-2 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
+          Admin Dashboard
         </h1>
         <p className="text-slate-600 dark:text-slate-400">
           Welcome back! Manage users, examples, and site content
@@ -246,39 +247,39 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Stats Section */}
       {activeTab === "stats" && (
-        <div className="mb-8 grid grid-cols-1 gap-4 md:grid-cols-4">
-          <div className="rounded-xl border border-purple-200 bg-linear-to-br from-purple-50 to-purple-100 p-6 shadow-sm dark:border-purple-800 dark:from-purple-900/30 dark:to-purple-900/10">
-            <p className="mb-1 text-sm text-purple-600 dark:text-purple-300">
+        <div className="ui-card mb-8 grid grid-cols-2 divide-slate-200 md:grid-cols-4 md:divide-x dark:divide-slate-800">
+          <div className="p-6">
+            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Total Users
             </p>
-            <p className="text-3xl font-bold text-purple-700 dark:text-purple-200">
+            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {users.length}
             </p>
           </div>
 
-          <div className="rounded-xl border border-indigo-200 bg-linear-to-br from-indigo-50 to-indigo-100 p-6 shadow-sm dark:border-indigo-800 dark:from-indigo-900/30 dark:to-indigo-900/10">
-            <p className="mb-1 text-sm text-indigo-600 dark:text-indigo-300">
+          <div className="p-6">
+            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Admins
             </p>
-            <p className="text-3xl font-bold text-indigo-700 dark:text-indigo-200">
+            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {adminCount}
             </p>
           </div>
 
-          <div className="rounded-xl border border-violet-200 bg-linear-to-br from-violet-50 to-violet-100 p-6 shadow-sm dark:border-violet-800 dark:from-violet-900/30 dark:to-violet-900/10">
-            <p className="mb-1 text-sm text-violet-600 dark:text-violet-300">
+          <div className="p-6">
+            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Regular Users
             </p>
-            <p className="text-3xl font-bold text-violet-700 dark:text-violet-200">
+            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {userCount}
             </p>
           </div>
 
-          <div className="rounded-xl border border-fuchsia-200 bg-linear-to-br from-fuchsia-50 to-fuchsia-100 p-6 shadow-sm dark:border-fuchsia-800 dark:from-fuchsia-900/30 dark:to-fuchsia-900/10">
-            <p className="mb-1 text-sm text-fuchsia-600 dark:text-fuchsia-300">
+          <div className="p-6">
+            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Code Examples
             </p>
-            <p className="text-3xl font-bold text-fuchsia-700 dark:text-fuchsia-200">
+            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {examples.length}
             </p>
           </div>
@@ -301,11 +302,11 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
             onClick={() => setActiveTab(tab)}
             className={`border-b-2 px-4 py-2.5 font-semibold capitalize transition ${
               activeTab === tab
-                ? "border-purple-600 text-purple-600 dark:text-purple-400"
+                ? "border-accent text-accent dark:text-cyan-300"
                 : "border-transparent text-slate-600 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200"
             }`}
           >
-            {tab === "create" ? "➕ Create Example" : tab}
+            {tab === "create" ? "Create Example" : tab}
           </button>
         ))}
       </div>
@@ -316,7 +317,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Create Example Tab */}
       {activeTab === "create" && !loading && (
-        <div className="mb-8 rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+        <div className="ui-card mb-8 p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Create New Code Example
           </h2>
@@ -327,7 +328,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 setNewExample((prev) => ({ ...prev, title: e.target.value }))
               }
               placeholder="Example title"
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 text-slate-800 transition outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-400/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="ui-input"
             />
             <textarea
               value={newExample.code}
@@ -336,11 +337,11 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               }
               placeholder="Enter JavaScript code..."
               rows={6}
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-3 font-mono text-slate-800 transition outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-400/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="ui-input font-mono"
             />
             <button
               type="submit"
-              className="w-full rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-6 py-3 font-semibold text-white shadow-lg shadow-purple-400/25 transition hover:from-purple-700 hover:to-indigo-700"
+              className="rounded-control bg-accent w-full px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
             >
               Create Example
             </button>
@@ -350,7 +351,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Users Tab */}
       {activeTab === "users" && !loading && (
-        <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+        <div className="ui-card p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Manage Users ({filteredUsers.length})
           </h2>
@@ -361,13 +362,13 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               value={searchUser}
               onChange={(e) => setSearchUser(e.target.value)}
               placeholder="Search by name or email..."
-              className="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-slate-800 transition outline-none focus:border-purple-500 focus:ring-2 focus:ring-purple-400/30 dark:border-slate-700 dark:bg-slate-800 dark:text-white"
+              className="ui-input"
             />
           </div>
 
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm">
-              <thead className="border-b border-slate-300 bg-linear-to-r from-purple-100 to-indigo-100 text-slate-700 dark:border-slate-700 dark:from-purple-900/40 dark:to-indigo-900/40 dark:text-slate-300">
+              <thead className="border-b border-slate-200 bg-slate-50 text-slate-700 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-300">
                 <tr>
                   <th className="px-4 py-3 font-semibold">Name</th>
                   <th className="px-4 py-3 font-semibold">Email</th>
@@ -382,7 +383,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 {filteredUsers.map((user) => (
                   <tr
                     key={user.id}
-                    className="border-t border-slate-200 transition hover:bg-purple-50/50 dark:border-slate-700 dark:hover:bg-purple-900/10"
+                    className="border-t border-slate-200 transition hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
                   >
                     <td className="px-4 py-3 font-medium text-slate-900 dark:text-white">
                       {user.name}
@@ -394,7 +395,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
                           user.role === "admin"
-                            ? "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-200"
+                            ? "bg-accent-soft text-cyan-900 dark:bg-cyan-950 dark:text-cyan-200"
                             : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
                         }`}
                       >
@@ -406,7 +407,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                         onClick={() => handleDeleteUser(user.id)}
                         className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
                       >
-                        🗑️ Delete
+                        <Trash2 size={14} aria-hidden /> Delete
                       </button>
                     </td>
                   </tr>
@@ -419,7 +420,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Examples Tab */}
       {activeTab === "examples" && !loading && (
-        <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+        <div className="ui-card p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Code Examples ({examples.length})
           </h2>
@@ -428,7 +429,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
             {examples.map((ex) => (
               <div
                 key={ex.id}
-                className="rounded-xl border border-slate-300 bg-slate-50 p-4 transition hover:shadow-md dark:border-slate-700 dark:bg-slate-800"
+                className="ui-card hover:border-accent/50 p-4 transition"
               >
                 <div className="mb-2 flex items-start justify-between">
                   <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
@@ -438,7 +439,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                     onClick={() => handleDeleteExample(ex.id)}
                     className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
                   >
-                    🗑️ Delete
+                    <Trash2 size={14} aria-hidden /> Delete
                   </button>
                 </div>
                 <pre className="max-h-32 overflow-x-auto rounded-lg bg-slate-900/90 p-3 text-xs text-green-400">
@@ -452,7 +453,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Messages Tab */}
       {activeTab === "messages" && !loading && (
-        <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+        <div className="ui-card p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Contact Messages ({messages.length})
           </h2>
@@ -503,7 +504,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Audit Tab */}
       {activeTab === "audit" && !loading && (
-        <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+        <div className="ui-card p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Audit Log ({auditLogs.length})
           </h2>
@@ -552,7 +553,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
       {/* Challenges Tab */}
       {activeTab === "challenges" && !loading && (
         <div className="space-y-6">
-          <div className="rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90">
+          <div className="ui-card p-8">
             <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
               Challenges ({challenges.length})
             </h2>
@@ -592,7 +593,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
           <form
             onSubmit={handleCreateChallenge}
-            className="space-y-3 rounded-2xl border border-purple-300 bg-white/90 p-8 shadow-lg backdrop-blur-sm dark:border-purple-800 dark:bg-slate-900/90"
+            className="ui-card space-y-3 p-8"
           >
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">
               Create Challenge
@@ -605,7 +606,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 onChange={(e) =>
                   setNewChallenge((p) => ({ ...p, slug: e.target.value }))
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="ui-input"
               />
               <input
                 required
@@ -614,7 +615,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 onChange={(e) =>
                   setNewChallenge((p) => ({ ...p, title: e.target.value }))
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="ui-input"
               />
             </div>
             <textarea
@@ -625,7 +626,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               onChange={(e) =>
                 setNewChallenge((p) => ({ ...p, prompt: e.target.value }))
               }
-              className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+              className="ui-input w-full"
             />
             <textarea
               required
@@ -670,7 +671,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                     difficulty: e.target.value,
                   }))
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="ui-input"
               >
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
@@ -682,7 +683,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 onChange={(e) =>
                   setNewChallenge((p) => ({ ...p, category: e.target.value }))
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="ui-input"
               />
               <input
                 placeholder="XP"
@@ -691,7 +692,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 onChange={(e) =>
                   setNewChallenge((p) => ({ ...p, xp: e.target.value }))
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="ui-input"
               />
               <input
                 placeholder="Hints (comma separated)"
@@ -699,12 +700,12 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 onChange={(e) =>
                   setNewChallenge((p) => ({ ...p, hints: e.target.value }))
                 }
-                className="rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                className="ui-input"
               />
             </div>
             <button
               type="submit"
-              className="rounded-xl bg-linear-to-r from-purple-600 to-indigo-600 px-6 py-2.5 font-semibold text-white shadow-lg transition hover:from-purple-700 hover:to-indigo-700"
+              className="rounded-control bg-accent px-6 py-2.5 text-sm font-semibold text-white transition hover:brightness-110"
             >
               Create Challenge
             </button>

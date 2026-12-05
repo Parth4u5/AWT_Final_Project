@@ -1,3 +1,4 @@
+import { Play } from "lucide-react";
 import { useState } from "react";
 
 type SnippetKey = "basics" | "mathFlow" | "chained";
@@ -66,9 +67,9 @@ console.log(price);`,
 
           <button
             onClick={handleRun}
-            className="rounded-lg bg-blue-600 px-4 py-1.5 text-white shadow-md transition duration-200 hover:bg-blue-700 hover:shadow-lg active:scale-95"
+            className="rounded-control bg-accent inline-flex items-center gap-1.5 px-4 py-1.5 text-sm font-semibold text-white transition hover:brightness-110"
           >
-            ▶ Run
+            <Play size={14} aria-hidden /> Run
           </button>
         </div>
       </div>

@@ -22,7 +22,7 @@ describe("Home, Login, and Register pages", () => {
       </MemoryRouter>,
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "Login" }));
+    fireEvent.click(screen.getByRole("link", { name: "Login" }));
     expect(await screen.findByText("Welcome Back")).toBeInTheDocument();
   });
 

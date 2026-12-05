@@ -4,7 +4,7 @@ interface ExecutionLogProps {
 
 export function ExecutionLog({ logs }: ExecutionLogProps) {
   return (
-    <section className="rounded-card flex h-full flex-col border border-slate-700 p-4">
+    <section className="rounded-card flex h-full flex-col border border-slate-200 p-4 dark:border-slate-800">
       <h3 className="text-xs tracking-wide uppercase">Execution Log</h3>
       <div
         role="log"

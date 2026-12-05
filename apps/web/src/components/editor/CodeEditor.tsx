@@ -3,7 +3,7 @@ import { defaultKeymap, history, historyKeymap } from "@codemirror/commands";
 import { javascript } from "@codemirror/lang-javascript";
 import {
   bracketMatching,
-  defaultHighlightStyle,
+  HighlightStyle,
   syntaxHighlighting,
 } from "@codemirror/language";
 import { type Diagnostic, linter } from "@codemirror/lint";
@@ -13,7 +13,8 @@ import {
   StateEffect,
   StateField,
 } from "@codemirror/state";
-import { oneDark } from "@codemirror/theme-one-dark";
+// (oneDark intentionally unused: its built-in purple highlight palette wins
+// CodeMirror facet precedence over a custom style and fails contrast rules.)
 import {
   Decoration,
   type DecorationSet,
@@ -24,6 +25,7 @@ import {
   keymap,
   lineNumbers,
 } from "@codemirror/view";
+import { tags as t } from "@lezer/highlight";
 import { useEffect, useRef } from "react";
 
 import { engineCompletions, engineDiagnostics } from "../../lib/engine-lint";
@@ -35,6 +37,63 @@ interface CodeEditorProps {
   onToggleBreakpoint: (line: number) => void;
   activeLine?: number | undefined;
 }
+
+/**
+ * Bright-on-dark syntax palette (≥4.5:1 on the OneDark editor background).
+ * `defaultHighlightStyle` is a light-background palette and was unreadable
+ * (1.4:1) on the dark editor chrome.
+ */
+const editorHighlightStyle = HighlightStyle.define([
+  { tag: t.keyword, color: "#ff7a93", fontWeight: "600" },
+  {
+    tag: [t.function(t.variableName), t.function(t.propertyName)],
+    color: "#61afef",
+  },
+  { tag: [t.number, t.bool, t.null], color: "#e0a370" },
+  { tag: t.string, color: "#98c379" },
+  { tag: t.comment, color: "#a8b2c0", fontStyle: "italic" },
+  { tag: [t.className, t.typeName, t.tagName], color: "#e5c07b" },
+  { tag: t.variableName, color: "#e8eaee" },
+  { tag: [t.propertyName, t.attributeName], color: "#e8eaee" },
+  { tag: t.operator, color: "#c8cdd5" },
+  { tag: t.punctuation, color: "#c8cdd5" },
+  { tag: t.regexp, color: "#56b6c2" },
+  { tag: t.meta, color: "#c8cdd5" },
+]);
+
+const editorFontTheme = EditorView.theme({
+  "&": { fontFamily: '"JetBrains Mono", ui-monospace, monospace' },
+});
+
+/** OneDark-compatible editor chrome without OneDark's syntax palette. */
+const editorChromeTheme = EditorView.theme({
+  "&": { backgroundColor: "#282c34", color: "#e8eaee" },
+  ".cm-content": { caretColor: "#e8eaee" },
+  ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#e8eaee" },
+  "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
+    { backgroundColor: "#3e4451" },
+  ".cm-gutters": {
+    backgroundColor: "#282c34",
+    color: "#7d8590",
+    borderRight: "none",
+  },
+  ".cm-activeLine": { backgroundColor: "#2c313a" },
+  ".cm-activeLineGutter": { backgroundColor: "#2c313a", color: "#c8cdd5" },
+  ".cm-matchingBracket, &.cm-focused .cm-matchingBracket": {
+    backgroundColor: "#3e4451",
+    color: "#e8eaee",
+    outline: "1px solid #5c6370",
+  },
+  ".cm-tooltip": {
+    backgroundColor: "#21252b",
+    border: "1px solid #181a1f",
+    color: "#e8eaee",
+  },
+  ".cm-tooltip-autocomplete > ul > li[aria-selected]": {
+    backgroundColor: "#2c313a",
+    color: "#e8eaee",
+  },
+});
 
 const setActiveLine = StateEffect.define<number | undefined>();
 const setBreakpointMarker = StateEffect.define<number>();
@@ -173,11 +232,12 @@ export default function CodeEditor({
         history(),
         highlightActiveLine(),
         bracketMatching(),
-        syntaxHighlighting(defaultHighlightStyle),
         javascript(),
         engineLinter,
         engineAutocomplete,
-        oneDark,
+        editorChromeTheme,
+        syntaxHighlighting(editorHighlightStyle, { fallback: true }),
+        editorFontTheme,
         EditorState.tabSize.of(2),
         keymap.of([
           ...defaultKeymap,
@@ -221,7 +281,7 @@ export default function CodeEditor({
   return (
     <div
       ref={host}
-      className="rounded-card h-full overflow-hidden border border-slate-700"
+      className="rounded-card h-full overflow-hidden border border-slate-200 dark:border-slate-800"
       aria-label="JavaScript source editor"
     />
   );

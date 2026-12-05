@@ -1,5 +1,6 @@
 import type { Step } from "@jsflow/engine";
 import type { Progress, Session } from "@jsflow/shared";
+import { ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router";
 import { toast } from "sonner";
@@ -201,7 +202,7 @@ console.log(message);`,
       {/* Header */}
       <div className="mb-6 flex items-center justify-between">
         <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 dark:text-white">
+          <h1 className="text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             JS Flow Visualizer
           </h1>
           <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
@@ -218,29 +219,29 @@ console.log(message);`,
       </div>
 
       <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card px-4 py-3">
           <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Total steps
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {steps.length}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card px-4 py-3">
           <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Current line
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {hasSteps ? steps[currentStep]?.line : "-"}
           </p>
         </div>
 
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card px-4 py-3">
           <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Log entries
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {logs.length}
           </p>
         </div>
@@ -248,37 +249,37 @@ console.log(message);`,
 
       {/* Player + library sections (Phase 5) */}
       <div className="mb-5 grid grid-cols-1 gap-3 md:grid-cols-3">
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card px-4 py-3">
           <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Experience (XP)
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {user?.stats.xp ?? 0}
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card px-4 py-3">
           <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Streak (days)
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {user?.stats.streak ?? 0}
             <span className="ml-2 text-sm font-semibold text-slate-500">
               best {user?.stats.longestStreak ?? 0}
             </span>
           </p>
         </div>
-        <div className="rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card px-4 py-3">
           <p className="text-xs tracking-wide text-slate-500 uppercase dark:text-slate-400">
             Challenges solved
           </p>
-          <p className="mt-1 text-2xl font-black text-slate-900 dark:text-white">
+          <p className="mt-1 text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             {user?.stats.completedChallenges ?? 0}
           </p>
         </div>
       </div>
 
       <div className="mb-5 grid grid-cols-1 gap-5 lg:grid-cols-2">
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-md dark:border-slate-800 dark:bg-slate-900">
+        <section className="ui-card p-4">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             My Saved Sessions
           </h2>
@@ -340,7 +341,7 @@ console.log(message);`,
           )}
         </section>
 
-        <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-md dark:border-slate-800 dark:bg-slate-900">
+        <section className="ui-card p-4">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             My Challenge Progress
           </h2>
@@ -379,7 +380,7 @@ console.log(message);`,
       {/* Main Layout */}
       <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
         {isExamplesOpen && (
-          <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-md transition duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+          <div className="ui-card p-4">
             <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
               Example Codes
             </h2>
@@ -426,7 +427,15 @@ console.log(message);`,
                                 : "hover:text-amber-500"
                             }
                           >
-                            ★
+                            <Star
+                              size={14}
+                              aria-hidden
+                              fill={
+                                (ratings[example.id] ?? 0) >= stars
+                                  ? "currentColor"
+                                  : "none"
+                              }
+                            />
                           </button>
                         ))}
                       </div>
@@ -440,7 +449,7 @@ console.log(message);`,
 
         {/* LEFT: Code Editor */}
         <div
-          className={`flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-md transition duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900 ${
+          className={`ui-card flex flex-col p-4 ${
             isExamplesOpen ? "lg:col-span-1" : "lg:col-span-2"
           }`}
         >
@@ -454,7 +463,7 @@ console.log(message);`,
         </div>
 
         {/* RIGHT: Visualizer */}
-        <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-4 shadow-md transition duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card flex flex-col p-4">
           <h2 className="mb-3 text-lg font-semibold">Execution Flow</h2>
 
           <div className="flex-1 rounded-xl border border-slate-300 p-2 dark:border-slate-700">
@@ -489,7 +498,7 @@ console.log(message);`,
               onClick={() => setCurrentStep((prev) => prev - 1)}
               className="rounded-lg bg-slate-200 px-4 py-1.5 text-sm transition hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-700 dark:hover:bg-slate-600"
             >
-              ◀ Prev
+              <ChevronLeft size={14} aria-hidden /> Prev
             </button>
 
             <button
@@ -497,7 +506,7 @@ console.log(message);`,
               onClick={() => setCurrentStep((prev) => prev + 1)}
               className="rounded-lg bg-slate-200 px-4 py-1.5 text-sm transition hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-700 dark:hover:bg-slate-600"
             >
-              Next ▶
+              Next <ChevronRight size={14} aria-hidden />
             </button>
 
             <button
@@ -518,7 +527,7 @@ console.log(message);`,
           </div>
         </div>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-md transition duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <div className="ui-card p-4">
           <h2 className="text-lg font-semibold text-slate-900 dark:text-white">
             Learning & Help
           </h2>
@@ -546,7 +555,7 @@ console.log(message);`,
       </div>
 
       {/* Logs Section */}
-      <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 shadow-md transition duration-300 hover:shadow-xl dark:border-slate-800 dark:bg-slate-900">
+      <div className="ui-card mt-6 p-4">
         <div className="mb-2 flex items-center justify-between">
           <h2 className="text-lg font-semibold">Execution Log</h2>
 

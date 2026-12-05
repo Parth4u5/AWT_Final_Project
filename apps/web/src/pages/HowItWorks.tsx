@@ -29,12 +29,8 @@ const HowItWorks = () => {
 
   return (
     <div className="min-h-[82vh] py-10">
-      <div className="mx-auto max-w-4xl rounded-3xl border border-slate-200/70 bg-white/80 p-8 shadow-lg backdrop-blur-sm md:p-10 dark:border-slate-800 dark:bg-slate-900/75">
-        <p className="mb-3 inline-flex rounded-full bg-cyan-100 px-3 py-1 text-xs font-semibold tracking-wide text-cyan-700 uppercase dark:bg-cyan-900/50 dark:text-cyan-200">
-          Learning Guide
-        </p>
-
-        <h1 className="text-3xl font-black text-slate-900 md:text-5xl dark:text-white">
+      <div className="ui-card mx-auto max-w-4xl p-8 md:p-10">
+        <h1 className="font-display text-4xl font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white">
           How Visualization Works
         </h1>
 
@@ -45,10 +41,7 @@ const HowItWorks = () => {
 
         <div className="mt-8 space-y-4">
           {steps.map((item) => (
-            <div
-              key={item.title}
-              className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900"
-            >
+            <div key={item.title} className="ui-card p-5">
               <h2 className="text-lg font-bold text-slate-900 dark:text-white">
                 {item.title}
               </h2>
@@ -59,7 +52,7 @@ const HowItWorks = () => {
           ))}
         </div>
 
-        <div className="mt-8 rounded-2xl border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/30">
+        <div className="rounded-card mt-8 border border-amber-200 bg-amber-50 p-5 dark:border-amber-900/60 dark:bg-amber-950/30">
           <h3 className="font-bold text-amber-800 dark:text-amber-300">
             Current Scope
           </h3>
