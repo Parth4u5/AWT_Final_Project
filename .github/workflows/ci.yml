@@ -92,7 +92,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      # Vercel's builder compiles with NodeNext resolution, not our bundler preset.
+      # The vercel tsconfig must also typecheck clean (it targets the
+      # serverless entry with the workspace bundler-resolution preset).
       - name: Vercel-style API typecheck
         run: pnpm typecheck:vercel
 
@@ -124,6 +125,27 @@ jobs:
 
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
+
+      # Cache the mongod binary mongodb-memory-server downloads, keyed by the
+      # lockfile (which pins the mongodb-memory-server version/binary).
+      - name: Cache MongoMemoryServer binary
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/mongodb-binaries
+          key: ${{ runner.os }}-mongobin-${{ hashFiles('pnpm-lock.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-mongobin-
+
+      # Pre-download the binary sequentially: parallel test files racing the
+      # same download corrupt it (rename ENOENT) on a cold cache.
+      - name: Pre-download MongoMemoryServer binary
+        run: |
+          pnpm --filter @jsflow/api exec node --input-type=module -e "
+            import { MongoMemoryServer } from 'mongodb-memory-server';
+            const server = await MongoMemoryServer.create();
+            await server.stop();
+            console.log('MongoMemoryServer binary ready');
+          "
 
       # TODO(Phase 1): add `pnpm test:coverage` with @vitest/coverage-v8 thresholds here.
       # See docs/BUILD_LIST.md §1.5 and the Phase 1 gate in §2.
