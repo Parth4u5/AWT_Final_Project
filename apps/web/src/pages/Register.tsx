@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { AnalyticsEvents, track } from "../utils/analytics";
 import { registerUser } from "../utils/auth";
 
 interface RegisterProps {
@@ -30,6 +31,7 @@ const Register = ({ darkMode }: RegisterProps) => {
   const onSubmit = async (values: RegisterInput) => {
     try {
       const data = await registerUser(values);
+      track(AnalyticsEvents.Register);
       toast.success(data.message || "User registered successfully");
       navigate("/dashboard");
     } catch (error) {

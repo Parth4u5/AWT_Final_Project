@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { AnalyticsEvents, track } from "../utils/analytics";
 import { useAuthSession } from "../utils/auth";
 
 interface HomeProps {
@@ -57,17 +58,29 @@ const Home = ({ darkMode }: HomeProps) => {
           <div className="reveal reveal-3 mt-8 flex flex-wrap gap-3">
             {!user ? (
               <>
-                <Link to="/login" className={PRIMARY}>
+                <Link
+                  to="/login"
+                  className={PRIMARY}
+                  onClick={() => track(AnalyticsEvents.LandingCtaClick)}
+                >
                   Login
                   <ArrowRight size={16} aria-hidden />
                 </Link>
-                <Link to="/register" className={SECONDARY}>
+                <Link
+                  to="/register"
+                  className={SECONDARY}
+                  onClick={() => track(AnalyticsEvents.LandingCtaClick)}
+                >
                   Register
                 </Link>
               </>
             ) : (
               <>
-                <Link to="/playground" className={PRIMARY}>
+                <Link
+                  to="/playground"
+                  className={PRIMARY}
+                  onClick={() => track(AnalyticsEvents.LandingCtaClick)}
+                >
                   Go to Workspace
                   <ArrowRight size={16} aria-hidden />
                 </Link>
@@ -301,6 +314,7 @@ const Home = ({ darkMode }: HomeProps) => {
               <Link
                 to={user ? "/playground" : "/register"}
                 className={`${PRIMARY} mt-4`}
+                onClick={() => track(AnalyticsEvents.LandingCtaClick)}
               >
                 {user ? "Open the playground" : "Create a free account"}
                 <ArrowRight size={16} aria-hidden />

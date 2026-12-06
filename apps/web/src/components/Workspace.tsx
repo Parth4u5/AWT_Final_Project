@@ -4,8 +4,9 @@ import { toast } from "sonner";
 
 import { ApiClientError } from "../api/Client";
 import { createSessionApi } from "../api/sessionsApi";
-import { recordRun } from "../lib/anonymous-runs";
+import { recordRun, runCount } from "../lib/anonymous-runs";
 import { encodeShareCode } from "../lib/share-link";
+import { AnalyticsEvents, track } from "../utils/analytics";
 import { useAuthSession } from "../utils/auth";
 import { PlaybackController } from "../workspace/PlaybackController";
 import { useEngine } from "../workspace/useEngine";
@@ -95,6 +96,7 @@ export function Workspace({
         tags: [],
         isPublic: savePublic,
       });
+      track(AnalyticsEvents.SessionSaved, { isPublic: savePublic });
       setSavedSlug(session.slug);
       setSaveOpen(false);
       toast.success("Session saved");
@@ -123,11 +125,15 @@ export function Workspace({
   };
 
   const handleRun = () => {
+    const runsBefore = runCount();
     if (!recordRun()) {
+      track(AnalyticsEvents.UpgradeWallShown);
       setWallOpen(true);
       setWalled(true);
       return;
     }
+    track(AnalyticsEvents.Run, { count: runsBefore + 1 });
+    if (runsBefore === 0) track(AnalyticsEvents.FirstRun);
     runCodeRef.current = code;
     runCode(code, [...breakpoints]);
   };

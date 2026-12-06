@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { AnalyticsEvents, track } from "../utils/analytics";
 import { loginUser } from "../utils/auth";
 
 interface LoginProps {
@@ -29,6 +30,7 @@ const Login = ({ darkMode }: LoginProps) => {
   const onSubmit = async (values: LoginInput) => {
     try {
       const data = await loginUser(values);
+      track(AnalyticsEvents.Login);
       toast.success(data.message || "Login successful");
       navigate(data.user.role === "admin" ? "/admin" : "/dashboard");
     } catch (error) {

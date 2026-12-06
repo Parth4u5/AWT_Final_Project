@@ -15,6 +15,7 @@ import Navbar from "../src/components/Navbar";
 import { ConfirmProvider } from "../src/components/ui/confirm-dialog";
 import { Toaster } from "../src/components/ui/toaster";
 import stylesheet from "../src/index.css?url";
+import { initAnalytics } from "../src/utils/analytics";
 
 // React Router requires this export beside the root component.
 // eslint-disable-next-line react-refresh/only-export-components
@@ -127,6 +128,7 @@ export default function App() {
 
   useEffect(() => {
     void initAuthSession();
+    initAnalytics();
   }, []);
 
   const toggleTheme = () => {

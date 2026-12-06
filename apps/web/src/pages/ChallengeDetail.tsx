@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { fetchChallengeApi, submitChallengeApi } from "../api/challengesApi";
 import { ApiClientError } from "../api/Client";
 import { Workspace } from "../components/Workspace";
+import { AnalyticsEvents, track } from "../utils/analytics";
 import { useAuthSession } from "../utils/auth";
 
 export default function ChallengeDetail() {
@@ -50,6 +51,13 @@ export default function ChallengeDetail() {
     setSubmitting(true);
     try {
       const response = await submitChallengeApi(challenge.slug, { code });
+      track(AnalyticsEvents.ChallengeSubmitted, {
+        slug: challenge.slug,
+        solved: response.grade.solved,
+      });
+      if (response.grade.solved) {
+        track(AnalyticsEvents.ChallengeSolved, { slug: challenge.slug });
+      }
       setResult(response);
       if (response.grade.solved && response.grade.xpAwarded > 0) {
         toast.success(`Solved! +${response.grade.xpAwarded} XP`);
