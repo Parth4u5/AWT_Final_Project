@@ -22,7 +22,7 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
 
   return (
     <nav className="sticky top-0 z-40 bg-white dark:bg-slate-900">
-      <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-3 px-4 py-3">
+      <div className="mx-auto flex w-full max-w-[1600px] items-center justify-between gap-3 px-4 py-3 sm:px-6 lg:px-10">
         {/* Brand (the logo is the Home link) */}
         <Link to="/" className="flex shrink-0 items-center gap-2">
           <span className="rounded-control bg-accent-soft text-accent p-1.5 dark:bg-cyan-950">

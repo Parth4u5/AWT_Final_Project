@@ -43,14 +43,14 @@ const Home = ({ darkMode }: HomeProps) => {
   const [activeLine, setActiveLine] = useState(4);
 
   return (
-    <div className="mx-auto max-w-6xl px-4 py-10 md:py-14">
-      <div className="grid gap-4 lg:grid-cols-3">
+    <div className="mx-auto w-full max-w-[1600px] px-4 py-10 sm:px-6 md:py-16 lg:px-10">
+      <div className="grid gap-4 lg:grid-cols-12 lg:gap-6">
         {/* Hero */}
-        <section className="ui-card reveal p-8 md:p-10 lg:col-span-2">
-          <h1 className="reveal reveal-1 font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 md:text-6xl dark:text-white">
+        <section className="ui-card reveal p-8 md:p-12 lg:col-span-8">
+          <h1 className="reveal reveal-1 font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 md:text-7xl dark:text-white">
             JS Flow Visualizer
           </h1>
-          <p className="reveal reveal-2 mt-5 max-w-xl text-lg text-slate-700 dark:text-slate-200">
+          <p className="reveal reveal-2 mt-6 max-w-2xl text-lg text-slate-700 md:text-xl dark:text-slate-200">
             Visualize JavaScript execution step by step. Understand variable
             state changes, inspect logs, and learn code flow faster.
           </p>
@@ -89,7 +89,7 @@ const Home = ({ darkMode }: HomeProps) => {
         <aside
           data-ui
           aria-label="Interactive preview of the visualizer"
-          className="ui-card reveal reveal-2 flex flex-col p-5"
+          className="ui-card reveal reveal-2 flex flex-col p-6 md:p-8 lg:col-span-4"
         >
           <h2 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
             Live preview — click a line to step through it
@@ -115,7 +115,7 @@ const Home = ({ darkMode }: HomeProps) => {
                     : "text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800"
                 }`}
               >
-                <code className="font-mono text-sm whitespace-pre">
+                <code className="font-mono text-sm whitespace-pre lg:text-base">
                   {line.code}
                 </code>
               </button>
@@ -137,7 +137,7 @@ const Home = ({ darkMode }: HomeProps) => {
         </aside>
 
         {/* Features */}
-        <section className="ui-card reveal reveal-3 p-6 lg:col-span-2">
+        <section className="ui-card reveal reveal-3 p-6 md:p-8 lg:col-span-7">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
             See every step, not just the output
           </h2>
@@ -148,7 +148,7 @@ const Home = ({ darkMode }: HomeProps) => {
           <img
             src="/screenshots/playground.png"
             alt="The JS Flow playground: code editor beside the execution visualizer and log"
-            className="reveal reveal-4 rounded-control mt-5 h-44 w-full object-cover object-top"
+            className="reveal reveal-4 rounded-control mt-5 h-56 w-full object-cover object-top xl:h-72"
             loading="lazy"
           />
           <div
@@ -172,7 +172,7 @@ const Home = ({ darkMode }: HomeProps) => {
           </div>
         </section>
 
-        <section className="ui-card reveal reveal-3 p-6">
+        <section className="ui-card reveal reveal-3 flex flex-col p-6 md:p-8 lg:col-span-5">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Learn by stepping
           </h2>
@@ -180,9 +180,32 @@ const Home = ({ darkMode }: HomeProps) => {
             Understand scope, assignments, and logs without guessing — set
             breakpoints and scrub the timeline freely.
           </p>
+          <div
+            data-ui
+            aria-hidden
+            className="mt-5 flex flex-wrap gap-2 text-sm"
+          >
+            {[
+              "Breakpoints",
+              "Timeline scrubbing",
+              "Call stack",
+              "Scope snapshots",
+            ].map((label) => (
+              <span
+                key={label}
+                className="rounded-control bg-slate-100 px-2.5 py-1 text-slate-700 dark:bg-slate-800 dark:text-slate-200"
+              >
+                {label}
+              </span>
+            ))}
+          </div>
+          <p className="mt-auto pt-5 text-sm text-slate-600 dark:text-slate-300">
+            Every control drives the same trace — step forward, jump back, or
+            set a breakpoint and run straight to it.
+          </p>
         </section>
 
-        <section className="ui-card reveal reveal-3 p-6">
+        <section className="ui-card reveal reveal-3 p-6 md:p-8 lg:col-span-4">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Debug smarter
           </h2>
@@ -206,14 +229,14 @@ const Home = ({ darkMode }: HomeProps) => {
         </section>
 
         {/* Challenges fragment */}
-        <section className="ui-card reveal reveal-3 p-6">
+        <section className="ui-card reveal reveal-3 p-6 md:p-8 lg:col-span-4">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Practice with challenges
           </h2>
           <img
             src="/screenshots/challenges.png"
             alt="The challenges library with ten graded programming challenges"
-            className="reveal reveal-3 rounded-control mt-3 h-28 w-full object-cover object-top"
+            className="reveal reveal-3 rounded-control mt-3 h-36 w-full object-cover object-top"
             loading="lazy"
           />
           <ul data-ui className="mt-3 space-y-2 text-sm">
@@ -246,7 +269,7 @@ const Home = ({ darkMode }: HomeProps) => {
         </section>
 
         {/* Tutor fragment */}
-        <section className="ui-card reveal reveal-4 p-6">
+        <section className="ui-card reveal reveal-4 p-6 md:p-8 lg:col-span-4">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
             Ask why, step by step
           </h2>
@@ -265,7 +288,7 @@ const Home = ({ darkMode }: HomeProps) => {
         </section>
 
         {/* Closing band */}
-        <section className="reveal reveal-4 rounded-card bg-accent-soft p-8 lg:col-span-3 dark:bg-cyan-950">
+        <section className="reveal reveal-4 rounded-card bg-accent-soft p-8 md:p-10 lg:col-span-12 dark:bg-cyan-950">
           <div className="flex flex-wrap items-center gap-6">
             <div className="min-w-64 flex-1">
               <h2 className="font-display text-2xl font-bold tracking-tight text-cyan-950 dark:text-cyan-50">
@@ -286,11 +309,33 @@ const Home = ({ darkMode }: HomeProps) => {
             <img
               src="/screenshots/leaderboard.png"
               alt="The leaderboard ranking learners by XP earned"
-              className="rounded-control hidden h-36 w-72 shrink-0 object-cover object-top md:block"
+              className="rounded-control hidden h-44 w-96 shrink-0 object-cover object-top md:block"
               loading="lazy"
             />
           </div>
         </section>
+
+        {/* Footer close */}
+        <footer className="flex flex-wrap items-center justify-between gap-4 px-2 pt-4 text-sm text-slate-500 lg:col-span-12 dark:text-slate-400">
+          <p className="font-display font-semibold text-slate-700 dark:text-slate-200">
+            JS Flow Visualizer
+          </p>
+          <nav className="flex flex-wrap gap-5" aria-label="Footer">
+            <Link to="/how-it-works" className="hover:underline">
+              How it works
+            </Link>
+            <Link to="/challenges" className="hover:underline">
+              Challenges
+            </Link>
+            <Link to="/leaderboard" className="hover:underline">
+              Leaderboard
+            </Link>
+            <Link to="/contact" className="hover:underline">
+              Contact
+            </Link>
+          </nav>
+          <p>Step through JavaScript, one line at a time.</p>
+        </footer>
       </div>
     </div>
   );
