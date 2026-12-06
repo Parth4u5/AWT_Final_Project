@@ -100,10 +100,10 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
             type="button"
             onClick={() => setLang(lang === "hi" ? "en" : "hi")}
             aria-label={t("nav.language")}
-            className="rounded-control ml-1 inline-flex items-center gap-1.5 border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="rounded-control ml-1 inline-flex items-center gap-1.5 border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 sm:px-2.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             <Languages size={14} aria-hidden />
-            <span className="hidden sm:inline">
+            <span className="hidden lg:inline">
               {lang === "hi" ? "EN" : "हिंदी"}
             </span>
           </button>
@@ -113,14 +113,14 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
             aria-label={
               darkMode ? "Switch to light theme" : "Switch to dark theme"
             }
-            className="rounded-control ml-1 inline-flex items-center gap-1.5 border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            className="rounded-control ml-1 inline-flex items-center gap-1.5 border border-slate-300 px-2 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 sm:px-2.5 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           >
             {darkMode ? (
               <Sun size={14} aria-hidden />
             ) : (
               <Moon size={14} aria-hidden />
             )}
-            <span className="hidden sm:inline">
+            <span className="hidden lg:inline">
               {darkMode ? t("nav.themeLight") : t("nav.themeDark")}
             </span>
           </button>

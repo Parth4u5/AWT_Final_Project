@@ -160,9 +160,9 @@ export default function App() {
           {isEmbed ? null : (
             <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
           )}
+          {isEmbed ? null : <PwaInstallPrompt />}
           <Outlet />
           <Toaster />
-          {isEmbed ? null : <PwaInstallPrompt />}
         </ConfirmProvider>
       </LanguageProvider>
     </ErrorBoundary>

@@ -139,7 +139,7 @@ export default function Lessons() {
 
   return (
     <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 md:py-14">
-      <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 dark:text-white">
+      <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white">
         Interactive lessons
       </h1>
       <p className="mt-4 max-w-2xl text-base text-slate-700 dark:text-slate-200">
