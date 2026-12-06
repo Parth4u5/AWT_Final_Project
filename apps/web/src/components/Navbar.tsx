@@ -28,11 +28,12 @@ const CENTER_LINKS: CenterLink[] = [
   { to: "/challenges", labelKey: "nav.challenges" },
   { to: "/leaderboard", labelKey: "nav.leaderboard" },
   { to: "/dashboard", labelKey: "nav.dashboard" },
-  // Lessons stays reachable at the widest tier (existing route preserved).
+  // Lessons stays reachable at the widest tier (existing route preserved);
+  // below 2xl the capsule carries exactly the five core links.
   {
     to: "/lessons",
     labelKey: "nav.lessons",
-    className: "hidden xl:inline-flex",
+    className: "hidden 2xl:inline-flex",
   },
 ];
 
@@ -84,7 +85,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
     : { type: "spring" as const, stiffness: 420, damping: 34 };
 
   const centerLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `relative rounded-full px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors xl:px-3.5 ${FOCUS_RING} ${
+    `relative rounded-full px-2.5 py-1.5 text-sm font-medium whitespace-nowrap transition-colors 2xl:px-3.5 ${FOCUS_RING} ${
       isActive
         ? "text-cyan-800 dark:text-cyan-200"
         : "text-slate-600 hover:text-slate-950 dark:text-slate-300 dark:hover:text-white"
@@ -102,7 +103,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
       <nav
         ref={navRef}
         aria-label="Primary Navigation"
-        className="pointer-events-auto relative grid w-full max-w-[1100px] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-2 pr-2 pl-3 backdrop-blur-md sm:gap-3 dark:border-slate-800/80 dark:bg-[#0F172A]/80"
+        className="pointer-events-auto relative grid w-fit max-w-[calc(100vw-2rem)] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-2 pr-2 pl-3 backdrop-blur-md sm:gap-3 dark:border-slate-800/80 dark:bg-[#0F172A]/80"
       >
         {/* Brand */}
         <Link
@@ -119,7 +120,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
         </Link>
 
         {/* Center links with gliding active pill (desktop) */}
-        <div className="hidden items-center gap-0.5 justify-self-center lg:flex">
+        <div className="hidden min-w-0 items-center gap-0.5 justify-self-center lg:flex">
           {CENTER_LINKS.map((link) => (
             <NavLink
               key={link.to}
@@ -146,7 +147,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
         </div>
 
         {/* Right utility cluster */}
-        <div className="flex items-center gap-1.5 justify-self-end sm:gap-2">
+        <div className="flex min-w-0 items-center gap-1.5 justify-self-end sm:gap-2">
           <button
             type="button"
             onClick={() => setLang(lang === "hi" ? "en" : "hi")}
