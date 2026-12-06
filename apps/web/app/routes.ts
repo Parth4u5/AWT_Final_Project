@@ -7,6 +7,7 @@ export default [
   route("docs", "routes/docs.tsx"),
   route("styleguide", "routes/styleguide.tsx"),
   route("playground", "routes/playground.tsx"),
+  route("compare", "routes/compare.tsx"),
   route("challenges", "routes/challenges.tsx"),
   route("challenges/:slug", "routes/challenge-detail.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),

@@ -1,6 +1,6 @@
 import { ENGINE_VERSION } from "@jsflow/engine";
 import { useEffect, useState } from "react";
-import { useSearchParams } from "react-router";
+import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { fetchSessionBySlugApi } from "../../src/api/sessionsApi";
@@ -52,7 +52,15 @@ export default function Playground() {
 
   return (
     <main className="mx-auto max-w-7xl p-4">
-      <h1 className="font-display mb-4 text-xl">Playground</h1>
+      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="font-display text-xl">Playground</h1>
+        <Link
+          to="/compare"
+          className="text-accent text-sm font-semibold hover:underline dark:text-cyan-300"
+        >
+          Compare two snippets
+        </Link>
+      </div>
       {slug && !loaded && !failed ? (
         <p className="text-sm text-slate-500">Loading shared session…</p>
       ) : (
