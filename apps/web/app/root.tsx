@@ -12,6 +12,7 @@ import {
 import { initAuthSession } from "../src/api/Client";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import Navbar from "../src/components/Navbar";
+import { PwaInstallPrompt } from "../src/components/PwaInstallPrompt";
 import { ConfirmProvider } from "../src/components/ui/confirm-dialog";
 import { Toaster } from "../src/components/ui/toaster";
 import stylesheet from "../src/index.css?url";
@@ -21,6 +22,7 @@ import { initAnalytics } from "../src/utils/analytics";
 // eslint-disable-next-line react-refresh/only-export-components
 export const links: LinksFunction = () => [
   { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },
+  { rel: "manifest", href: "/manifest.webmanifest" },
   { rel: "stylesheet", href: stylesheet },
 ];
 
@@ -129,6 +131,11 @@ export default function App() {
   useEffect(() => {
     void initAuthSession();
     initAnalytics();
+    // Offline support ships only in production builds; in dev the worker
+    // would fight Vite's HMR client.
+    if (import.meta.env.PROD && "serviceWorker" in navigator) {
+      void navigator.serviceWorker.register("/sw.js").catch(() => undefined);
+    }
   }, []);
 
   const toggleTheme = () => {
@@ -147,6 +154,7 @@ export default function App() {
         <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
         <Outlet />
         <Toaster />
+        <PwaInstallPrompt />
       </ConfirmProvider>
     </ErrorBoundary>
   );

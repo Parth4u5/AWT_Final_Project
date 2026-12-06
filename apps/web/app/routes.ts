@@ -14,4 +14,5 @@ export default [
   route("admin", "routes/admin.tsx"),
   route("login", "routes/login.tsx"),
   route("register", "routes/register.tsx"),
+  route("offline", "routes/offline.tsx"),
 ] satisfies RouteConfig;
