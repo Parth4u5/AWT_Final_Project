@@ -11,8 +11,8 @@ const VISITS_KEY = "jsflow:visits";
 
 /**
  * Install prompt (Phase 7, 7.1). Shows only when the browser fires
- * `beforeinstallprompt`, the user has not dismissed it before, and this
- * is at least their second visit — never interrupt a first impression.
+ * `beforeinstallprompt` and the user has not dismissed it before.
+ * Rendered in-flow under the navbar so it never covers page content.
  */
 export function PwaInstallPrompt() {
   const [deferred, setDeferred] = useState<BeforeInstallPromptEvent | null>(
@@ -27,9 +27,8 @@ export function PwaInstallPrompt() {
     }
   });
 
-  // Count this visit once per session (initializer + sessionStorage guard
-  // keeps StrictMode double-render from inflating the count).
-  const [eligible] = useState<boolean>(() => {
+  // Count visits once per session (best-effort, for future gating).
+  useState<boolean>(() => {
     if (typeof window === "undefined") return false;
     try {
       if (!window.sessionStorage.getItem("jsflow:visitCounted")) {
@@ -38,14 +37,11 @@ export function PwaInstallPrompt() {
           Number.parseInt(window.localStorage.getItem(VISITS_KEY) ?? "0", 10) +
           1;
         window.localStorage.setItem(VISITS_KEY, String(visits));
-        return Number.isFinite(visits) && visits >= 2;
       }
-      return (
-        Number.parseInt(window.localStorage.getItem(VISITS_KEY) ?? "0", 10) >= 2
-      );
     } catch {
-      return false;
+      // Storage unavailable; counting is best-effort only.
     }
+    return true;
   });
 
   useEffect(() => {
@@ -62,7 +58,7 @@ export function PwaInstallPrompt() {
     };
   }, []);
 
-  if (!deferred || dismissed || !eligible) return null;
+  if (!deferred || dismissed) return null;
 
   const dismiss = () => {
     setDismissed(true);

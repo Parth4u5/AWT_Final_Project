@@ -69,6 +69,7 @@
 
 :root {
     color-scheme: light;
+    scrollbar-gutter: stable both-edges;
 }
 
 html.dark {

@@ -160,6 +160,10 @@ export default function App() {
           {isEmbed ? null : (
             <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
           )}
+          {/* Spacer for the fixed floating navbar: pill top-4 (16px) + ~52px
+              bar height + breathing room ≈ pt-20. Pages keep their own
+              padding below this. */}
+          {isEmbed ? null : <div aria-hidden className="h-[76px] sm:h-20" />}
           {isEmbed ? null : <PwaInstallPrompt />}
           <Outlet />
           <Toaster />
