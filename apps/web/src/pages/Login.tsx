@@ -4,6 +4,7 @@ import { useForm } from "react-hook-form";
 import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
+import { OAuthButtons } from "../components/OAuthButtons";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { loginUser } from "../utils/auth";
 
@@ -103,6 +104,7 @@ const Login = ({ darkMode }: LoginProps) => {
             </button>
           </p>
         </form>
+        <OAuthButtons />
       </div>
     </div>
   );

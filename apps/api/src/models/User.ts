@@ -23,6 +23,11 @@ export interface IUser {
     completedChallenges: number;
   };
   lastLoginAt?: Date | null;
+  /** Linked OAuth provider subject ids (Phase 7, 7.4). */
+  oauthProviders?: {
+    google?: string;
+    github?: string;
+  };
   createdAt: Date;
   updatedAt: Date;
 }
@@ -94,6 +99,10 @@ const userSchema = new mongoose.Schema<IUser>(
     lastLoginAt: {
       type: Date,
       default: null,
+    },
+    oauthProviders: {
+      google: { type: String, default: undefined },
+      github: { type: String, default: undefined },
     },
   },
   {

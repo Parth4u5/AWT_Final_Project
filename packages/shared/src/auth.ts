@@ -79,6 +79,14 @@ export const csrfResponseSchema = z.object({
 });
 export type CsrfResponse = z.infer<typeof csrfResponseSchema>;
 
+export const oauthProvidersResponseSchema = z.object({
+  google: z.boolean(),
+  github: z.boolean(),
+});
+export type OAuthProvidersResponse = z.infer<
+  typeof oauthProvidersResponseSchema
+>;
+
 export const meResponseSchema = z.object({
   user: userSchema,
 });

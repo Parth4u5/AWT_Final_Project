@@ -19,6 +19,13 @@ export interface Env {
   OPENROUTER_MODEL?: string;
   OPENROUTER_CHEAP_MODEL?: string;
   OPENROUTER_BASE_URL?: string;
+  /** OAuth providers (Phase 7, 7.4). Absent pair = provider disabled. */
+  GOOGLE_CLIENT_ID?: string;
+  GOOGLE_CLIENT_SECRET?: string;
+  GITHUB_CLIENT_ID?: string;
+  GITHUB_CLIENT_SECRET?: string;
+  /** Base URL the provider redirects back to (defaults to request origin). */
+  OAUTH_REDIRECT_BASE?: string;
 }
 
 export const DEFAULT_OPENROUTER_MODEL = "baidu/ernie-5.5-flash-preview:free";
@@ -153,6 +160,22 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
     env.OPENROUTER_CHEAP_MODEL?.trim() || DEFAULT_OPENROUTER_CHEAP_MODEL;
   result.OPENROUTER_BASE_URL =
     env.OPENROUTER_BASE_URL?.trim() || DEFAULT_OPENROUTER_BASE_URL;
+
+  const oauthFields: Array<[string, string | undefined, string]> = [
+    ["GOOGLE_CLIENT_ID", env.GOOGLE_CLIENT_ID, "GOOGLE_CLIENT_ID"],
+    ["GOOGLE_CLIENT_SECRET", env.GOOGLE_CLIENT_SECRET, "GOOGLE_CLIENT_SECRET"],
+    ["GITHUB_CLIENT_ID", env.GITHUB_CLIENT_ID, "GITHUB_CLIENT_ID"],
+    ["GITHUB_CLIENT_SECRET", env.GITHUB_CLIENT_SECRET, "GITHUB_CLIENT_SECRET"],
+    ["OAUTH_REDIRECT_BASE", env.OAUTH_REDIRECT_BASE, "OAUTH_REDIRECT_BASE"],
+  ];
+  for (const [key, raw, label] of oauthFields) {
+    const value = raw?.trim();
+    if (value?.includes("<")) {
+      throw new Error(`${label} is set to the placeholder value`);
+    }
+    if (value)
+      (result as unknown as Record<string, string | undefined>)[key] = value;
+  }
 
   return result;
 }

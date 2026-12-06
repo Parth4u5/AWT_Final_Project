@@ -25,6 +25,7 @@ import { contactRoutes } from "./routes/contactRoutes.js";
 import { exampleRoutes } from "./routes/exampleRoutes.js";
 import { healthRoutes } from "./routes/healthRoutes.js";
 import { leaderboardRoutes } from "./routes/leaderboardRoutes.js";
+import { oauthRoutes } from "./routes/oauthRoutes.js";
 import { progressRoutes } from "./routes/progressRoutes.js";
 import { sessionRoutes } from "./routes/sessionRoutes.js";
 import { tutorRoutes } from "./routes/tutorRoutes.js";
@@ -227,6 +228,10 @@ export function buildApp(
   void app.register(authRoutes, {
     prefix: "/api/auth",
     csrfSecret: env.CSRF_SECRET,
+  });
+  void app.register(oauthRoutes, {
+    prefix: "/api/auth",
+    env,
   });
   void app.register(userRoutes, { prefix: "/api/users" });
   void app.register(exampleRoutes, { prefix: "/api/examples" });
