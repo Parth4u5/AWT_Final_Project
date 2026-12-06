@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+# Replace the host below with the production origin at deploy time (Phase 7.11).
+Sitemap: https://jsflow-visualizer.vercel.app/sitemap.xml

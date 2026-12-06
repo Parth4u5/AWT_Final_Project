@@ -3,6 +3,7 @@ import {
   Links,
   type LinksFunction,
   Meta,
+  type MetaFunction,
   Outlet,
   Scripts,
   ScrollRestoration,
@@ -22,6 +23,52 @@ export const links: LinksFunction = () => [
   { rel: "stylesheet", href: stylesheet },
 ];
 
+// Replace with the production origin (human step at deploy time, 7.11).
+const SITE_ORIGIN = "https://jsflow-visualizer.vercel.app";
+const SITE_DESCRIPTION =
+  "Visualize JavaScript execution step by step: variable state, scope, call stack, and console output stay in sync at every step. Includes examples, graded challenges, and an AI tutor.";
+
+// eslint-disable-next-line react-refresh/only-export-components
+export const meta: MetaFunction = () => [
+  { title: "JS Flow Visualizer — See JavaScript execute, step by step" },
+  { name: "description", content: SITE_DESCRIPTION },
+  { property: "og:type", content: "website" },
+  { property: "og:site_name", content: "JS Flow Visualizer" },
+  { property: "og:title", content: "JS Flow Visualizer" },
+  { property: "og:description", content: SITE_DESCRIPTION },
+  { property: "og:url", content: `${SITE_ORIGIN}/` },
+  {
+    property: "og:image",
+    content: `${SITE_ORIGIN}/screenshots/playground.png`,
+  },
+  { name: "twitter:card", content: "summary_large_image" },
+  { name: "twitter:title", content: "JS Flow Visualizer" },
+  { name: "twitter:description", content: SITE_DESCRIPTION },
+  {
+    name: "twitter:image",
+    content: `${SITE_ORIGIN}/screenshots/playground.png`,
+  },
+];
+
+const jsonLd = JSON.stringify([
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "JS Flow Visualizer",
+    url: `${SITE_ORIGIN}/`,
+    description: SITE_DESCRIPTION,
+  },
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    name: "JS Flow Visualizer",
+    applicationCategory: "EducationalApplication",
+    operatingSystem: "Web",
+    offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    description: SITE_DESCRIPTION,
+  },
+]);
+
 const themeScript = `
   try {
     var saved = localStorage.getItem('theme');
@@ -38,6 +85,10 @@ export function Layout({ children }: { children: ReactNode }) {
         <meta charSet="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: jsonLd }}
+        />
         <Meta />
         <Links />
       </head>
