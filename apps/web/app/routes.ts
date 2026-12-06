@@ -15,4 +15,5 @@ export default [
   route("login", "routes/login.tsx"),
   route("register", "routes/register.tsx"),
   route("offline", "routes/offline.tsx"),
+  route("embed", "routes/embed.tsx"),
 ] satisfies RouteConfig;

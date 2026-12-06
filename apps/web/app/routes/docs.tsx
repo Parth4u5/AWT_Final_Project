@@ -7,6 +7,7 @@ const SECTIONS = [
   { id: "challenges", title: "Challenges, XP, and streaks" },
   { id: "ai-tutor", title: "AI tutor" },
   { id: "privacy-security", title: "Privacy and security" },
+  { id: "embed", title: "Embedding snippets" },
   { id: "api", title: "API overview" },
 ] as const;
 
@@ -210,6 +211,27 @@ export default function Docs() {
               expectations are stripped from responses to non-privileged users.
             </li>
           </ul>
+        </Section>
+
+        <Section id="embed" title="Embedding snippets">
+          <p>
+            Any page can show a runnable, step-through snippet with the{" "}
+            <code>&lt;jsflow-embed&gt;</code> custom element. Load the loader
+            once, then drop in the element with your code inline:
+          </p>
+          <pre className="rounded-control overflow-x-auto bg-slate-100 p-4 font-mono text-xs leading-5 dark:bg-slate-800">
+            {`<script src="https://your-host/embed.js" async></script>
+<jsflow-embed
+  src="https://your-host"
+  title="Factorial, step by step"
+  code="console.log(1 + 2);"></jsflow-embed>`}
+          </pre>
+          <p>
+            The widget renders a compact read-only runner (Run, Prev/Next,
+            variables, console output) in an iframe and resizes itself to fit.
+            It needs no account and makes no calls to your page other than a
+            height message from the iframe.
+          </p>
         </Section>
 
         <Section id="api" title="API overview">

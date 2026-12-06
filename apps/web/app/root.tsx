@@ -7,6 +7,7 @@ import {
   Outlet,
   Scripts,
   ScrollRestoration,
+  useLocation,
 } from "react-router";
 
 import { initAuthSession } from "../src/api/Client";
@@ -122,6 +123,9 @@ const getThemeSnapshot = (): boolean =>
 const getServerThemeSnapshot = (): boolean => false;
 
 export default function App() {
+  const { pathname } = useLocation();
+  // The embed route renders inside third-party iframes: no site chrome.
+  const isEmbed = pathname === "/embed";
   const darkMode = useSyncExternalStore(
     subscribeToTheme,
     getThemeSnapshot,
@@ -151,10 +155,12 @@ export default function App() {
   return (
     <ErrorBoundary label="route">
       <ConfirmProvider>
-        <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
+        {isEmbed ? null : (
+          <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
+        )}
         <Outlet />
         <Toaster />
-        <PwaInstallPrompt />
+        {isEmbed ? null : <PwaInstallPrompt />}
       </ConfirmProvider>
     </ErrorBoundary>
   );
