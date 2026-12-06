@@ -16,6 +16,8 @@ export function displayValue(value: EngineValue): string {
     case "array":
     case "object":
       return JSON.stringify(fromEngineValue(value));
+    case "promise":
+      return `[Promise ${value.state}]`;
     case "date":
       return String(fromEngineValue(value));
     default:

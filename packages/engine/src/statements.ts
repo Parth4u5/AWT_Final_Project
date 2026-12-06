@@ -1,4 +1,4 @@
-import { type EvalContext, evaluate, evaluateAll } from "./expressions";
+import { defineClass, type EvalContext, evaluate } from "./expressions";
 import type { EngineEvent, EngineValue } from "./types";
 import { type AstNode, locationOf } from "./types-internal";
 
@@ -218,7 +218,7 @@ export function* execute(
     }
 
     case "IfStatement": {
-      const test = evaluateAll(node.test as AstNode, ctx);
+      const test = yield* evaluate(node.test as AstNode, ctx);
       const taken = truthy(test);
       ctx.tracer.emit({
         type: "branch",
@@ -238,15 +238,17 @@ export function* execute(
         if (node.init) {
           if ((node.init as AstNode).type === "VariableDeclaration")
             yield* declaration(node.init as AstNode, ctx);
-          else evaluateAll(node.init as AstNode, ctx);
+          else yield* evaluate(node.init as AstNode, ctx);
         }
-        while (!node.test || truthy(evaluateAll(node.test as AstNode, ctx))) {
+        for (;;) {
+          if (node.test && !truthy(yield* evaluate(node.test as AstNode, ctx)))
+            break;
           ctx.tick();
           const completion = yield* execute(node.body as AstNode, ctx);
           if (completion.type === "break") return NORMAL;
           if (completion.type === "return" || completion.type === "throw")
             return completion;
-          if (node.update) evaluateAll(node.update as AstNode, ctx);
+          if (node.update) yield* evaluate(node.update as AstNode, ctx);
         }
         return NORMAL;
       } finally {
@@ -255,7 +257,8 @@ export function* execute(
     }
 
     case "WhileStatement": {
-      while (truthy(evaluateAll(node.test as AstNode, ctx))) {
+      for (;;) {
+        if (!truthy(yield* evaluate(node.test as AstNode, ctx))) break;
         ctx.tick();
         const completion = yield* execute(node.body as AstNode, ctx);
         if (completion.type === "break") return NORMAL;
@@ -266,20 +269,21 @@ export function* execute(
     }
 
     case "DoWhileStatement": {
-      do {
+      for (;;) {
         ctx.tick();
         const completion = yield* execute(node.body as AstNode, ctx);
         if (completion.type === "break") return NORMAL;
         if (completion.type === "return" || completion.type === "throw")
           return completion;
-      } while (truthy(evaluateAll(node.test as AstNode, ctx)));
+        if (!truthy(yield* evaluate(node.test as AstNode, ctx))) break;
+      }
       return NORMAL;
     }
 
     case "ForOfStatement": {
       ctx.scopes.push("block");
       try {
-        const iterable = evaluateAll(node.right as AstNode, ctx);
+        const iterable = yield* evaluate(node.right as AstNode, ctx);
         if (iterable.t !== "array") return NORMAL;
         for (const item of iterable.items) {
           const left = node.left as AstNode;
@@ -306,15 +310,18 @@ export function* execute(
     }
 
     case "SwitchStatement": {
-      const discriminant = evaluateAll(node.discriminant as AstNode, ctx);
+      const discriminant = yield* evaluate(node.discriminant as AstNode, ctx);
       const cases = (node.cases ?? []) as AstNode[];
-      const matched =
-        cases.find(
-          (entry) =>
-            entry.test != null &&
-            JSON.stringify(evaluateAll(entry.test as AstNode, ctx)) ===
-              JSON.stringify(discriminant),
-        ) ?? cases.find((entry) => entry.test == null);
+      let matched: AstNode | undefined;
+      for (const entry of cases) {
+        if (entry.test == null) continue;
+        const caseValue = yield* evaluate(entry.test as AstNode, ctx);
+        if (JSON.stringify(caseValue) === JSON.stringify(discriminant)) {
+          matched = entry;
+          break;
+        }
+      }
+      matched ??= cases.find((entry) => entry.test == null);
       if (!matched) return NORMAL;
       const startIndex = cases.indexOf(matched);
       // JS switch falls through subsequent cases until break/return/throw.
@@ -331,7 +338,7 @@ export function* execute(
     case "ForInStatement": {
       ctx.scopes.push("block");
       try {
-        const object = evaluateAll(node.right as AstNode, ctx);
+        const object = yield* evaluate(node.right as AstNode, ctx);
         const keys = object.t === "object" ? Object.keys(object.entries) : [];
         for (const key of keys) {
           const left = node.left as AstNode;
@@ -363,21 +370,38 @@ export function* execute(
       return { type: "break" };
     case "ContinueStatement":
       return { type: "continue" };
-    case "ReturnStatement":
-      return {
-        type: "return",
-        value: node.argument
-          ? evaluateAll(node.argument as AstNode, ctx)
-          : UNDEFINED,
-      };
-    case "ThrowStatement":
-      return {
-        type: "throw",
-        value: evaluateAll(node.argument as AstNode, ctx),
-      };
+    case "ReturnStatement": {
+      const value = node.argument
+        ? yield* evaluate(node.argument as AstNode, ctx)
+        : UNDEFINED;
+      return { type: "return", value };
+    }
+    case "ThrowStatement": {
+      const value = yield* evaluate(node.argument as AstNode, ctx);
+      return { type: "throw", value };
+    }
 
     case "TryStatement": {
-      let completion = yield* execute(node.block as AstNode, ctx);
+      const tryHandler = node.handler as AstNode | null;
+      let completion: Completion = NORMAL;
+      try {
+        completion = yield* execute(node.block as AstNode, ctx);
+      } catch (caught) {
+        // Host errors raised while evaluating the block (including await
+        // rejections resumed via generator.throw) behave like JS throws
+        // for catch purposes — except the engine's own execution limit,
+        // which always aborts the program.
+        const isLimit =
+          caught instanceof Error && caught.name === "ExecutionLimitError";
+        if (!tryHandler || isLimit) throw caught;
+        completion = {
+          type: "throw",
+          value:
+            caught instanceof Error
+              ? { t: "error", name: caught.name, message: caught.message }
+              : { t: "string", v: String(caught) },
+        };
+      }
       const handler = node.handler as AstNode | null;
       if (completion.type === "throw" && handler) {
         ctx.scopes.push("block");
@@ -418,9 +442,18 @@ export function* execute(
         line,
       );
       // Register AFTER declaring so the closure contains its own name (recursion).
-      ctx.functions?.set(name, { name, node, closure: ctx.scopes.clone() });
+      ctx.functions?.set(name, {
+        name,
+        node,
+        closure: ctx.scopes.clone(),
+        isAsync: node.async === true,
+      });
       return NORMAL;
     }
+
+    case "ClassDeclaration":
+      yield* defineClass(node, ctx);
+      return NORMAL;
 
     default:
       return NORMAL;

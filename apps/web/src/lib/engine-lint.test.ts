@@ -4,11 +4,14 @@ import { engineCompletions, engineDiagnostics } from "./engine-lint";
 
 describe("engine-aware editor helpers", () => {
   it("flags out-of-scope constructs with the engine message", () => {
-    const diagnostics = engineDiagnostics("class A {}\nasync function f() {}");
+    const diagnostics = engineDiagnostics("function* g() {}");
 
-    expect(diagnostics).toHaveLength(2);
+    expect(diagnostics).toHaveLength(1);
     expect(diagnostics[0]?.message).toMatch(/not supported by the engine/);
-    expect(diagnostics[1]?.message).toMatch(/not supported by the engine/);
+  });
+
+  it("accepts classes and async functions (v2.1)", () => {
+    expect(engineDiagnostics("class A {}\nasync function f() {}")).toEqual([]);
   });
 
   it("accepts supported code without diagnostics", () => {

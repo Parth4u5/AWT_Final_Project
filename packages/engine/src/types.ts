@@ -43,7 +43,19 @@ export type EngineValue =
   | { t: "symbol"; v: string }
   | { t: "function"; name: string; arity: number }
   | { t: "array"; items: EngineValue[] }
-  | { t: "object"; entries: Record<string, EngineValue>; proto: string }
+  | {
+      t: "object";
+      entries: Record<string, EngineValue>;
+      proto: string;
+      /** Accessor function names (registered in the function table) by key. */
+      accessors?: Record<string, { get?: string; set?: string }>;
+    }
+  | {
+      t: "promise";
+      state: "pending" | "fulfilled" | "rejected";
+      value: EngineValue | null;
+      reason: string;
+    }
   | { t: "date"; v: string }
   | { t: "error"; name: string; message: string };
 

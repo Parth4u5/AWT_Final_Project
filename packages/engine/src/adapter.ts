@@ -23,6 +23,8 @@ export const displayValue = (value: EngineValue): string => {
       return value.message;
     case "function":
       return `[Function ${value.name}]`;
+    case "promise":
+      return `[Promise ${value.state}]`;
     case "array":
     case "object":
     case "date":

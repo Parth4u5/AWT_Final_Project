@@ -27,7 +27,7 @@ result.events; // sequence-numbered EngineEvent[]
 - `toLegacySteps(result)` — the old `{ steps, logs }` UI shape.
 - `toEngineValue` / `fromEngineValue` — the serialisable boundary contract.
 
-## Language scope (v2.0)
+## Language scope (v2.1)
 
 Declarations (`let`/`const`/`var`), arithmetic/comparison/logical/ternary, `typeof`,
 template literals, `if/else`, `for`, `while`, `do…while`, `for…of`, `for…in`,
@@ -37,9 +37,16 @@ and shorthand properties, `try/catch/finally`/`throw`, `?.`, `??`, `**`, `new`, 
 builtin whitelist (`console`, `Math`, `JSON`, `Object`, `Array`, `String`, `Number`,
 `Boolean`, `parseInt`, `parseFloat`, `isNaN`, read-only `Date`).
 
-**Not supported:** `class`, `async`/`await`, generators, getters/setters, modules,
-JSX, tagged templates, `Proxy`/`Reflect`, decorators, `Date` mutation, BigInt arithmetic.
-The parser flags these with an explicit "not supported by the engine" error.
+Since v2.1 (Phase 7.12): **`class`/`extends`** (constructors, methods, `super(...)`,
+`super.method()`, instance fields, statics), **`async`/`await`** over a deterministic
+microtask queue drained between steps (rejections reach `try/catch` around the
+`await`), and **getters/setters** in classes and object literals.
+
+**Not supported:** generators, modules, JSX, tagged templates, `Proxy`/`Reflect`,
+decorators, `Date` mutation, BigInt arithmetic, computed class members, and the
+`Promise` constructor/`.then` surface (awaiting engine promises works; host
+promises are not modelled). The parser flags unsupported constructs with an
+explicit "not supported by the engine" error.
 
 ## Published deviations from real JavaScript
 

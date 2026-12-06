@@ -1,5 +1,5 @@
 /** Version stamped onto saved sessions/challenges for deep-link compatibility. */
-export const ENGINE_VERSION = "2.0.0";
+export const ENGINE_VERSION = "2.1.0";
 
 export { toLegacySteps } from "./adapter";
 export { builtins, callBuiltin } from "./builtins";

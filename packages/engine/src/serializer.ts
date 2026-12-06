@@ -89,5 +89,14 @@ export function fromEngineValue(value: EngineValue): unknown {
       }
       return result;
     }
+    case "promise":
+      // Never materialize a real host Promise: a rejected one would surface
+      // as an unhandled rejection in the host. Expose an inert marker.
+      return {
+        __jsflowPromise: true,
+        state: value.state,
+        value: value.value ? fromEngineValue(value.value) : null,
+        reason: value.reason,
+      };
   }
 }

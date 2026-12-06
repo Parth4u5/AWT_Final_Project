@@ -11,14 +11,13 @@ describe("engine parser", () => {
   });
 
   it("flags out-of-scope constructs with the engine message", () => {
-    const result = parse("class A {}");
+    const result = parse("tag`hello`;");
     expect(result.errors[0]?.message).toMatch(/not supported/);
   });
 
-  it("flags async functions and generators", () => {
-    expect(parse("async function f() {}").errors[0]?.message).toMatch(
-      /not supported/,
-    );
+  it("accepts classes and async functions (v2.1) but flags generators", () => {
+    expect(parse("class A {}").errors).toEqual([]);
+    expect(parse("async function f() { await g; }").errors).toEqual([]);
     expect(parse("function* g() {}").errors[0]?.message).toMatch(
       /not supported/,
     );

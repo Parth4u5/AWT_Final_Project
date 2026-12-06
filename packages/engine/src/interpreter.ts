@@ -1,5 +1,10 @@
 import { builtins, callBuiltin } from "./builtins";
-import { type EvalContext, evaluate } from "./expressions";
+import {
+  ensureEngineInfra,
+  type EvalContext,
+  evaluate,
+  isAwaitMarker,
+} from "./expressions";
 import { parse } from "./parser";
 import { ScopeChain } from "./scopes";
 import { execute, hoistVars } from "./statements";
@@ -36,6 +41,257 @@ const asEngineError = (
   ...(location ?? {}),
 });
 
+type SegmentOutcome =
+  | { kind: "done"; value: EngineValue }
+  | { kind: "error"; error: unknown }
+  | { kind: "await"; awaited: EngineValue };
+
+type SegmentAction =
+  | { type: "next"; value?: EngineValue | undefined }
+  | { type: "throw"; error: Error };
+
+type PromiseValue = Extract<EngineValue, { t: "promise" }>;
+
+/**
+ * Execute a user function's body. Assumes ctx.scopes/thisValue/classStack
+ * and the stack frame are already installed by the caller (sync wrapper or
+ * async segment driver); it hoists, binds params, emits call/return, and
+ * runs statements until return/throw.
+ */
+function* executeBody(
+  ctx: RunContext,
+  fn: UserFunction,
+  args: EngineValue[],
+  line: number,
+  column: number,
+): Generator<EngineEvent, EngineValue> {
+  hoistVars(fn.node.body as AstNode, ctx);
+  const params = (fn.node.params ?? []) as AstNode[];
+  for (let index = 0; index < params.length; index += 1) {
+    const param = params[index]!;
+    if (param.type === "RestElement") {
+      const id = param.argument as AstNode;
+      ctx.scopes.declare(
+        id.name as string,
+        { t: "array", items: args.slice(index) },
+        "let",
+        line,
+      );
+      continue;
+    }
+    if (param.type === "Identifier") {
+      ctx.scopes.declare(
+        param.name as string,
+        args[index] ?? UNDEFINED,
+        "let",
+        line,
+      );
+    }
+  }
+
+  ctx.tracer.emit({
+    type: "call",
+    line,
+    column,
+    action: `Call ${fn.name}`,
+    name: fn.name,
+    stack: ctx.stack.slice(),
+  });
+
+  let value: EngineValue = UNDEFINED;
+  const body = fn.node.body as AstNode;
+  if (body.type === "BlockStatement") {
+    for (const statement of (body.body ?? []) as AstNode[]) {
+      const completion = yield* execute(statement, ctx);
+      if (completion.type === "return") {
+        value = completion.value;
+        break;
+      }
+      if (completion.type === "throw") {
+        const thrown = completion.value;
+        const error = new Error(
+          thrown.t === "error"
+            ? thrown.message
+            : thrown.t === "string"
+              ? thrown.v
+              : thrown.t,
+        );
+        error.name = thrown.t === "error" ? thrown.name : "Error";
+        throw error;
+      }
+    }
+  } else {
+    value = yield* evaluate(body, ctx);
+  }
+
+  ctx.tracer.emit({
+    type: "return",
+    line,
+    column,
+    action: `Return from ${fn.name}`,
+    value,
+    stack: ctx.stack.slice(),
+  });
+  return value;
+}
+
+/**
+ * Async function call (v2.1): drives the body until it completes or hits an
+ * `await`, then returns a pending promise immediately. Continuations are
+ * queued as microtasks (or as waiters on a pending promise) and drained by
+ * `interpret` after the synchronous stack unwinds — matching JS ordering:
+ * synchronous caller code runs before awaited continuations.
+ */
+function* callAsyncFunction(
+  ctx: RunContext,
+  fn: UserFunction,
+  args: EngineValue[],
+  line: number,
+  column: number,
+  receiver: EngineValue | undefined,
+): Generator<EngineEvent, EngineValue> {
+  ensureEngineInfra(ctx);
+  const promise: PromiseValue = {
+    t: "promise",
+    state: "pending",
+    value: null,
+    reason: "",
+  };
+  const callerScopes = ctx.scopes;
+  const callerThis = ctx.thisValue;
+  const callerClassStack = ctx.classStack;
+  const fnScopes = fn.closure;
+  fnScopes.push("function");
+  const bodyGen = executeBody(ctx, fn, args, line, column);
+
+  const reasonOf = (error: unknown): string =>
+    error instanceof Error ? error.message : String(error);
+
+  function flushWaiters(): void {
+    const waiters = ctx.promiseWaiters!.get(promise) ?? [];
+    ctx.promiseWaiters!.delete(promise);
+    for (const waiter of waiters) ctx.microtasks!.push(waiter);
+  }
+
+  function settleFulfilled(value: EngineValue): void {
+    if (promise.state !== "pending") return;
+    if (value.t === "promise") {
+      adopt(value);
+      return;
+    }
+    promise.state = "fulfilled";
+    promise.value = value;
+    flushWaiters();
+  }
+
+  function settleRejected(reason: string): void {
+    if (promise.state !== "pending") return;
+    promise.state = "rejected";
+    promise.reason = reason;
+    flushWaiters();
+  }
+
+  function* adoptWhenSettled(
+    inner: PromiseValue,
+  ): Generator<EngineEvent, void> {
+    if (inner.state === "rejected") settleRejected(inner.reason);
+    else settleFulfilled(inner.value ?? UNDEFINED);
+  }
+
+  function adopt(inner: PromiseValue): void {
+    if (inner.state === "fulfilled") settleFulfilled(inner.value ?? UNDEFINED);
+    else if (inner.state === "rejected") settleRejected(inner.reason);
+    else {
+      const waiters = ctx.promiseWaiters!.get(inner) ?? [];
+      waiters.push(adoptWhenSettled(inner));
+      ctx.promiseWaiters!.set(inner, waiters);
+    }
+  }
+
+  function* driveSegment(
+    firstAction: SegmentAction,
+  ): Generator<EngineEvent, SegmentOutcome> {
+    let action = firstAction;
+    for (;;) {
+      ctx.scopes = fnScopes;
+      ctx.thisValue = receiver;
+      ctx.classStack = fn.className
+        ? [...(callerClassStack ?? []), fn.className]
+        : callerClassStack;
+      ctx.stack.push({ name: fn.name, line, scope: fnScopes.snapshot() });
+      let step: IteratorResult<EngineEvent, EngineValue>;
+      try {
+        step =
+          action.type === "throw"
+            ? bodyGen.throw(action.error)
+            : bodyGen.next(action.value);
+      } catch (caught) {
+        ctx.stack.pop();
+        ctx.scopes = callerScopes;
+        ctx.thisValue = callerThis;
+        ctx.classStack = callerClassStack;
+        return { kind: "error", error: caught };
+      }
+      ctx.stack.pop();
+      ctx.scopes = callerScopes;
+      ctx.thisValue = callerThis;
+      ctx.classStack = callerClassStack;
+      action = { type: "next", value: undefined };
+      if (step.done) return { kind: "done", value: step.value };
+      const yielded: unknown = step.value;
+      if (isAwaitMarker(yielded))
+        return { kind: "await", awaited: yielded.value };
+      yield step.value;
+    }
+  }
+
+  function* resumeSegment(action: SegmentAction): Generator<EngineEvent, void> {
+    const outcome = yield* driveSegment(action);
+    if (outcome.kind === "done") settleFulfilled(outcome.value);
+    else if (outcome.kind === "error") settleRejected(reasonOf(outcome.error));
+    else scheduleContinuation(outcome.awaited);
+  }
+
+  function* resumeWhenSettled(
+    settled: PromiseValue,
+  ): Generator<EngineEvent, void> {
+    if (settled.state === "rejected")
+      yield* resumeSegment({
+        type: "throw",
+        error: new Error(settled.reason),
+      });
+    else
+      yield* resumeSegment({
+        type: "next",
+        value: settled.value ?? UNDEFINED,
+      });
+  }
+
+  function scheduleContinuation(awaited: EngineValue): void {
+    if (awaited.t === "promise" && awaited.state === "pending") {
+      const waiters = ctx.promiseWaiters!.get(awaited) ?? [];
+      waiters.push(resumeWhenSettled(awaited));
+      ctx.promiseWaiters!.set(awaited, waiters);
+      return;
+    }
+    if (awaited.t === "promise" && awaited.state === "rejected") {
+      ctx.microtasks!.push(
+        resumeSegment({ type: "throw", error: new Error(awaited.reason) }),
+      );
+      return;
+    }
+    const value =
+      awaited.t === "promise" ? (awaited.value ?? UNDEFINED) : awaited;
+    ctx.microtasks!.push(resumeSegment({ type: "next", value }));
+  }
+
+  const outcome = yield* driveSegment({ type: "next", value: undefined });
+  if (outcome.kind === "done") settleFulfilled(outcome.value);
+  else if (outcome.kind === "error") settleRejected(reasonOf(outcome.error));
+  else scheduleContinuation(outcome.awaited);
+  return promise;
+}
+
 function* callFunction(
   ctx: RunContext,
   callee: EngineValue,
@@ -65,86 +321,32 @@ function* callFunction(
     return builtinResult ?? UNDEFINED;
   }
 
+  if (fn.isAsync) {
+    return yield* callAsyncFunction(ctx, fn, args, line, column, receiver);
+  }
+
+  ensureEngineInfra(ctx);
   const previousScopes = ctx.scopes;
+  const previousThis = ctx.thisValue;
+  const previousClassStack = ctx.classStack;
   // Share the captured scope so closures mutate persistent state across calls.
   ctx.scopes = fn.closure;
   ctx.scopes.push("function");
-  hoistVars(fn.node.body as AstNode, ctx);
+  ctx.thisValue = receiver;
+  ctx.classStack = fn.className
+    ? [...(previousClassStack ?? []), fn.className]
+    : previousClassStack;
 
+  ctx.stack.push({ name: fn.name, line, scope: ctx.scopes.snapshot() });
   try {
-    const params = (fn.node.params ?? []) as AstNode[];
-    for (let index = 0; index < params.length; index += 1) {
-      const param = params[index]!;
-      if (param.type === "RestElement") {
-        const id = param.argument as AstNode;
-        ctx.scopes.declare(
-          id.name as string,
-          { t: "array", items: args.slice(index) },
-          "let",
-          line,
-        );
-        continue;
-      }
-      if (param.type === "Identifier") {
-        ctx.scopes.declare(
-          param.name as string,
-          args[index] ?? UNDEFINED,
-          "let",
-          line,
-        );
-      }
-    }
-
-    ctx.stack.push({ name: fn.name, line, scope: ctx.scopes.snapshot() });
-    ctx.tracer.emit({
-      type: "call",
-      line,
-      column,
-      action: `Call ${fn.name}`,
-      name: fn.name,
-      stack: ctx.stack.slice(),
-    });
-
-    let value: EngineValue = UNDEFINED;
-    const body = fn.node.body as AstNode;
-    if (body.type === "BlockStatement") {
-      // Execute statements directly so the function scope (with `let count`)
-      // survives as the captured closure instead of being popped as a block.
-      for (const statement of (body.body ?? []) as AstNode[]) {
-        const completion = yield* execute(statement, ctx);
-        if (completion.type === "return") {
-          value = completion.value;
-          break;
-        }
-        if (completion.type === "throw") {
-          const thrown = completion.value;
-          const error = new Error(
-            thrown.t === "error"
-              ? thrown.message
-              : thrown.t === "string"
-                ? thrown.v
-                : thrown.t,
-          );
-          error.name = thrown.t === "error" ? thrown.name : "Error";
-          throw error;
-        }
-      }
-    } else {
-      value = yield* evaluate(body, ctx);
-    }
-
-    ctx.tracer.emit({
-      type: "return",
-      line,
-      column,
-      action: `Return from ${fn.name}`,
-      value,
-      stack: ctx.stack.slice(),
-    });
-    return value;
+    // Execute statements directly so the function scope (with `let count`)
+    // survives as the captured closure instead of being popped as a block.
+    return yield* executeBody(ctx, fn, args, line, column);
   } finally {
     ctx.stack.pop();
     ctx.scopes = previousScopes;
+    ctx.thisValue = previousThis;
+    ctx.classStack = previousClassStack;
   }
 }
 
@@ -163,6 +365,12 @@ export function createContext(options: RunOptions = {}): RunContext {
     stack: [],
     globals: { ...builtins, ...(options.globals ?? {}) },
     functions: new Map(),
+    classes: new Map(),
+    thisValue: undefined,
+    classStack: [],
+    microtasks: [],
+    promiseWaiters: new Map(),
+    fnCounter: 0,
     steps: 0,
     maxSteps: options.maxSteps ?? 100_000,
     deadline: Date.now() + timeoutMs,
@@ -224,6 +432,18 @@ export function* interpret(
       action: error.message,
       value: { t: "error", name: error.name, message: error.message },
     });
+  }
+
+  // Drain the microtask queue (async continuations) after the synchronous
+  // stack unwinds — continuations may enqueue further microtasks.
+  ensureEngineInfra(ctx);
+  while (ctx.microtasks!.length > 0) {
+    const continuation = ctx.microtasks!.shift()!;
+    try {
+      yield* continuation;
+    } catch {
+      // Continuation failures settle their own promises; nothing escapes.
+    }
   }
 
   return {

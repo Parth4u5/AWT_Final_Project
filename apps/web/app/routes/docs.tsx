@@ -140,15 +140,23 @@ export default function Docs() {
               Data: arrays and objects, methods such as `push`, `pop`, `indexOf`
             </li>
             <li>Functions: recursion, closures, default parameters</li>
+            <li>
+              Classes: constructors, methods, `extends`, `super(...)`, instance
+              fields, statics, getters/setters
+            </li>
+            <li>
+              Async: `async` functions and `await`, scheduled on a deterministic
+              microtask queue between steps
+            </li>
             <li>`console.log` with multiple arguments</li>
           </ul>
           <p>
-            Unsupported constructs — classes, `async`/`await`, modules,
-            getters/setters — are flagged in the editor before you run, and the
-            full deviation list lives in <code>packages/engine/README.md</code>{" "}
-            in the repository. The engine is step-budgeted, so an accidental
-            `while (true) {}` ends with a clear “step budget exceeded” event
-            instead of hanging your browser.
+            Unsupported constructs — generators, modules, computed class
+            members, the `Promise` constructor surface — are flagged in the
+            editor before you run, and the full deviation list lives in{" "}
+            <code>packages/engine/README.md</code> in the repository. The engine
+            is step-budgeted, so an accidental `while (true) {}` ends with a
+            clear “step budget exceeded” event instead of hanging your browser.
           </p>
         </Section>
 

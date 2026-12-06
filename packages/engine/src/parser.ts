@@ -9,19 +9,15 @@ export interface ParseResult {
   errors: EngineError[];
 }
 
+// v2.1 (Phase 7.12) supports classes, async/await, and accessors, so those
+// node types are no longer flagged. Generators/modules remain unsupported.
 const UNSUPPORTED_TYPES = new Set([
-  "ClassDeclaration",
-  "ClassExpression",
-  "AwaitExpression",
   "YieldExpression",
   "ImportDeclaration",
   "ExportNamedDeclaration",
   "ExportDefaultDeclaration",
   "TaggedTemplateExpression",
   "MetaProperty",
-  "ObjectMethod",
-  "ClassMethod",
-  "ClassProperty",
 ]);
 
 type BabelError = {
@@ -48,11 +44,7 @@ const walk = (node: unknown, errors: EngineError[]): void => {
   const type = object.type;
 
   if (typeof type === "string") {
-    if (
-      UNSUPPORTED_TYPES.has(type) ||
-      object.async === true ||
-      object.generator === true
-    ) {
+    if (UNSUPPORTED_TYPES.has(type) || object.generator === true) {
       const loc = object.loc as {
         start?: { line?: number; column?: number };
       } | null;
