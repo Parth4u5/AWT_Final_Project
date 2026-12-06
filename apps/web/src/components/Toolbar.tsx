@@ -23,7 +23,7 @@ export function Toolbar({
   onReset,
 }: ToolbarProps) {
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div data-tour="controls" className="flex flex-wrap items-center gap-2">
       <Button
         onClick={playing ? onPause : onRun}
         aria-label={playing ? "Pause program" : "Run program"}

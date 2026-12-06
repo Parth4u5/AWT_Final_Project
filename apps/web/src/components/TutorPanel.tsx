@@ -126,6 +126,7 @@ export function TutorPanel({
   return (
     <section
       aria-label="AI tutor"
+      data-tour="tutor"
       className="rounded-card border border-slate-200 p-4 dark:border-slate-800"
     >
       <div className="flex flex-wrap items-center gap-2">

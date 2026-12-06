@@ -82,6 +82,7 @@ export function FlowGraph({ events, cursor }: FlowGraphProps) {
 
   return (
     <div
+      data-tour="graph"
       className="flow-graph rounded-card h-64 border border-slate-200 dark:border-slate-800"
       aria-label="Execution flow graph"
     >

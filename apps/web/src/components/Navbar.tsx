@@ -35,6 +35,9 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
 
         {/* Links */}
         <div className="flex items-center gap-1 text-sm md:gap-2">
+          <Link to="/lessons" className={`${NAV_LINK} hidden xl:inline-flex`}>
+            Lessons
+          </Link>
           <Link
             to="/how-it-works"
             className={`${NAV_LINK} hidden lg:inline-flex`}

@@ -1,5 +1,5 @@
 import { ENGINE_VERSION } from "@jsflow/engine";
-import { Download } from "lucide-react";
+import { Download, LifeBuoy } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -27,6 +27,7 @@ import { buildFlowGraphData, FlowGraph } from "./FlowGraph";
 import { ScopeInspector } from "./ScopeInspector";
 import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
+import { Tour, TOUR_SEEN_KEY } from "./Tour";
 import { TutorPanel } from "./TutorPanel";
 import { displayValue } from "./value-display";
 import { WatchPanel } from "./WatchPanel";
@@ -59,6 +60,17 @@ export function Workspace({
   const [saving, setSaving] = useState(false);
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
   const [exportOpen, setExportOpen] = useState(false);
+  // First playground visit: offer the onboarding tour once (Phase 7, 7.7).
+  // Scoped to /playground so tests/other routes never auto-open it.
+  const [tourOpen, setTourOpen] = useState<boolean>(() => {
+    if (typeof window === "undefined") return false;
+    if (window.location.pathname !== "/playground") return false;
+    try {
+      return !window.localStorage.getItem(TOUR_SEEN_KEY);
+    } catch {
+      return false;
+    }
+  });
   const appliedStepRef = useRef(false);
   const runCodeRef = useRef<string | null>(null);
 
@@ -297,6 +309,14 @@ export function Workspace({
               </div>
             ) : null}
           </div>
+          <button
+            type="button"
+            onClick={() => setTourOpen(true)}
+            className="rounded-control inline-flex items-center gap-1.5 bg-slate-200 px-3 py-1.5 text-xs font-semibold transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
+          >
+            <LifeBuoy size={14} aria-hidden />
+            Tour
+          </button>
           {savedSlug ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
               Saved — Share copies a link to this exact step
@@ -337,7 +357,7 @@ export function Workspace({
         <Suspense
           fallback={<TextAreaEditor value={code} onChange={handleCodeChange} />}
         >
-          <div className="mt-3 h-[24rem]">
+          <div className="mt-3 h-[24rem]" data-tour="editor">
             <CodeEditor
               value={code}
               onChange={walled ? () => undefined : handleCodeChange}
@@ -411,6 +431,7 @@ export function Workspace({
       </section>
 
       <AnonymousWall open={wallOpen} onClose={() => setWallOpen(false)} />
+      <Tour open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );
 }
