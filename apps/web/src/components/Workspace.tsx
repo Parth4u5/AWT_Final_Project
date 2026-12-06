@@ -1,4 +1,5 @@
 import { ENGINE_VERSION } from "@jsflow/engine";
+import { Download } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { toast } from "sonner";
 
@@ -8,6 +9,13 @@ import { recordRun, runCount } from "../lib/anonymous-runs";
 import { encodeShareCode } from "../lib/share-link";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { useAuthSession } from "../utils/auth";
+import {
+  downloadGraphPng,
+  downloadTextFile,
+  graphToSvg,
+  sessionToJson,
+  traceToJson,
+} from "../utils/exporters";
 import { PlaybackController } from "../workspace/PlaybackController";
 import { useEngine } from "../workspace/useEngine";
 import { AnonymousWall } from "./AnonymousWall";
@@ -15,7 +23,7 @@ import { CallStackPanel } from "./CallStackPanel";
 import { TextAreaEditor } from "./editor/TextAreaEditor";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ExecutionLog } from "./ExecutionLog";
-import { FlowGraph } from "./FlowGraph";
+import { buildFlowGraphData, FlowGraph } from "./FlowGraph";
 import { ScopeInspector } from "./ScopeInspector";
 import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
@@ -50,6 +58,7 @@ export function Workspace({
   const [savePublic, setSavePublic] = useState(false);
   const [saving, setSaving] = useState(false);
   const [savedSlug, setSavedSlug] = useState<string | null>(null);
+  const [exportOpen, setExportOpen] = useState(false);
   const appliedStepRef = useRef(false);
   const runCodeRef = useRef<string | null>(null);
 
@@ -124,6 +133,47 @@ export function Workspace({
     }
   };
 
+  const handleExportSession = () => {
+    downloadTextFile(
+      "jsflow-session.json",
+      sessionToJson({
+        title: saveTitle.trim() || "Untitled session",
+        code,
+        isPublic: savePublic,
+      }),
+      "application/json",
+    );
+    setExportOpen(false);
+    toast.success("Session JSON downloaded");
+  };
+
+  const handleExportTrace = () => {
+    downloadTextFile(
+      "jsflow-trace.json",
+      traceToJson(state.events),
+      "application/json",
+    );
+    setExportOpen(false);
+    toast.success("Trace JSON downloaded");
+  };
+
+  const handleExportGraphSvg = () => {
+    downloadTextFile(
+      "jsflow-graph.svg",
+      graphToSvg(buildFlowGraphData(state.events, state.cursor)),
+      "image/svg+xml",
+    );
+    setExportOpen(false);
+    toast.success("Graph SVG downloaded");
+  };
+
+  const handleExportGraphPng = () => {
+    setExportOpen(false);
+    void downloadGraphPng(buildFlowGraphData(state.events, state.cursor))
+      .then(() => toast.success("Graph PNG downloaded"))
+      .catch(() => toast.error("Could not export the graph as PNG"));
+  };
+
   const handleRun = () => {
     const runsBefore = runCount();
     if (!recordRun()) {
@@ -193,6 +243,60 @@ export function Workspace({
           >
             Share
           </button>
+          <div className="relative">
+            <button
+              type="button"
+              aria-expanded={exportOpen}
+              aria-haspopup="menu"
+              onClick={() => setExportOpen((open) => !open)}
+              className="rounded-control inline-flex items-center gap-1.5 bg-slate-200 px-3 py-1.5 text-xs font-semibold transition hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-100 dark:hover:bg-slate-600"
+            >
+              <Download size={14} aria-hidden />
+              Export
+            </button>
+            {exportOpen ? (
+              <div
+                role="menu"
+                className="ui-card absolute left-0 z-30 mt-2 flex w-52 flex-col p-2 text-sm"
+              >
+                <button
+                  type="button"
+                  role="menuitem"
+                  onClick={handleExportSession}
+                  className="rounded-control px-3 py-2 text-left transition hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Session JSON
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={state.events.length === 0}
+                  onClick={handleExportTrace}
+                  className="rounded-control px-3 py-2 text-left transition hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-slate-800"
+                >
+                  Trace JSON
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={state.events.length === 0}
+                  onClick={handleExportGraphSvg}
+                  className="rounded-control px-3 py-2 text-left transition hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-slate-800"
+                >
+                  Graph SVG
+                </button>
+                <button
+                  type="button"
+                  role="menuitem"
+                  disabled={state.events.length === 0}
+                  onClick={handleExportGraphPng}
+                  className="rounded-control px-3 py-2 text-left transition hover:bg-slate-100 disabled:opacity-40 dark:hover:bg-slate-800"
+                >
+                  Graph PNG
+                </button>
+              </div>
+            ) : null}
+          </div>
           {savedSlug ? (
             <span className="text-xs text-slate-500 dark:text-slate-400">
               Saved — Share copies a link to this exact step

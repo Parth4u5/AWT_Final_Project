@@ -11,12 +11,44 @@ import {
 } from "@xyflow/react";
 import { useCallback, useEffect, useMemo, useRef } from "react";
 
-const NODE_WIDTH = 210;
-const NODE_SPACING = 76;
+export const FLOW_NODE_WIDTH = 210;
+export const FLOW_NODE_SPACING = 76;
+
+const NODE_WIDTH = FLOW_NODE_WIDTH;
+const NODE_SPACING = FLOW_NODE_SPACING;
 
 interface FlowGraphProps {
   events: EngineEvent[];
   cursor: number;
+}
+
+export interface FlowGraphData {
+  nodes: Node[];
+  edges: Edge[];
+}
+
+/**
+ * Pure derivation of graph nodes/edges from a trace. Shared by the live
+ * graph and the exporters (Task 7.2) so exports always match the screen.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function buildFlowGraphData(
+  events: EngineEvent[],
+  cursor: number,
+): FlowGraphData {
+  const nodes: Node[] = events.map((event) => ({
+    id: String(event.seq),
+    position: { x: 0, y: event.seq * FLOW_NODE_SPACING },
+    data: { label: `Line ${event.line}: ${event.action}` },
+    style: { width: FLOW_NODE_WIDTH },
+    className: event.seq === cursor ? "ring-2 ring-accent" : "",
+  }));
+  const edges: Edge[] = events.slice(1).map((event, index) => ({
+    id: `e-${index}`,
+    source: String(index),
+    target: String(event.seq),
+  }));
+  return { nodes, edges };
 }
 
 /** A dynamic trace: nodes are executed events, edges are the path actually taken. */
@@ -43,28 +75,9 @@ export function FlowGraph({ events, cursor }: FlowGraphProps) {
     if (instanceRef.current) centerOnCursor(instanceRef.current);
   }, [centerOnCursor]);
 
-  // Topology is derived once per event stream; cursor changes only alter a class.
-  const nodes: Node[] = useMemo(
-    () =>
-      events.map((event) => ({
-        id: String(event.seq),
-        position: { x: 0, y: event.seq * NODE_SPACING },
-        data: { label: `Line ${event.line}: ${event.action}` },
-        style: { width: NODE_WIDTH },
-        className: event.seq === cursor ? "ring-2 ring-accent" : "",
-      })),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [events],
-  );
-
-  const edges: Edge[] = useMemo(
-    () =>
-      events.slice(1).map((event, index) => ({
-        id: `e-${index}`,
-        source: String(index),
-        target: String(event.seq),
-      })),
-    [events],
+  const { nodes, edges } = useMemo(
+    () => buildFlowGraphData(events, cursor),
+    [events, cursor],
   );
 
   return (
