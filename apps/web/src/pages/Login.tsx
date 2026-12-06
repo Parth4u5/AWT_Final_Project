@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { OAuthButtons } from "../components/OAuthButtons";
+import { useT } from "../i18n/index";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { loginUser } from "../utils/auth";
 
@@ -14,6 +15,7 @@ interface LoginProps {
 
 const Login = ({ darkMode }: LoginProps) => {
   void darkMode;
+  const t = useT();
   const navigate = useNavigate();
 
   const {
@@ -46,11 +48,11 @@ const Login = ({ darkMode }: LoginProps) => {
       <div className="ui-card w-full max-w-md p-8">
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <h2 className="font-display mb-3 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Welcome Back
+            {t("auth.loginTitle")}
           </h2>
 
           <p className="mb-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            Login to continue using JS Flow
+            {t("auth.loginSubtitle")}
           </p>
 
           <div className="mb-4">
@@ -90,17 +92,17 @@ const Login = ({ darkMode }: LoginProps) => {
             disabled={isSubmitting}
             className="rounded-control bg-accent w-full py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
-            {isSubmitting ? "Logging in..." : "Login"}
+            {isSubmitting ? t("auth.loggingIn") : t("nav.login")}
           </button>
 
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            Do not have an account?{" "}
+            {t("auth.noAccountPrefix")}{" "}
             <button
               type="button"
               onClick={() => navigate("/register")}
               className="text-accent cursor-pointer font-semibold hover:underline dark:text-cyan-300"
             >
-              Register
+              {t("nav.register")}
             </button>
           </p>
         </form>

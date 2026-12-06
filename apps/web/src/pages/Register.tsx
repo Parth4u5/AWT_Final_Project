@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { OAuthButtons } from "../components/OAuthButtons";
+import { useT } from "../i18n/index";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { registerUser } from "../utils/auth";
 
@@ -14,6 +15,7 @@ interface RegisterProps {
 
 const Register = ({ darkMode }: RegisterProps) => {
   void darkMode;
+  const t = useT();
   const navigate = useNavigate();
 
   const {
@@ -47,7 +49,7 @@ const Register = ({ darkMode }: RegisterProps) => {
       <div className="ui-card w-full max-w-md p-8">
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <h2 className="font-display mb-3 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-            Create Account
+            {t("auth.registerTitle")}
           </h2>
 
           <p className="mb-6 text-center text-sm text-slate-500 dark:text-slate-400">
@@ -107,17 +109,17 @@ const Register = ({ darkMode }: RegisterProps) => {
             disabled={isSubmitting}
             className="rounded-control bg-accent w-full py-2.5 text-sm font-semibold text-white transition hover:brightness-110 disabled:opacity-50"
           >
-            {isSubmitting ? "Registering..." : "Register"}
+            {isSubmitting ? t("auth.registering") : t("nav.register")}
           </button>
 
           <p className="mt-6 text-center text-sm text-slate-500 dark:text-slate-400">
-            Already have an account?{" "}
+            {t("auth.haveAccountPrefix")}{" "}
             <button
               type="button"
               onClick={() => navigate("/login")}
               className="text-accent cursor-pointer font-semibold hover:underline dark:text-cyan-300"
             >
-              Login
+              {t("nav.login")}
             </button>
           </p>
         </form>

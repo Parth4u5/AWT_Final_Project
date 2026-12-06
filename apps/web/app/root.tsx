@@ -16,6 +16,7 @@ import Navbar from "../src/components/Navbar";
 import { PwaInstallPrompt } from "../src/components/PwaInstallPrompt";
 import { ConfirmProvider } from "../src/components/ui/confirm-dialog";
 import { Toaster } from "../src/components/ui/toaster";
+import { LanguageProvider } from "../src/i18n/index";
 import stylesheet from "../src/index.css?url";
 import { initAnalytics } from "../src/utils/analytics";
 
@@ -154,14 +155,16 @@ export default function App() {
 
   return (
     <ErrorBoundary label="route">
-      <ConfirmProvider>
-        {isEmbed ? null : (
-          <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
-        )}
-        <Outlet />
-        <Toaster />
-        {isEmbed ? null : <PwaInstallPrompt />}
-      </ConfirmProvider>
+      <LanguageProvider>
+        <ConfirmProvider>
+          {isEmbed ? null : (
+            <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
+          )}
+          <Outlet />
+          <Toaster />
+          {isEmbed ? null : <PwaInstallPrompt />}
+        </ConfirmProvider>
+      </LanguageProvider>
     </ErrorBoundary>
   );
 }

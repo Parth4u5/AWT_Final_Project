@@ -1,6 +1,7 @@
-import { Moon, Shield, Sun, Workflow } from "lucide-react";
+import { Languages, Moon, Shield, Sun, Workflow } from "lucide-react";
 import { Link, useNavigate } from "react-router";
 
+import { useLanguage } from "../i18n/index";
 import { logoutUser, useAuthSession } from "../utils/auth";
 
 interface NavbarProps {
@@ -14,6 +15,7 @@ const NAV_LINK =
 const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
   const navigate = useNavigate();
   const { user } = useAuthSession();
+  const { lang, setLang, t } = useLanguage();
 
   const handleLogout = async () => {
     await logoutUser();
@@ -36,37 +38,37 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
         {/* Links */}
         <div className="flex items-center gap-1 text-sm md:gap-2">
           <Link to="/lessons" className={`${NAV_LINK} hidden xl:inline-flex`}>
-            Lessons
+            {t("nav.lessons")}
           </Link>
           <Link
             to="/how-it-works"
             className={`${NAV_LINK} hidden lg:inline-flex`}
           >
-            How It Works
+            {t("nav.howItWorks")}
           </Link>
           <Link to="/contact" className={`${NAV_LINK} hidden md:inline-flex`}>
-            Contact
+            {t("nav.contact")}
           </Link>
           <Link to="/challenges" className={NAV_LINK}>
-            Challenges
+            {t("nav.challenges")}
           </Link>
           <Link
             to="/leaderboard"
             className={`${NAV_LINK} hidden sm:inline-flex`}
           >
-            Leaderboard
+            {t("nav.leaderboard")}
           </Link>
 
           {!user && (
             <>
               <Link to="/login" className={NAV_LINK}>
-                Login
+                {t("nav.login")}
               </Link>
               <Link
                 to="/register"
                 className="rounded-control bg-accent px-3.5 py-1.5 text-sm font-semibold text-white transition hover:brightness-110"
               >
-                Register
+                {t("nav.register")}
               </Link>
             </>
           )}
@@ -74,7 +76,7 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
           {user && (
             <>
               <Link to="/dashboard" className={NAV_LINK}>
-                Dashboard
+                {t("nav.dashboard")}
               </Link>
               {user.role === "admin" && (
                 <Link
@@ -82,17 +84,29 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
                   className="rounded-control bg-accent-soft hidden items-center gap-1.5 px-3 py-1.5 text-sm font-semibold text-cyan-900 transition hover:brightness-95 sm:inline-flex dark:bg-cyan-950 dark:text-cyan-200"
                 >
                   <Shield size={14} aria-hidden />
-                  Admin
+                  {t("nav.admin")}
                 </Link>
               )}
               <button
                 onClick={handleLogout}
                 className="rounded-control px-2 py-1 text-sm font-medium text-red-600 transition hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
               >
-                Logout
+                {t("nav.logout")}
               </button>
             </>
           )}
+
+          <button
+            type="button"
+            onClick={() => setLang(lang === "hi" ? "en" : "hi")}
+            aria-label={t("nav.language")}
+            className="rounded-control ml-1 inline-flex items-center gap-1.5 border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+          >
+            <Languages size={14} aria-hidden />
+            <span className="hidden sm:inline">
+              {lang === "hi" ? "EN" : "हिंदी"}
+            </span>
+          </button>
 
           <button
             onClick={onToggleTheme}
@@ -107,7 +121,7 @@ const Navbar = ({ darkMode, onToggleTheme }: NavbarProps) => {
               <Moon size={14} aria-hidden />
             )}
             <span className="hidden sm:inline">
-              {darkMode ? "Light" : "Dark"}
+              {darkMode ? t("nav.themeLight") : t("nav.themeDark")}
             </span>
           </button>
         </div>

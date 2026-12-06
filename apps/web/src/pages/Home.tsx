@@ -2,6 +2,7 @@ import { ArrowRight } from "lucide-react";
 import { useState } from "react";
 import { Link } from "react-router";
 
+import { useT } from "../i18n/index";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { useAuthSession } from "../utils/auth";
 
@@ -41,6 +42,7 @@ const SECONDARY =
 const Home = ({ darkMode }: HomeProps) => {
   void darkMode;
   const { user } = useAuthSession();
+  const t = useT();
   const [activeLine, setActiveLine] = useState(4);
 
   return (
@@ -52,8 +54,7 @@ const Home = ({ darkMode }: HomeProps) => {
             JS Flow Visualizer
           </h1>
           <p className="reveal reveal-2 mt-6 max-w-2xl text-lg text-slate-700 md:text-xl dark:text-slate-200">
-            Visualize JavaScript execution step by step. Understand variable
-            state changes, inspect logs, and learn code flow faster.
+            {t("home.heroBody")}
           </p>
           <div className="reveal reveal-3 mt-8 flex flex-wrap gap-3">
             {!user ? (
@@ -63,7 +64,7 @@ const Home = ({ darkMode }: HomeProps) => {
                   className={PRIMARY}
                   onClick={() => track(AnalyticsEvents.LandingCtaClick)}
                 >
-                  Login
+                  {t("nav.login")}
                   <ArrowRight size={16} aria-hidden />
                 </Link>
                 <Link
@@ -71,7 +72,7 @@ const Home = ({ darkMode }: HomeProps) => {
                   className={SECONDARY}
                   onClick={() => track(AnalyticsEvents.LandingCtaClick)}
                 >
-                  Register
+                  {t("nav.register")}
                 </Link>
               </>
             ) : (
@@ -81,20 +82,19 @@ const Home = ({ darkMode }: HomeProps) => {
                   className={PRIMARY}
                   onClick={() => track(AnalyticsEvents.LandingCtaClick)}
                 >
-                  Go to Workspace
+                  {t("home.goWorkspace")}
                   <ArrowRight size={16} aria-hidden />
                 </Link>
                 {user.role === "admin" ? (
                   <Link to="/admin" className={SECONDARY}>
-                    Admin Panel
+                    {t("home.adminPanel")}
                   </Link>
                 ) : null}
               </>
             )}
           </div>
           <p className="reveal reveal-4 mt-8 text-sm text-slate-600 dark:text-slate-300">
-            22 examples · 10 challenges · 5 free runs — no account needed to
-            start.
+            {t("home.stats")}
           </p>
         </section>
 
@@ -105,7 +105,7 @@ const Home = ({ darkMode }: HomeProps) => {
           className="ui-card reveal reveal-2 flex flex-col p-6 md:p-8 lg:col-span-4"
         >
           <h2 className="mb-2 text-sm font-semibold text-slate-700 dark:text-slate-200">
-            Live preview — click a line to step through it
+            {t("home.previewTitle")}
           </h2>
           <div className="reveal reveal-2 flex items-center justify-between">
             <code className="text-xs text-slate-500 dark:text-slate-400">
@@ -144,7 +144,7 @@ const Home = ({ darkMode }: HomeProps) => {
             to="/playground"
             className="text-accent mt-auto inline-flex items-center gap-1.5 pt-4 text-sm font-semibold hover:underline dark:text-cyan-300"
           >
-            Try it in the playground
+            {t("home.tryPlayground")}
             <ArrowRight size={14} aria-hidden />
           </Link>
         </aside>
@@ -152,11 +152,10 @@ const Home = ({ darkMode }: HomeProps) => {
         {/* Features */}
         <section className="ui-card reveal reveal-3 p-6 md:p-8 lg:col-span-7">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            See every step, not just the output
+            {t("home.featureStepsTitle")}
           </h2>
           <p className="mt-2 max-w-xl text-sm text-slate-700 dark:text-slate-200">
-            Follow execution line by line with clear step snapshots — scope,
-            call stack, and console output stay in sync at every step.
+            {t("home.featureStepsBody")}
           </p>
           <img
             src="/screenshots/playground.png"
@@ -187,11 +186,10 @@ const Home = ({ darkMode }: HomeProps) => {
 
         <section className="ui-card reveal reveal-3 flex flex-col p-6 md:p-8 lg:col-span-5">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Learn by stepping
+            {t("home.learnTitle")}
           </h2>
           <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">
-            Understand scope, assignments, and logs without guessing — set
-            breakpoints and scrub the timeline freely.
+            {t("home.learnBody")}
           </p>
           <div
             data-ui
@@ -213,17 +211,16 @@ const Home = ({ darkMode }: HomeProps) => {
             ))}
           </div>
           <p className="mt-auto pt-5 text-sm text-slate-600 dark:text-slate-300">
-            Every control drives the same trace — step forward, jump back, or
-            set a breakpoint and run straight to it.
+            {t("home.learnFoot")}
           </p>
         </section>
 
         <section className="ui-card reveal reveal-3 p-6 md:p-8 lg:col-span-4">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Debug smarter
+            {t("home.debugTitle")}
           </h2>
           <p className="mt-2 text-sm text-slate-700 dark:text-slate-200">
-            Inspect variable states over time to catch logic bugs quickly.
+            {t("home.debugBody")}
           </p>
           <div className="mt-4 flex gap-4 text-sm">
             <Link
@@ -244,7 +241,7 @@ const Home = ({ darkMode }: HomeProps) => {
         {/* Challenges fragment */}
         <section className="ui-card reveal reveal-3 p-6 md:p-8 lg:col-span-4">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Practice with challenges
+            {t("home.challengesTitle")}
           </h2>
           <img
             src="/screenshots/challenges.png"
@@ -276,7 +273,7 @@ const Home = ({ darkMode }: HomeProps) => {
             to="/challenges"
             className="text-accent mt-4 inline-flex items-center gap-1.5 text-sm font-semibold hover:underline dark:text-cyan-300"
           >
-            Browse challenges
+            {t("home.browseChallenges")}
             <ArrowRight size={14} aria-hidden />
           </Link>
         </section>
@@ -284,7 +281,7 @@ const Home = ({ darkMode }: HomeProps) => {
         {/* Tutor fragment */}
         <section className="ui-card reveal reveal-4 p-6 md:p-8 lg:col-span-4">
           <h2 className="font-display text-xl font-semibold tracking-tight text-slate-900 dark:text-white">
-            Ask why, step by step
+            {t("home.tutorTitle")}
           </h2>
           <div data-ui className="reveal reveal-3 mt-3 space-y-2 text-sm">
             <p className="rounded-control bg-slate-100 px-3 py-2 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
@@ -296,7 +293,7 @@ const Home = ({ darkMode }: HomeProps) => {
             </p>
           </div>
           <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-            Answers are grounded in your actual scope and call stack.
+            {t("home.tutorFoot")}
           </p>
         </section>
 
@@ -305,18 +302,17 @@ const Home = ({ darkMode }: HomeProps) => {
           <div className="flex flex-wrap items-center gap-6">
             <div className="min-w-64 flex-1">
               <h2 className="font-display text-2xl font-bold tracking-tight text-cyan-950 dark:text-cyan-50">
-                Run your first program in seconds
+                {t("home.ctaTitle")}
               </h2>
               <p className="mt-1 text-sm text-cyan-900 dark:text-cyan-200">
-                Five free runs, no account needed. Create a free account when
-                you want to save, share, and solve challenges.
+                {t("home.ctaBody")}
               </p>
               <Link
                 to={user ? "/playground" : "/register"}
                 className={`${PRIMARY} mt-4`}
                 onClick={() => track(AnalyticsEvents.LandingCtaClick)}
               >
-                {user ? "Open the playground" : "Create a free account"}
+                {user ? t("home.ctaOpen") : t("home.ctaRegister")}
                 <ArrowRight size={16} aria-hidden />
               </Link>
             </div>
