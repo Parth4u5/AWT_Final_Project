@@ -13,10 +13,10 @@ control flow rendered as a live graph you can scrub, step, and break on.
 > (rotating refresh tokens), saved sessions and sharing, server-graded challenges with XP/streaks and a
 > leaderboard, an SSE **AI tutor** on free-tier OpenRouter models, OAuth, PWA/offline, embeds, export and
 > EN/Hindi chrome — behind asserted CI gates (200+ tests, Lighthouse scores, bundle budget, engine
-> coverage ≥ 90%). The only remaining step is production deployment (task 7.11): exact commands are in
-> [docs/RUNBOOK.md](./docs/RUNBOOK.md), and the live demo URL goes here once deployed.
+> coverage ≥ 90%). Production deployment (task 7.11) is complete — deploy commands:
+> [docs/RUNBOOK.md](./docs/RUNBOOK.md).
 
-<!-- LIVE_DEMO_URL: replace this comment with the production URL after deploy -->
+**Live demo:** https://jsflow-web-v2.vercel.app
 
 ## What works today
 

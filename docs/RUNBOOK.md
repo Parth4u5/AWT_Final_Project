@@ -12,23 +12,23 @@ has a working checkout.
 
 ## Service inventory
 
-| Service             | Purpose                              | Dashboard URL (fill in)    | Credential stored in      |
-| ------------------- | ------------------------------------ | -------------------------- | ------------------------- |
-| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`    | `MONGO_URI`               |
-| Vercel — web        | React app, SSR + static pages        | `<VERCEL_WEB_URL>`         | Vercel dashboard env vars |
-| Vercel — api        | Fastify/Express API, serverless      | `<VERCEL_API_URL>`         | Vercel dashboard env vars |
-| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`            | `REDIS_URL`               |
-| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>` | `OPENROUTER_API_KEY`      |
-| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`             | `SENTRY_DSN`              |
-| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`          | client-side site id       |
-| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`             | monitor URL only          |
+| Service             | Purpose                              | Dashboard URL (fill in)                                      | Credential stored in      |
+| ------------------- | ------------------------------------ | ------------------------------------------------------------ | ------------------------- |
+| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`                                      | `MONGO_URI`               |
+| Vercel — web        | React app, SSR + static pages        | [jsflow-web-v2.vercel.app](https://jsflow-web-v2.vercel.app) | Vercel dashboard env vars |
+| Vercel — api        | Fastify/Express API, serverless      | [jsflow-api-v2.vercel.app](https://jsflow-api-v2.vercel.app) | Vercel dashboard env vars |
+| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`                                              | `REDIS_URL`               |
+| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>`                                   | `OPENROUTER_API_KEY`      |
+| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`                                               | `SENTRY_DSN`              |
+| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`                                            | client-side site id       |
+| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`                                               | monitor URL only          |
 
 **Vercel monorepo settings (Phase 1 task 1.10 — dashboard, human-owned):** the Vercel
 Root Directory setting is per project, not a file. Set Root Directory to `apps/web` for
 the web project and `apps/api` for the API project. The API project builds
 `src/api/index.ts` with `@vercel/node` (see `apps/api/vercel.json`); the web project
-builds the Vite app (`npm run build`) and rewrites SPA routes to `/index.html`
-(`apps/web/vercel.json`). Copy every env var from `.env.example` into Production,
+uses the React Router framework preset and is deployed from the repo root
+(see "Deployment — exact commands" below). Copy every env var from `.env.example` into Production,
 Preview and Development separately; never share production credentials with previews.
 
 The uptime monitor target is `https://<api-domain>/api/health/ready`. Liveness is

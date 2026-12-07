@@ -3,7 +3,7 @@
 **Author:** Parth Thanki
 **Date:** 2026-11-13
 **Status:** Implemented — Phases 0–7 development complete (2026-12-06); in-repo deferred items completed 2026-12-07. Remaining: 7.11 production deployment (exact commands in [RUNBOOK.md](./RUNBOOK.md))
-**Implementation status (2026-12-06):** Phases 0–7 are implemented. Phase 7 development tasks (7.1 PWA/offline, 7.2 export, 7.3 comparison mode, 7.4 OAuth, 7.5 embed widget, 7.6 i18n EN/Hindi, 7.7 onboarding tour + lessons, 7.8 analytics, 7.9 SEO, 7.10 docs, 7.12 engine v2.1 class/async/accessors) are complete — see [`docs/superpowers/plans/2026-12-06-phase-7-development.md`](./superpowers/plans/2026-12-06-phase-7-development.md). Remaining: **7.11 deployment only** (production deploy, custom domain, portfolio link) — an operations step performed by the project owner.
+**Implementation status (2026-12-06):** Phases 0–7 are implemented. Phase 7 development tasks (7.1 PWA/offline, 7.2 export, 7.3 comparison mode, 7.4 OAuth, 7.5 embed widget, 7.6 i18n EN/Hindi, 7.7 onboarding tour + lessons, 7.8 analytics, 7.9 SEO, 7.10 docs, 7.12 engine v2.1 class/async/accessors) are complete — see [`docs/superpowers/plans/2026-12-06-phase-7-development.md`](./superpowers/plans/2026-12-06-phase-7-development.md). Production deploy completed 2026-12-07 (https://jsflow-web-v2.vercel.app — see RUNBOOK); custom domain and portfolio link remain optional owner steps.
 **Goal:** Turn the current AWT final project into a production-quality, TypeScript web app with a real execution engine, shipped and linked on a portfolio.
 
 ---
