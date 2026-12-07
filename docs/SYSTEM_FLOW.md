@@ -1,6 +1,6 @@
 # JS Flow Visualizer — System Flow Guide
 
-**Companion to:** [BUILD_LIST.md](./BUILD_LIST.md) · **Status:** describes the *planned* system from the build list (the proposal is not implemented yet).
+**Companion to:** [BUILD_LIST.md](./BUILD_LIST.md) · **Status:** implemented (Phases 0–7 development complete; production deployment is the remaining owner step — see [RUNBOOK.md](./RUNBOOK.md)).
 
 The build list tells you **what gets built and in what order**. This guide tells you **what actually happens when someone uses the website** — split into small, focused flows so each one can be read on its own.
 
@@ -19,7 +19,7 @@ flowchart LR
     WEB -->|"HTTP + credentials"| API["apps/api<br/>Fastify 5<br/>auth, data, grading, tutor proxy"]
     API --> DB[("MongoDB Atlas<br/>users, sessions, examples,<br/>challenges, progress, logs")]
     API --> REDIS[("Upstash Redis<br/>shared rate limits")]
-    API --> AI["Anthropic API<br/>AI tutor"]
+    API --> AI["OpenRouter API (free models)<br/>AI tutor"]
     API --> OBS["Sentry<br/>errors on both apps"]
 ```
 
@@ -199,7 +199,7 @@ flowchart TD
     C --> D{"30-day cache hit?"}
     D -->|"Yes"| E["Return the cached answer"]
     D -->|"No"| F["System prompt treats code as inert data<br/>injection attempts cannot become instructions"]
-    F --> G["Anthropic API<br/>Sonnet for full explanations, Haiku for short ones"]
+    F --> G["OpenRouter free models<br/>ERNIE Flash for full + quiz tiers (env-overridable)"]
     G --> H["Stream the answer into the panel"]
     H --> I["Cache it and label it AI-generated"]
     I --> J{"API down or key missing?"}
@@ -249,7 +249,7 @@ flowchart LR
         VW["Vercel: SSR / prerendered web"] --> VA["Vercel: serverless Fastify API"]
         VA --> MAT[("MongoDB Atlas")]
         VA --> R["Upstash Redis"]
-        VA --> S["Anthropic + Sentry"]
+        VA --> S["OpenRouter + Sentry (env-gated)"]
     end
 ```
 
@@ -259,35 +259,35 @@ flowchart LR
 
 ## 12. Feature quick reference
 
-| Feature | What it does | Flow |
-|---|---|---|
-| Public pages | Landing, examples, docs, how-it-works — prerendered so they can be found and read | 2 |
-| Playground | Write code and watch what it does, step by step | 2, 3 |
-| Sandboxed engine | Parses and interprets JavaScript without touching the browser or Node host | 3 |
-| Event stream | One typed, replayable record of every operation | 3, 5 |
-| Timeline + speed | Scrub or watch the execution at different speeds | 4, 5 |
-| Breakpoints + stepping | Pause real execution and inspect live state | 4 |
-| Scope inspector / call stack | See variables, shadowing, and function frames | 5 |
-| Flow graph | See the path the program actually took | 5 |
-| 5-run wall | Anonymous taste of the product, then an account ask | 2, 6 |
-| Own-the-session auth | Tokens, refresh rotation, RBAC, bans, CSRF | 6 |
-| Saved sessions + sharing | Keep runs, fork them, link to an exact step, share without an account | 7 |
-| Challenges + progression | Grade solutions, earn XP, keep streaks, climb the leaderboard | 8 |
-| AI tutor | Explain the step you are on, grounded in the engine's own state | 9 |
-| Admin + contact | Moderate content and users, answer messages, audit privileged actions | 10 |
-| PWA + offline | The app keeps working after the first load | 11 |
+| Feature                      | What it does                                                                      | Flow |
+| ---------------------------- | --------------------------------------------------------------------------------- | ---- |
+| Public pages                 | Landing, examples, docs, how-it-works — prerendered so they can be found and read | 2    |
+| Playground                   | Write code and watch what it does, step by step                                   | 2, 3 |
+| Sandboxed engine             | Parses and interprets JavaScript without touching the browser or Node host        | 3    |
+| Event stream                 | One typed, replayable record of every operation                                   | 3, 5 |
+| Timeline + speed             | Scrub or watch the execution at different speeds                                  | 4, 5 |
+| Breakpoints + stepping       | Pause real execution and inspect live state                                       | 4    |
+| Scope inspector / call stack | See variables, shadowing, and function frames                                     | 5    |
+| Flow graph                   | See the path the program actually took                                            | 5    |
+| 5-run wall                   | Anonymous taste of the product, then an account ask                               | 2, 6 |
+| Own-the-session auth         | Tokens, refresh rotation, RBAC, bans, CSRF                                        | 6    |
+| Saved sessions + sharing     | Keep runs, fork them, link to an exact step, share without an account             | 7    |
+| Challenges + progression     | Grade solutions, earn XP, keep streaks, climb the leaderboard                     | 8    |
+| AI tutor                     | Explain the step you are on, grounded in the engine's own state                   | 9    |
+| Admin + contact              | Moderate content and users, answer messages, audit privileged actions             | 10   |
+| PWA + offline                | The app keeps working after the first load                                        | 11   |
 
 ---
 
 ## 13. Where this sits in the build plan
 
-| Flow above | Built in |
-|---|---|
-| 1, 11 | Phase 0 (foundation) and Phase 4 (backend v2) |
-| 2, 5 | Phase 3 (UI/UX rebuild) |
-| 3, 4 | Phase 2 (the engine) — the highest-value phase |
-| 6 | Phase 4 (backend v2) |
-| 7, 8, 10 | Phase 5 (product depth) |
-| 9 | Phase 6 (the AI tutor) |
+| Flow above | Built in                                       |
+| ---------- | ---------------------------------------------- |
+| 1, 11      | Phase 0 (foundation) and Phase 4 (backend v2)  |
+| 2, 5       | Phase 3 (UI/UX rebuild)                        |
+| 3, 4       | Phase 2 (the engine) — the highest-value phase |
+| 6          | Phase 4 (backend v2)                           |
+| 7, 8, 10   | Phase 5 (product depth)                        |
+| 9          | Phase 6 (the AI tutor)                         |
 
 The product is genuinely usable at Phase 4; Phases 5–7 add the depth that makes it a portfolio piece rather than a demo.

@@ -59,6 +59,93 @@ After provisioning every service, run **G7** (`pnpm exec tsx scripts/check-env.t
 variables exported) and **G12** (deploy health) from `docs/INSTALLATION.md` before
 starting feature work. Both must pass locally and on a Vercel preview deploy.
 
+## Deployment — exact commands (task 7.11)
+
+Everything except the Vercel browser login is scriptable from this checkout.
+Run in PowerShell from the repo root. Values for secrets are prompted by
+`vercel env add` (never type them into chat, git, or a `.env` you commit).
+
+**0. Prerequisites (one-time, browser steps only you can do)**
+
+```powershell
+npm install -g vercel
+vercel login
+```
+
+Also create the two free-tier backing services now (dashboard URLs go in the
+inventory table above once created):
+
+- **Upstash** (console.upstash.com → Create Database → Redis, any region):
+  copy the **REST URL** and **REST Token** from the database's REST API panel.
+  These are `REDIS_URL` (the `https://…upstash.io` URL, **not** a `redis://`
+  string) and `REDIS_TOKEN`. Without them rate limits fall back to
+  per-process memory, which serverless instances can bypass.
+- **Sentry** (optional): create `node` and `react` projects; copy each DSN.
+  Without them error tracking stays disabled (safe no-op).
+
+**1. Link both projects (no deploy yet; note the assigned domains)**
+
+```powershell
+cd apps\api
+vercel link --project jsflow-api
+cd ..\web
+vercel link --project jsflow-web
+```
+
+If asked for a framework preset: web = **React Router** (build command
+defaults to this repo's `react-router build`), api = **Other**. Copy both
+assigned domains from the Vercel dashboard (e.g. `jsflow-api.vercel.app`,
+`jsflow-web.vercel.app`) — the steps below need them.
+
+**2. API environment variables (Production), then deploy the API**
+
+```powershell
+cd ..\api
+vercel env add MONGO_URI production            # rotated Atlas URI from apps/api/.env
+vercel env add JWT_SECRET production           # 32+ random chars (openssl rand -hex 32)
+vercel env add CSRF_SECRET production          # different 32+ random chars
+vercel env add ALLOWED_ORIGINS production      # exactly https://<web-domain> (no trailing slash)
+vercel env add REDIS_URL production            # Upstash REST URL (https://…)
+vercel env add REDIS_TOKEN production          # Upstash REST token
+vercel env add OPENROUTER_API_KEY production   # from apps/api/.env (server-only)
+vercel env add OPENROUTER_MODEL production     # baidu/ernie-5.5-flash-preview:free
+vercel env add OPENROUTER_CHEAP_MODEL production
+vercel deploy --prod
+```
+
+(`apps/api/vercel.json` routes `/api/*` to `src/api/index.ts` via
+`@vercel/node` — if the dashboard warns about the legacy `builds` key, that
+warning is expected; the routing is what matters.)
+
+**3. Web environment variable, then deploy the web app**
+
+```powershell
+cd ..\web
+vercel env add VITE_API_BASE_URL production    # https://<api-domain>/api  (the /api suffix is required)
+vercel deploy --prod
+```
+
+Optional web vars follow the same pattern: `VITE_SENTRY_DSN`,
+`VITE_ANALYTICS_PROVIDER` + `VITE_PLAUSIBLE_DOMAIN` **or**
+`VITE_POSTHOG_KEY`/`VITE_POSTHOG_HOST`. Optional API vars: `SENTRY_DSN`,
+`GOOGLE_CLIENT_ID/SECRET`, `GITHUB_CLIENT_ID/SECRET` (redirect URIs:
+`https://<api-domain>/api/auth/oauth/<provider>/callback`),
+`OAUTH_REDIRECT_BASE`.
+
+**4. Verify the deployment**
+
+```powershell
+curl.exe https://<api-domain>/api/health/ready
+curl.exe https://<api-domain>/api/tutor/status
+```
+
+Expect `{"db":"connected",…}` and `{"enabled":true,…}`. Then open
+`https://<web-domain>` incognito, run a playground example, register, save
+a session, and solve one challenge. Finally replace the `<…>` URLs in the
+inventory table above, put the live URL in `README.md` (the marked
+`LIVE_DEMO_URL` comment), and point the uptime monitor at
+`https://<api-domain>/api/health/ready`.
+
 ## Rotation and revocation
 
 | Secret                 | Rotate by                                                                                                                   | Invalidates                                                 | Revoke by                                               |

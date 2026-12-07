@@ -1,6 +1,6 @@
 # JS Flow Visualizer
 
-<!-- status: phase-3-ui-rebuild-complete -->
+<!-- status: phase-7-development-complete -->
 
 [![CI](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
@@ -8,33 +8,39 @@
 A learning tool that aims to show JavaScript code executing step by step — the call stack, scope, and
 control flow rendered as a live graph you can scrub, step, and break on.
 
-> **Status: Phase 3 UI rebuild complete.** The playground now runs the real AST interpreter in a Web Worker
-> with a CodeMirror editor, engine-aware lint/autocomplete, breakpoints, a timeline scrubber, scope/call-stack
-> panels, a dynamic flow graph, a typed log, and the 5-run anonymous wall. Public pages are prerendered in
-> React Router framework mode; a 300 kB bundle budget is enforced in CI. Human-owned gates remain: credential
-> rotation (Task 0), the Vercel API deploy, and live Mongo checks needing Docker. See [docs/RUNBOOK.md](./docs/RUNBOOK.md).
+> **Status: Phases 0–7 development complete.** A real AST interpreter (Web Worker) with CodeMirror,
+> breakpoints, timeline scrubbing, scope/call-stack panels and a dynamic flow graph; secure session auth
+> (rotating refresh tokens), saved sessions and sharing, server-graded challenges with XP/streaks and a
+> leaderboard, an SSE **AI tutor** on free-tier OpenRouter models, OAuth, PWA/offline, embeds, export and
+> EN/Hindi chrome — behind asserted CI gates (200+ tests, Lighthouse scores, bundle budget, engine
+> coverage ≥ 90%). The only remaining step is production deployment (task 7.11): exact commands are in
+> [docs/RUNBOOK.md](./docs/RUNBOOK.md), and the live demo URL goes here once deployed.
+
+<!-- LIVE_DEMO_URL: replace this comment with the production URL after deploy -->
 
 ## What works today
 
-Be honest about the current state: this is a foundation, not a finished product.
+Current state: every phase through 7 (development) is implemented and CI-green.
 
-| Capability                            | Today                                                                           | Lands in       |
-| ------------------------------------- | ------------------------------------------------------------------------------- | -------------- |
-| Monorepo, pinned toolchain, CI        | ✅ Lint, typecheck, test, build on Node 22 & 24                                 | Phase 0 (done) |
-| Strict TypeScript apps + contracts    | ✅ `strict`, zero `any`, shared Zod `z.infer`                                   | Phase 1 (done) |
-| Typed API client + engine tests       | ✅ 6 web + 3 API + 3 shared tests; 2 compile-time type assertions (`typecheck`) | Phase 1 (done) |
-| Local MongoDB + seed                  | ✅ Present, unit-tested (live check needs Docker)                               | Phase 0 (done) |
-| Engine (AST interpreter + events)     | ✅ `packages/engine`, 66 tests, 92.15% statements/lines (≥90% CI gate)          | Phase 2 (done) |
-| Step-by-step execution UI             | ✅ Workspace runs the engine in a Web Worker with timeline and step controls    | Phase 3 (done) |
-| Loops and conditions                  | ✅ Engine and workspace support them                                            | Phase 3 (done) |
-| Function call tracking / call stack   | ✅ Call/return events shown in the call-stack panel                             | Phase 3 (done) |
-| Scopes, closures, replay, breakpoints | ✅ Scope inspector, scrubber and gutter breakpoints                             | Phase 3 (done) |
-| CodeMirror editor + flow graph        | ✅ CodeMirror 6 + dynamic trace graph with engine-aware lint/autocomplete       | Phase 3 (done) |
-| Accounts, saved sessions, sharing     | ❌ Not implemented                                                              | Phases 4–5     |
-| AI tutor                              | ❌ Not implemented                                                              | Phase 6        |
+| Capability                            | Today                                                                                                    | Lands in        |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------- |
+| Monorepo, pinned toolchain, CI        | ✅ Lint, typecheck, test, build on Node 22 & 24                                                          | Phase 0 (done)  |
+| Strict TypeScript apps + contracts    | ✅ `strict`, zero `any`, shared Zod `z.infer`                                                            | Phase 1 (done)  |
+| Typed API client + engine tests       | ✅ 6 web + 3 API + 3 shared tests; 2 compile-time type assertions (`typecheck`)                          | Phase 1 (done)  |
+| Local MongoDB + seed                  | ✅ Present, unit-tested (live check needs Docker)                                                        | Phase 0 (done)  |
+| Engine (AST interpreter + events)     | ✅ `packages/engine`, 66 tests, 92.15% statements/lines (≥90% CI gate)                                   | Phase 2 (done)  |
+| Step-by-step execution UI             | ✅ Workspace runs the engine in a Web Worker with timeline and step controls                             | Phase 3 (done)  |
+| Loops and conditions                  | ✅ Engine and workspace support them                                                                     | Phase 3 (done)  |
+| Function call tracking / call stack   | ✅ Call/return events shown in the call-stack panel                                                      | Phase 3 (done)  |
+| Scopes, closures, replay, breakpoints | ✅ Scope inspector, scrubber and gutter breakpoints                                                      | Phase 3 (done)  |
+| CodeMirror editor + flow graph        | ✅ CodeMirror 6 + dynamic trace graph with engine-aware lint/autocomplete                                | Phase 3 (done)  |
+| Accounts, saved sessions, sharing     | ✅ Rotating-refresh session auth, saved sessions + step deep links, anonymous URL sharing                | Phases 4–5 done |
+| Challenges, XP, streaks, leaderboard  | ✅ Server-graded by the same sandboxed engine; public profiles included                                  | Phase 5 done    |
+| AI tutor                              | ✅ SSE explanations of the current step (30-day cache, 50/day per user)                                  | Phase 6 done    |
+| OAuth, PWA, embeds, i18n, analytics   | ✅ Env-gated: Google/GitHub sign-in, offline playground, embed widget, EN/Hindi chrome, funnel analytics | Phase 7 done    |
 
-The pre-existing UI shell advertised loops, conditions, and function-call tracking, but those claims were
-never true — the old "engine" was a regex line-splitter. They are listed above as targets, not features.
+The original "engine" this project started from was a regex line-splitter that could do none of the above;
+it was replaced wholesale by the AST interpreter (see [docs/CASE_STUDY.md](./docs/CASE_STUDY.md)).
 
 ## Roadmap
 
@@ -48,6 +54,9 @@ never true — the old "engine" was a regex line-splitter. They are listed above
 | 5     | Product Depth             | ~2 weeks   | Challenges, XP, sessions, admin           |
 | 6     | The AI Tutor              | ~5 days    | AI explanations of any step               |
 | 7     | Portfolio Polish & Launch | ~1.5 weeks | Deploy-ready portfolio piece              |
+
+Development for every phase above is complete; the only remaining step is production deployment
+(task 7.11) — follow the exact commands in [docs/RUNBOOK.md](./docs/RUNBOOK.md).
 
 ## Getting started (about five minutes)
 
@@ -82,16 +91,17 @@ If any gate fails, **stop and fix it** — INSTALLATION.md documents every thres
 
 ### Environment variables
 
-| Variable            | Required  | Rule                                                         |
-| ------------------- | --------- | ------------------------------------------------------------ |
-| `MONGO_URI`         | Always    | Must use the rotated Atlas user; never the leaked credential |
-| `JWT_SECRET`        | Always    | ≥ 32 random characters; never `dev_secret_change_me`         |
-| `CSRF_SECRET`       | Always    | ≥ 32 random characters; distinct from `JWT_SECRET`           |
-| `ALLOWED_ORIGINS`   | Always    | Explicit comma-separated list; `*` is forbidden              |
-| `REDIS_URL`         | Phases 4+ | Shared store; in-memory rate limits are bypassable           |
-| `ANTHROPIC_API_KEY` | Phase 6+  | Warning if absent — the tutor hides, visualizer still works  |
-| `SENTRY_DSN`        | Deploy    | Warning if absent locally                                    |
-| `PORT`              | API       | Defaults to `5000`                                           |
+| Variable                                      | Required   | Rule                                                                         |
+| --------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
+| `MONGO_URI`                                   | Always     | Must use the rotated Atlas user; never the leaked credential                 |
+| `JWT_SECRET`                                  | Always     | ≥ 32 random characters; never `dev_secret_change_me`                         |
+| `CSRF_SECRET`                                 | Always     | ≥ 32 random characters; distinct from `JWT_SECRET`                           |
+| `ALLOWED_ORIGINS`                             | Always     | Explicit comma-separated list; `*` is forbidden                              |
+| `REDIS_URL` + `REDIS_TOKEN`                   | Production | Upstash REST endpoint + token; in-memory limits are bypassable on serverless |
+| `OPENROUTER_API_KEY`                          | Phase 6+   | Server-only; warning if absent — the tutor hides, visualizer still works     |
+| `OPENROUTER_MODEL` / `OPENROUTER_CHEAP_MODEL` | Optional   | Free-model defaults (`baidu/ernie-5.5-flash-preview:free`)                   |
+| `SENTRY_DSN`                                  | Deploy     | Warning if absent locally                                                    |
+| `PORT`                                        | API        | Defaults to `5000`                                                           |
 
 The API fails fast at boot on a missing or placeholder secret. Never commit a `.env` file.
 
@@ -110,6 +120,7 @@ For the full picture — request flows, the Run pipeline, auth, and deployment �
 - [BUILD_LIST.md](./docs/BUILD_LIST.md) — the specification and phase plan
 - [SYSTEM_FLOW.md](./docs/SYSTEM_FLOW.md) — architecture and runtime flows
 - [INSTALLATION.md](./docs/INSTALLATION.md) — fail-fast setup checklist
+- [RUNBOOK.md](./docs/RUNBOOK.md) — service inventory, exact deploy commands, rotation/rollback
 - [ADRs](./docs/adr/) — architecture decision records (001–006)
 - [CASE_STUDY.md](./docs/CASE_STUDY.md) — the written project write-up, built alongside the code
 

@@ -1,6 +1,6 @@
 # JS Flow Visualizer — Installation & Fail-Fast Checklist
 
-**Companion to:** [BUILD_LIST.md](./BUILD_LIST.md) and [SYSTEM_FLOW.md](./SYSTEM_FLOW.md) · **Status:** describes the *planned* setup from the build list; the monorepo does not exist yet.
+**Companion to:** [BUILD_LIST.md](./BUILD_LIST.md) and [SYSTEM_FLOW.md](./SYSTEM_FLOW.md) · **Status:** describes the implemented setup — the monorepo exists and gates G1–G11 pass locally and in CI; G12 (deployment) is the remaining owner step (see [RUNBOOK.md](./RUNBOOK.md)).
 
 This is not a normal install guide. It is a **threshold list**: every gate verifies one thing and **stops execution immediately** if that thing is missing, the wrong version, or misconfigured. A failure is meant to be loud and early — never a cryptic error three steps later.
 
@@ -10,13 +10,13 @@ This is not a normal install guide. It is a **threshold list**: every gate verif
 
 ## 0. How to read a gate
 
-| Field | Meaning |
-|---|---|
-| **Requires** | The exact tool, library, or value needed |
+| Field         | Meaning                                            |
+| ------------- | -------------------------------------------------- |
+| **Requires**  | The exact tool, library, or value needed           |
 | **Threshold** | The version floor or limit that is considered safe |
-| **Verify** | The command that must pass before you continue |
-| **Stops if** | The specific failure that blocks the build |
-| **Fix** | What to do when it fails |
+| **Verify**    | The command that must pass before you continue     |
+| **Stops if**  | The specific failure that blocks the build         |
+| **Fix**       | What to do when it fails                           |
 
 Two kinds of stop exist:
 
@@ -27,20 +27,20 @@ Two kinds of stop exist:
 
 ## 1. Gate map — the whole path at a glance
 
-| Gate | Protects against | Type |
-|---|---|---|
-| G1 | Wrong OS shell, missing Git | Hard stop |
-| G2 | Wrong Node version (the most common source of "works on my machine") | Hard stop |
-| G3 | pnpm missing or wrong major | Hard stop |
-| G4 | Docker / MongoDB unavailable | Hard stop |
-| G5 | Committed secrets, tracked `node_modules`, admin backdoor | Hard stop |
-| G6 | Installing in the wrong order → dependency version drift | Hard stop |
-| G7 | Missing or placeholder environment variables | Hard stop |
-| G8 | Database down or unseeded | Hard stop |
-| G9 | Dev servers or `/api` proxy broken | Hard stop |
-| G10 | Engine execution limit / sandbox escape | Hard stop at runtime |
-| G11 | Quality gates below threshold | Hard stop in CI |
-| G12 | Service credentials or deploy health wrong | Warning / Hard stop |
+| Gate | Protects against                                                     | Type                 |
+| ---- | -------------------------------------------------------------------- | -------------------- |
+| G1   | Wrong OS shell, missing Git                                          | Hard stop            |
+| G2   | Wrong Node version (the most common source of "works on my machine") | Hard stop            |
+| G3   | pnpm missing or wrong major                                          | Hard stop            |
+| G4   | Docker / MongoDB unavailable                                         | Hard stop            |
+| G5   | Committed secrets, tracked `node_modules`, admin backdoor            | Hard stop            |
+| G6   | Installing in the wrong order → dependency version drift             | Hard stop            |
+| G7   | Missing or placeholder environment variables                         | Hard stop            |
+| G8   | Database down or unseeded                                            | Hard stop            |
+| G9   | Dev servers or `/api` proxy broken                                   | Hard stop            |
+| G10  | Engine execution limit / sandbox escape                              | Hard stop at runtime |
+| G11  | Quality gates below threshold                                        | Hard stop in CI      |
+| G12  | Service credentials or deploy health wrong                           | Warning / Hard stop  |
 
 ---
 
@@ -216,84 +216,84 @@ These are the versions from the build list. They are pinned through pnpm catalog
 
 ### 8.1 Root tooling
 
-| Tool / library | Threshold | Role |
-|---|---|---|
-| pnpm | `^10` | Workspace manager + catalogs |
-| turbo | `^2` | Task graph + build cache |
-| typescript | `^5.9` | Compiler; `strict` + `noUncheckedIndexedAccess` |
-| vite | `^8` | Build tool |
-| @vitejs/plugin-react | `^6` | React plugin |
-| @tailwindcss/vite | `^4.2` | Tailwind v4 |
-| vite-tsconfig-paths | `^5` | Workspace path aliases |
-| vite-plugin-checker | `^0.9` | Type errors in dev server |
-| eslint + typescript-eslint | `^9` / `^8` | Flat config, shared |
-| prettier + prettier-plugin-tailwindcss | `^3` / `^0.7` | Formatting, sorted classes |
-| husky + lint-staged | `^9` / `^16` | Pre-commit hooks |
-| @commitlint/cli + config-conventional | `^19` | Conventional Commits |
-| @changesets/cli | `^2` | Versioning / releases |
-| vitest + @vitest/coverage-v8 | `^3` | One test runner |
-| @testing-library/react + jest-dom + user-event | `^16` / `^6` / `^14` | Component tests |
-| jsdom | `^26` | Test DOM |
-| mongodb-memory-server | `^10` | Real Mongo in tests |
-| @playwright/test | `^1` | E2E + visual regression |
-| @axe-core/playwright + axe-core | `^4` | Accessibility gates |
-| fast-check | `^4` | Property-based engine tests |
-| expect-type | `^1` | Type-level contract tests |
-| size-limit | `^11` | Bundle budget |
-| @lhci/cli | `^0.14` | Lighthouse CI |
-| tsx | `^4` | Runs seed / migration scripts |
-| concurrently | `^9` | Runs web + api together |
+| Tool / library                                 | Threshold            | Role                                            |
+| ---------------------------------------------- | -------------------- | ----------------------------------------------- |
+| pnpm                                           | `^10`                | Workspace manager + catalogs                    |
+| turbo                                          | `^2`                 | Task graph + build cache                        |
+| typescript                                     | `^5.9`               | Compiler; `strict` + `noUncheckedIndexedAccess` |
+| vite                                           | `^8`                 | Build tool                                      |
+| @vitejs/plugin-react                           | `^6`                 | React plugin                                    |
+| @tailwindcss/vite                              | `^4.2`               | Tailwind v4                                     |
+| vite-tsconfig-paths                            | `^5`                 | Workspace path aliases                          |
+| vite-plugin-checker                            | `^0.9`               | Type errors in dev server                       |
+| eslint + typescript-eslint                     | `^9` / `^8`          | Flat config, shared                             |
+| prettier + prettier-plugin-tailwindcss         | `^3` / `^0.7`        | Formatting, sorted classes                      |
+| husky + lint-staged                            | `^9` / `^16`         | Pre-commit hooks                                |
+| @commitlint/cli + config-conventional          | `^19`                | Conventional Commits                            |
+| @changesets/cli                                | `^2`                 | Versioning / releases                           |
+| vitest + @vitest/coverage-v8                   | `^3`                 | One test runner                                 |
+| @testing-library/react + jest-dom + user-event | `^16` / `^6` / `^14` | Component tests                                 |
+| jsdom                                          | `^26`                | Test DOM                                        |
+| mongodb-memory-server                          | `^10`                | Real Mongo in tests                             |
+| @playwright/test                               | `^1`                 | E2E + visual regression                         |
+| @axe-core/playwright + axe-core                | `^4`                 | Accessibility gates                             |
+| fast-check                                     | `^4`                 | Property-based engine tests                     |
+| expect-type                                    | `^1`                 | Type-level contract tests                       |
+| size-limit                                     | `^11`                | Bundle budget                                   |
+| @lhci/cli                                      | `^0.14`              | Lighthouse CI                                   |
+| tsx                                            | `^4`                 | Runs seed / migration scripts                   |
+| concurrently                                   | `^9`                 | Runs web + api together                         |
 
 ### 8.2 `apps/web` — frontend
 
-| Package | Threshold | Role |
-|---|---|---|
-| react / react-dom | `^19.2` | UI runtime |
-| react-router + @react-router/dev + @react-router/node | `^7.13` | Routing + SSR/prerender |
-| @tanstack/react-query | `^5` | Server-state behind auth |
-| zustand | `^5` | Client state: cursor, theme, runs |
-| zod | `^4` | Shared runtime validation |
-| react-hook-form + @hookform/resolvers | `^7` / `^5` | Forms using the shared schema |
-| CodeMirror 6 packages | `^6` | Editor: state, view, language, commands, autocomplete, lint, search, lang-javascript, theme-one-dark |
-| @lezer/highlight | latest | Syntax highlighting tokens |
-| @xyflow/react | `^12` | Execution flow graph |
-| tailwindcss | `^4.2` | Styling |
-| shadcn/ui + Radix | latest | Accessible primitives (source files you own) |
-| class-variance-authority | `^0.7` | Variant API |
-| clsx + tailwind-merge | `^2` / `^3` | Conditional classes |
-| lucide-react | latest | Icons replacing emoji |
-| sonner | `^2` | Toasts replacing `alert()` |
-| @sentry/react | `^10` | Frontend error tracking |
-| vite-plugin-pwa | `^1` | Offline support |
-| arctic | `^3` | OAuth 2.0 client |
+| Package                                               | Threshold   | Role                                                                                                 |
+| ----------------------------------------------------- | ----------- | ---------------------------------------------------------------------------------------------------- |
+| react / react-dom                                     | `^19.2`     | UI runtime                                                                                           |
+| react-router + @react-router/dev + @react-router/node | `^7.13`     | Routing + SSR/prerender                                                                              |
+| @tanstack/react-query                                 | `^5`        | Server-state behind auth                                                                             |
+| zustand                                               | `^5`        | Client state: cursor, theme, runs                                                                    |
+| zod                                                   | `^4`        | Shared runtime validation                                                                            |
+| react-hook-form + @hookform/resolvers                 | `^7` / `^5` | Forms using the shared schema                                                                        |
+| CodeMirror 6 packages                                 | `^6`        | Editor: state, view, language, commands, autocomplete, lint, search, lang-javascript, theme-one-dark |
+| @lezer/highlight                                      | latest      | Syntax highlighting tokens                                                                           |
+| @xyflow/react                                         | `^12`       | Execution flow graph                                                                                 |
+| tailwindcss                                           | `^4.2`      | Styling                                                                                              |
+| shadcn/ui + Radix                                     | latest      | Accessible primitives (source files you own)                                                         |
+| class-variance-authority                              | `^0.7`      | Variant API                                                                                          |
+| clsx + tailwind-merge                                 | `^2` / `^3` | Conditional classes                                                                                  |
+| lucide-react                                          | latest      | Icons replacing emoji                                                                                |
+| sonner                                                | `^2`        | Toasts replacing `alert()`                                                                           |
+| @sentry/react                                         | `^10`       | Frontend error tracking                                                                              |
+| vite-plugin-pwa                                       | `^1`        | Offline support                                                                                      |
+| arctic                                                | `^3`        | OAuth 2.0 client                                                                                     |
 
 ### 8.3 `apps/api` — backend
 
-| Package | Threshold | Role |
-|---|---|---|
-| fastify | `^5` | HTTP server |
-| fastify-type-provider-zod | `^5` | Validation + inferred types from Zod |
-| @fastify/cors / helmet / cookie / jwt / rate-limit | `^11` / `^13` / `^11` / `^10` / `^10` | Security primitives |
-| @fastify/swagger + swagger-ui | `^9` | OpenAPI + `/api/docs` |
-| @fastify/under-pressure | `^2` | 503 under load |
-| mongoose | `^9` | MongoDB ODM |
-| @node-rs/argon2 | `^2` | Argon2id hashing (prebuilt, no node-gyp) |
-| bcryptjs | `^3` | Verification of legacy hashes only |
-| zod | `^4` | Shared schemas |
-| pino + pino-pretty | `^9` | Structured logging |
-| @sentry/node | `^10` | Server error tracking |
-| @anthropic-ai/sdk | latest | AI tutor (Phase 6) |
-| arctic | `^3` | OAuth |
-| nanoid | `^5` | Slugs |
-| dotenv | `^17` | Local env loading |
+| Package                                            | Threshold                             | Role                                              |
+| -------------------------------------------------- | ------------------------------------- | ------------------------------------------------- |
+| fastify                                            | `^5`                                  | HTTP server                                       |
+| fastify-type-provider-zod                          | `^5`                                  | Validation + inferred types from Zod              |
+| @fastify/cors / helmet / cookie / jwt / rate-limit | `^11` / `^13` / `^11` / `^10` / `^10` | Security primitives                               |
+| @fastify/swagger + swagger-ui                      | `^9`                                  | OpenAPI + `/api/docs`                             |
+| @fastify/under-pressure                            | `^2`                                  | 503 under load                                    |
+| mongoose                                           | `^9`                                  | MongoDB ODM                                       |
+| @node-rs/argon2                                    | `^2`                                  | Argon2id hashing (prebuilt, no node-gyp)          |
+| bcryptjs                                           | `^3`                                  | Verification of legacy hashes only                |
+| zod                                                | `^4`                                  | Shared schemas                                    |
+| pino + pino-pretty                                 | `^9`                                  | Structured logging                                |
+| @sentry/node                                       | `^10`                                 | Server error tracking                             |
+| OpenRouter REST (plain fetch, no SDK)              | —                                     | AI tutor (Phase 6; free models, server-side only) |
+| arctic                                             | `^3`                                  | OAuth                                             |
+| nanoid                                             | `^5`                                  | Slugs                                             |
+| dotenv                                             | `^17`                                 | Local env loading                                 |
 
 ### 8.4 `packages/shared` and `packages/engine`
 
-| Package | Threshold | Role |
-|---|---|---|
-| zod | `^4` | One schema per request/response |
-| typescript | `^5.9` | `z.infer` types derived, never hand-written |
-| @babel/parser | `^7.28` | Parsing only — no `@babel/traverse` or `@babel/generator` |
+| Package       | Threshold | Role                                                      |
+| ------------- | --------- | --------------------------------------------------------- |
+| zod           | `^4`      | One schema per request/response                           |
+| typescript    | `^5.9`    | `z.infer` types derived, never hand-written               |
+| @babel/parser | `^7.28`   | Parsing only — no `@babel/traverse` or `@babel/generator` |
 
 **Threshold:** `packages/engine` has **no runtime dependencies** and no DOM/Node-only APIs. If a DOM or Node import appears, the worker and the server grader diverge. 🔴
 
@@ -311,16 +311,16 @@ Stops if any version differs from the table above. 🔴
 
 The server **fails fast at boot** if a required secret is missing or still a placeholder. This is deliberate: silent fallback values are what made the original project insecure.
 
-| Variable | Required | Threshold / rule |
-|---|---|---|
-| `MONGO_URI` | Always | Must use the **rotated** Atlas user; never the leaked credential |
-| `JWT_SECRET` | Always | ≥ 32 random characters; never `dev_secret_change_me` |
-| `CSRF_SECRET` | Always | ≥ 32 random characters; distinct from `JWT_SECRET` |
-| `ALLOWED_ORIGINS` | Always | Explicit comma-separated list; **`*` is forbidden** |
-| `REDIS_URL` | Phases 4+ | Shared store required; in-memory rate limits are bypassable on serverless |
-| `ANTHROPIC_API_KEY` | Phase 6+ | Warning 🟡 if absent — the tutor button hides, the visualizer still works |
-| `SENTRY_DSN` | Deploy | Warning 🟡 if absent locally |
-| `PORT` | API | Default `5000` |
+| Variable             | Required  | Threshold / rule                                                          |
+| -------------------- | --------- | ------------------------------------------------------------------------- |
+| `MONGO_URI`          | Always    | Must use the **rotated** Atlas user; never the leaked credential          |
+| `JWT_SECRET`         | Always    | ≥ 32 random characters; never `dev_secret_change_me`                      |
+| `CSRF_SECRET`        | Always    | ≥ 32 random characters; distinct from `JWT_SECRET`                        |
+| `ALLOWED_ORIGINS`    | Always    | Explicit comma-separated list; **`*` is forbidden**                       |
+| `REDIS_URL`          | Phases 4+ | Shared store required; in-memory rate limits are bypassable on serverless |
+| `OPENROUTER_API_KEY` | Phase 6+  | Warning 🟡 if absent — the tutor panel hides, the visualizer still works  |
+| `SENTRY_DSN`         | Deploy    | Warning 🟡 if absent locally                                              |
+| `PORT`               | API       | Default `5000`                                                            |
 
 **Verify (PowerShell):**
 
@@ -393,13 +393,13 @@ curl http://localhost:5173/api/health
 
 These are the limits that stop a **running program**, not the setup. They are the safety net that replaces the old `new Function(...)` hole.
 
-| Limit | Threshold | Trigger | Result |
-|---|---|---|---|
-| Step budget | 100,000 events | `while (true) {}` or runaway recursion | "Execution limit reached" error, tab stays responsive |
-| Instruction timeout | bounded wall-clock time | Any non-terminating program | Friendly timeout error, worker terminated |
-| Sandbox | whitelist only | `window`, `document`, `fetch`, `eval`, `Function`, `require`, `process` | `ReferenceError` inside the program |
-| Cycle handling | detected in serializer | Circular object/array | Rendered as a loop marker instead of a crash |
-| Syntax scope | supported subset only | `class`, `async`, `yield` in v2.0 | Friendly out-of-scope diagnostic in the editor |
+| Limit               | Threshold               | Trigger                                                                 | Result                                                |
+| ------------------- | ----------------------- | ----------------------------------------------------------------------- | ----------------------------------------------------- |
+| Step budget         | 100,000 events          | `while (true) {}` or runaway recursion                                  | "Execution limit reached" error, tab stays responsive |
+| Instruction timeout | bounded wall-clock time | Any non-terminating program                                             | Friendly timeout error, worker terminated             |
+| Sandbox             | whitelist only          | `window`, `document`, `fetch`, `eval`, `Function`, `require`, `process` | `ReferenceError` inside the program                   |
+| Cycle handling      | detected in serializer  | Circular object/array                                                   | Rendered as a loop marker instead of a crash          |
+| Syntax scope        | supported subset only   | `class`, `async`, `yield` in v2.0                                       | Friendly out-of-scope diagnostic in the editor        |
 
 **Threshold:** all five must hold. A program that can reach the host, spin forever, or crash the serializer is a release blocker. 🔴
 
@@ -415,18 +415,18 @@ Stops if coverage < 90% or any sandbox/timeout test fails. 🔴
 
 ## 13. G11 — Quality thresholds (CI hard stops)
 
-| Check | Threshold | Command |
-|---|---|---|
-| Typecheck | 0 errors; strict; zero `any` in `src/` | `pnpm typecheck` |
-| Lint | 0 errors | `pnpm lint` |
-| Unit / E2E tests | all pass | `pnpm test` |
-| Engine coverage | ≥ 90% | `pnpm test --coverage` |
-| API coverage | ≥ 80% | `pnpm test --coverage` |
-| Web coverage | ≥ 75% | `pnpm test --coverage` |
-| Bundle size | within `size-limit` budget (≈200 KB budget in the brief) | `pnpm size` |
-| Lighthouse CI | ≥ 90 on `/` and `/playground` | `pnpm lighthouse` |
-| axe / a11y | 0 violations | Playwright + axe suite |
-| Node matrix | 22 **and** 24 | GitHub Actions |
+| Check            | Threshold                                                | Command                |
+| ---------------- | -------------------------------------------------------- | ---------------------- |
+| Typecheck        | 0 errors; strict; zero `any` in `src/`                   | `pnpm typecheck`       |
+| Lint             | 0 errors                                                 | `pnpm lint`            |
+| Unit / E2E tests | all pass                                                 | `pnpm test`            |
+| Engine coverage  | ≥ 90%                                                    | `pnpm test --coverage` |
+| API coverage     | ≥ 80%                                                    | `pnpm test --coverage` |
+| Web coverage     | ≥ 75%                                                    | `pnpm test --coverage` |
+| Bundle size      | within `size-limit` budget (≈200 KB budget in the brief) | `pnpm size`            |
+| Lighthouse CI    | ≥ 90 on `/` and `/playground`                            | `pnpm lighthouse`      |
+| axe / a11y       | 0 violations                                             | Playwright + axe suite |
+| Node matrix      | 22 **and** 24                                            | GitHub Actions         |
 
 **Stops if:** any check falls below its threshold — CI rejects the PR. 🔴
 
@@ -436,15 +436,15 @@ Stops if coverage < 90% or any sandbox/timeout test fails. 🔴
 
 ## 14. G12 — External services and deploy health
 
-| Service | Needed when | Threshold |
-|---|---|---|
-| MongoDB Atlas | Phase 0 | New rotated DB user; old user deleted; cluster audited |
-| Vercel | Phase 1 | One project per app; preview deploy boots |
-| Upstash Redis / Vercel KV | Phase 4 | Shared rate-limit store configured |
-| Anthropic API | Phase 6 | Key present; if absent, tutor hides 🟡 |
-| Sentry | Deploy | DSN in both apps; source maps uploaded 🟡 |
-| Plausible / PostHog | Phase 7 | Loaded after first paint 🟡 |
-| Uptime monitor | Launch | Pinging `/api/health/ready` with an alert channel |
+| Service                   | Needed when | Threshold                                              |
+| ------------------------- | ----------- | ------------------------------------------------------ |
+| MongoDB Atlas             | Phase 0     | New rotated DB user; old user deleted; cluster audited |
+| Vercel                    | Phase 1     | One project per app; preview deploy boots              |
+| Upstash Redis / Vercel KV | Phase 4     | Shared rate-limit store configured                     |
+| OpenRouter API            | Phase 6     | Key present; if absent, tutor hides 🟡                 |
+| Sentry                    | Deploy      | DSN in both apps; source maps uploaded 🟡              |
+| Plausible / PostHog       | Phase 7     | Loaded after first paint 🟡                            |
+| Uptime monitor            | Launch      | Pinging `/api/health/ready` with an alert channel      |
 
 **Stops if:** Atlas credentials are still the leaked ones, or Vercel env vars are missing for a target environment. 🔴
 
@@ -498,19 +498,19 @@ pnpm size
 
 ## 16. Failure lookup — error → cause → fix
 
-| Message / symptom | Cause | Fix |
-|---|---|---|
-| `pnpm: command not found` | Corepack not enabled | `corepack enable`, restart shell |
-| `Unsupported engine: expected >=22` | Old Node | `nvm install 22 && nvm use 22` |
-| `STOP: JWT_SECRET is not set` | G7 failed | Copy `.env.example`, set a 32+ char secret |
-| `STOP: MONGO_URI is still a placeholder` | Leaked/placeholder credential | Rotate at DB level, update env |
-| `EADDRINUSE :5000` | Port occupied | Stop the other process or change `PORT` |
-| `ECONNREFUSED 127.0.0.1:27017` | Docker not running | `docker compose up -d`, re-check G8 |
-| `dist/index.html` is blank | Stale `public/index.html` overwriting the build | Delete `JsFlow/public/index.html` (Phase 0 task 0.6) |
-| `pnpm why react` shows two versions | Installed from a nested package | Delete nested lockfiles, reinstall at root |
-| `Execution limit reached` | Step budget hit | Expected — a runaway program, not a setup bug |
-| `playwright: executable doesn't exist` | Browsers not downloaded | `pnpm exec playwright install` |
-| `mongodb-memory-server download failed` | No network / no cache | Prefetch the binary or set the download dir |
-| `size-limit exceeded` | Eager editor/engine imports | Lazy `import()` the editor and worker |
-| Tutor button missing | `ANTHROPIC_API_KEY` absent | Warning only — core app works; add key for Phase 6 |
-| `/api/health/ready` fails | Mongo unreachable | Fix G8; do not proceed |
+| Message / symptom                        | Cause                                           | Fix                                                  |
+| ---------------------------------------- | ----------------------------------------------- | ---------------------------------------------------- |
+| `pnpm: command not found`                | Corepack not enabled                            | `corepack enable`, restart shell                     |
+| `Unsupported engine: expected >=22`      | Old Node                                        | `nvm install 22 && nvm use 22`                       |
+| `STOP: JWT_SECRET is not set`            | G7 failed                                       | Copy `.env.example`, set a 32+ char secret           |
+| `STOP: MONGO_URI is still a placeholder` | Leaked/placeholder credential                   | Rotate at DB level, update env                       |
+| `EADDRINUSE :5000`                       | Port occupied                                   | Stop the other process or change `PORT`              |
+| `ECONNREFUSED 127.0.0.1:27017`           | Docker not running                              | `docker compose up -d`, re-check G8                  |
+| `dist/index.html` is blank               | Stale `public/index.html` overwriting the build | Delete `JsFlow/public/index.html` (Phase 0 task 0.6) |
+| `pnpm why react` shows two versions      | Installed from a nested package                 | Delete nested lockfiles, reinstall at root           |
+| `Execution limit reached`                | Step budget hit                                 | Expected — a runaway program, not a setup bug        |
+| `playwright: executable doesn't exist`   | Browsers not downloaded                         | `pnpm exec playwright install`                       |
+| `mongodb-memory-server download failed`  | No network / no cache                           | Prefetch the binary or set the download dir          |
+| `size-limit exceeded`                    | Eager editor/engine imports                     | Lazy `import()` the editor and worker                |
+| Tutor panel missing                      | `OPENROUTER_API_KEY` absent                     | Warning only — core app works; add key for Phase 6   |
+| `/api/health/ready` fails                | Mongo unreachable                               | Fix G8; do not proceed                               |

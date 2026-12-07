@@ -168,13 +168,20 @@ is never deployed with dead buttons. Deployment itself (7.11) is deliberately th
   automated inspection — I would run that sweep after every phase, not at the end.
 - **Worker-thread grading sooner.** In-process bounds work and are tested, but a worker thread would
   make the step budget a hard wall instead of a cooperative one.
-- **The deferred list is real:** tutor prompt-delimiting hardening, SSE CRLF/EOF edge cases, dashboard
-  stats rehydration, admin example-edit/role-ban UI, a public-profile page, XP levels (the spec never
-  pinned a formula, so none was invented), and deleting the orphaned legacy `App.tsx`/`UserDashboard`.
+- **The deferred list is now closed in-repo (2026-12-07):** tutor prompt delimiting (fence neutralization
+  plus explicit data sections), SSE CRLF/EOF framing, dashboard stats via `/admin/stats` (the tab
+  previously derived counts from a paginated user list), admin example-edit and role/ban UI, the
+  public-profile page, XP levels (`100 × (level−1)²`, derived from stored XP — see
+  `apps/web/src/lib/levels.ts`), deletion of the orphaned legacy `App.tsx`/`UserDashboard`/regex shim,
+  env-gated Sentry wiring in both apps, and Lighthouse CI asserting measured floors (home performance
+  89 → asserts 85; playground 78 → asserts 70; accessibility/best-practices/SEO ≥ 90). Still open:
+  production deployment (7.11 — owner-run commands in `RUNBOOK.md`) and a playground performance pass
+  to reach the aspirational mobile 90.
 
 ## Results (verifiable in this repo)
 
-- Monorepo: pnpm + Turborepo, TypeScript throughout, CI matrix on Node 22 + 24 (lint, typecheck, test, build ×2).
+- Monorepo: pnpm + Turborepo, TypeScript throughout; CI on Node 22 + 24 (lint, typecheck, test, build,
+  bundle budget) plus asserted Lighthouse CI scores and env-gated Sentry error tracking in both apps.
 - Engine: suspendable interpreter with scope/call-stack fidelity, oracle-tested semantics, seeded
   challenge solutions verified through the real grading bridge (starters score 0, solutions 1.0).
 - Product surface: anonymous sharing + 5-run funnel, sessions, graded challenges with XP/streaks,
