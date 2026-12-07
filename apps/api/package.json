@@ -24,6 +24,7 @@
     "@jsflow/engine": "workspace:*",
     "@jsflow/shared": "workspace:*",
     "@node-rs/argon2": "catalog:",
+    "@sentry/node": "catalog:",
     "bcryptjs": "catalog:",
     "dotenv": "catalog:",
     "fastify": "catalog:",

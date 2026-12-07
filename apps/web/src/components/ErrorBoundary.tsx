@@ -1,5 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
+import { captureWebSentryException } from "../utils/sentry";
+
 interface Props {
   children: ReactNode;
   label: string;
@@ -19,6 +21,9 @@ export class ErrorBoundary extends Component<Props, State> {
 
   componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error(`${this.props.label} crashed`, error, info.componentStack);
+    captureWebSentryException(error, {
+      componentStack: info.componentStack,
+    });
   }
 
   render(): ReactNode {

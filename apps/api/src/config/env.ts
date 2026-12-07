@@ -26,6 +26,8 @@ export interface Env {
   GITHUB_CLIENT_SECRET?: string;
   /** Base URL the provider redirects back to (defaults to request origin). */
   OAUTH_REDIRECT_BASE?: string;
+  /** Sentry DSN for error tracking. Absent = error tracking disabled. */
+  SENTRY_DSN?: string;
 }
 
 export const DEFAULT_OPENROUTER_MODEL = "baidu/ernie-5.5-flash-preview:free";
@@ -175,6 +177,14 @@ export function assertEnv(env: NodeJS.ProcessEnv = process.env): Env {
     }
     if (value)
       (result as unknown as Record<string, string | undefined>)[key] = value;
+  }
+
+  const sentryDsn = env.SENTRY_DSN?.trim();
+  if (sentryDsn?.includes("<")) {
+    throw new Error("SENTRY_DSN is set to the placeholder value");
+  }
+  if (sentryDsn) {
+    result.SENTRY_DSN = sentryDsn;
   }
 
   return result;

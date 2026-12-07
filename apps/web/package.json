@@ -35,6 +35,7 @@
     "@radix-ui/react-slot": "catalog:",
     "@radix-ui/react-tabs": "catalog:",
     "@radix-ui/react-tooltip": "catalog:",
+    "@sentry/react": "catalog:",
     "@tanstack/react-query": "catalog:",
     "@xyflow/react": "catalog:",
     "class-variance-authority": "catalog:",

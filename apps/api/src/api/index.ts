@@ -6,6 +6,7 @@ import type { FastifyInstance } from "fastify";
 import { buildApp } from "../app.js";
 import connectDB from "../config/db.js";
 import { assertEnv, type Env } from "../config/env.js";
+import { initSentry } from "../utils/sentry.js";
 
 dotenv.config();
 
@@ -16,6 +17,7 @@ let bootstrapped = false;
 
 try {
   env = assertEnv();
+  initSentry(env);
 } catch (error) {
   configError = error instanceof Error ? error : new Error(String(error));
   console.error(configError.message);

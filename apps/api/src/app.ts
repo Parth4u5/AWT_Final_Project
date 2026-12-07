@@ -31,6 +31,7 @@ import { sessionRoutes } from "./routes/sessionRoutes.js";
 import { tutorRoutes } from "./routes/tutorRoutes.js";
 import { userRoutes } from "./routes/userRoutes.js";
 import { createRateLimitStoreClass } from "./utils/rateLimitStore.js";
+import { captureSentryException } from "./utils/sentry.js";
 
 export interface BuildAppOptions {
   enableDocs?: boolean;
@@ -177,6 +178,7 @@ export function buildApp(
     }
 
     if (isResponseSerializationError(error)) {
+      captureSentryException(error);
       request.log.error({ err: error }, "Response serialization failed");
       return reply.code(500).send({
         message: "Internal server error",
@@ -217,6 +219,7 @@ export function buildApp(
       });
     }
 
+    captureSentryException(error);
     request.log.error({ err: error }, "Unhandled API error");
     return reply.code(500).send({
       message: "Server error",
