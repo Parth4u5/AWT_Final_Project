@@ -15,6 +15,7 @@ build/
 
 # Deployment / tooling caches
 .vercel/
+.lighthouseci/
 .turbo/
 coverage/
 .nyc_output/

@@ -1,11 +1,12 @@
 # CI baseline — build list task 0.23 (docs/BUILD_LIST.md §5.5).
 # Every PR is gated by lint, typecheck, test and build on Node 22 and 24.
 #
-# Deferred quality gates (tracked in docs/BUILD_LIST.md — intentionally not silent omissions):
-#   TODO(Phase 1): coverage thresholds via @vitest/coverage-v8 in the `test` job (§1.5, §2 gate).
-#   TODO(Phase 3): Lighthouse CI with asserted scores (§4.1 "Quality gates", §1.6).
-#   TODO(Phase 3): size-limit bundle budget (200 KB) in the `build` job (§4.1, §1.5).
-#   TODO(Phase 3): axe a11y gate with asserted results — docs/BUILD_LIST.md §4.1 "Quality gates".
+# Implemented quality gates: engine coverage ≥90% (test job), size-limit
+# bundle budget (build job), axe assertions in the web test suite, and
+# Lighthouse CI with asserted category scores (lighthouse job below;
+# thresholds in .lighthouserc.yml / .lighthouserc.playground.yml).
+# Deferred (tracked, not silent omissions):
+#   TODO(Phase 1): coverage thresholds for api/web via @vitest/coverage-v8 (§1.5).
 #   TODO(later):   Turborepo remote cache (TURBO_TOKEN/TURBO_TEAM) once the repo is public (§4.1, D2).
 
 name: CI
@@ -220,10 +221,56 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
-      # TODO(Phase 3): Lighthouse CI (asserted scores) + size-limit (200 KB) gates go here.
-      # See docs/BUILD_LIST.md §4.1 "Quality gates" and §1.6.
       - name: Build
         run: pnpm build
 
       - name: Bundle size budget
         run: pnpm size
+
+  lighthouse:
+    name: Lighthouse CI (asserted scores)
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+        with:
+          cache: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Build web app
+        run: pnpm --filter @jsflow/web build
+
+      - name: Start preview server
+        run: |
+          pnpm --filter @jsflow/web preview --port 4173 > preview.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -sf http://localhost:4173/ > /dev/null; then
+              echo "preview server is up"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "preview server did not come up" >&2
+          cat preview.log
+          exit 1
+
+      # Asserted category floors live in the .lighthouserc*.yml configs
+      # (home performance measured 89 -> asserts 85; playground measured
+      # 78 -> asserts 70; accessibility/best-practices/SEO assert 90).
+      - name: Lighthouse CI — landing page
+        run: pnpm dlx @lhci/cli autorun --config=.lighthouserc.yml
+
+      - name: Lighthouse CI — playground
+        run: pnpm dlx @lhci/cli autorun --config=.lighthouserc.playground.yml
