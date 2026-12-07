@@ -1,13 +1,23 @@
-import type { AuditLogEntry, Challenge, ContactMessage } from "@jsflow/shared";
-import { Trash2 } from "lucide-react";
+import type {
+  AdminStats,
+  AuditLogEntry,
+  Challenge,
+  ContactMessage,
+  UserRole,
+  UserStatus,
+} from "@jsflow/shared";
+import { Pencil, Trash2 } from "lucide-react";
 import { type FormEvent, useEffect, useState } from "react";
 import { toast } from "sonner";
 
 import {
   deleteAdminUserApi,
+  fetchAdminExamplesApi,
+  fetchAdminStatsApi,
   fetchAdminUsersPageApi,
   fetchAuditLogsApi,
   fetchContactMessagesApi,
+  updateAdminUserApi,
   updateContactStatusApi,
 } from "../api/adminApi";
 import {
@@ -19,7 +29,7 @@ import {
 import {
   createExampleApi,
   deleteExampleApi,
-  fetchExamplesApi,
+  updateExampleApi,
 } from "../api/Examplesapi";
 import { useConfirm } from "../components/ui/confirm-context";
 import type { AdminExample, AdminUser } from "../types";
@@ -54,6 +64,16 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
     category: "basics",
     xp: "10",
     hints: "",
+  });
+  const [stats, setStats] = useState<AdminStats | null>(null);
+  const [editingExampleId, setEditingExampleId] = useState<string | null>(null);
+  const [exampleDraft, setExampleDraft] = useState({
+    title: "",
+    code: "",
+    description: "",
+    category: "basics",
+    difficulty: "beginner",
+    isPublished: true,
   });
 
   useEffect(() => {
@@ -155,12 +175,14 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
   const loadAdminData = async () => {
     try {
       setLoading(true);
-      const [usersData, examplesData] = await Promise.all([
+      const [usersData, examplesData, statsData] = await Promise.all([
         fetchAdminUsersPageApi(),
-        fetchExamplesApi(),
+        fetchAdminExamplesApi({ includeUnpublished: true, limit: 100 }),
+        fetchAdminStatsApi(),
       ]);
       setUsers(usersData);
-      setExamples(examplesData);
+      setExamples(examplesData.examples);
+      setStats(statsData);
     } catch (error) {
       toast(messageOf(error, "Failed to load admin data"));
     } finally {
@@ -186,6 +208,25 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
     }
   };
 
+  const handleUpdateAdminUser = async (
+    user: AdminUser,
+    payload: { role?: UserRole; status?: UserStatus },
+  ) => {
+    try {
+      const { user: updated } = await updateAdminUserApi(user.id, payload);
+      setUsers((prev) => prev.map((u) => (u.id === user.id ? updated : u)));
+      toast.success(
+        payload.status === "banned"
+          ? "User banned"
+          : payload.status === "active"
+            ? "User reactivated"
+            : "Role updated",
+      );
+    } catch (error) {
+      toast.error(messageOf(error, "Failed to update user"));
+    }
+  };
+
   const handleDeleteExample = async (id: string) => {
     if (await confirm("Are you sure you want to delete this example?")) {
       try {
@@ -194,6 +235,40 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
       } catch (error) {
         toast(messageOf(error, "Failed to delete example"));
       }
+    }
+  };
+
+  const startEditingExample = (example: AdminExample) => {
+    setEditingExampleId(example.id);
+    setExampleDraft({
+      title: example.title,
+      code: example.code,
+      description: example.description,
+      category: example.category,
+      difficulty: example.difficulty,
+      isPublished: example.isPublished,
+    });
+  };
+
+  const handleUpdateExample = async (
+    e: FormEvent<HTMLFormElement>,
+    id: string,
+  ) => {
+    e.preventDefault();
+    try {
+      const updated = await updateExampleApi(id, {
+        title: exampleDraft.title.trim(),
+        code: exampleDraft.code,
+        description: exampleDraft.description.trim(),
+        category: exampleDraft.category.trim() || "basics",
+        difficulty: exampleDraft.difficulty as AdminExample["difficulty"],
+        isPublished: exampleDraft.isPublished,
+      });
+      setExamples((prev) => prev.map((ex) => (ex.id === id ? updated : ex)));
+      setEditingExampleId(null);
+      toast.success("Example updated");
+    } catch (error) {
+      toast.error(messageOf(error, "Failed to update example"));
     }
   };
 
@@ -253,7 +328,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               Total Users
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {users.length}
+              {stats?.users.total ?? users.length}
             </p>
           </div>
 
@@ -262,7 +337,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               Admins
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {adminCount}
+              {stats?.users.admins ?? adminCount}
             </p>
           </div>
 
@@ -271,8 +346,13 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               Regular Users
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {userCount}
+              {stats ? stats.users.total - stats.users.admins : userCount}
             </p>
+            {stats && stats.users.banned > 0 ? (
+              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                {stats.users.banned} banned
+              </p>
+            ) : null}
           </div>
 
           <div className="p-6">
@@ -280,7 +360,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               Code Examples
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {examples.length}
+              {stats?.examples.total ?? examples.length}
             </p>
           </div>
         </div>
@@ -373,6 +453,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                   <th className="px-4 py-3 font-semibold">Name</th>
                   <th className="px-4 py-3 font-semibold">Email</th>
                   <th className="px-4 py-3 font-semibold">Role</th>
+                  <th className="px-4 py-3 font-semibold">Status</th>
                   <th className="px-4 py-3 text-center font-semibold">
                     Action
                   </th>
@@ -392,23 +473,52 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                       {user.email}
                     </td>
                     <td className="px-4 py-3">
+                      <select
+                        aria-label={`Role for ${user.name}`}
+                        value={user.role}
+                        onChange={(e) =>
+                          void handleUpdateAdminUser(user, {
+                            role: e.target.value as UserRole,
+                          })
+                        }
+                        className="rounded-lg border border-slate-300 bg-white px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-900"
+                      >
+                        <option value="user">user</option>
+                        <option value="moderator">moderator</option>
+                        <option value="admin">admin</option>
+                      </select>
+                    </td>
+                    <td className="px-4 py-3">
                       <span
                         className={`rounded-full px-3 py-1 text-xs font-semibold ${
-                          user.role === "admin"
-                            ? "bg-accent-soft text-cyan-900 dark:bg-cyan-950 dark:text-cyan-200"
-                            : "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                          user.status === "banned"
+                            ? "bg-red-500/20 text-red-600 dark:text-red-400"
+                            : "bg-emerald-500/20 text-emerald-600 dark:text-emerald-400"
                         }`}
                       >
-                        {user.role}
+                        {user.status}
                       </span>
                     </td>
                     <td className="px-4 py-3 text-center">
-                      <button
-                        onClick={() => handleDeleteUser(user.id)}
-                        className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
-                      >
-                        <Trash2 size={14} aria-hidden /> Delete
-                      </button>
+                      <div className="inline-flex gap-2">
+                        <button
+                          onClick={() =>
+                            void handleUpdateAdminUser(user, {
+                              status:
+                                user.status === "banned" ? "active" : "banned",
+                            })
+                          }
+                          className="inline-flex items-center rounded-lg bg-slate-500/20 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-500/30 dark:text-slate-300"
+                        >
+                          {user.status === "banned" ? "Unban" : "Ban"}
+                        </button>
+                        <button
+                          onClick={() => handleDeleteUser(user.id)}
+                          className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
+                        >
+                          <Trash2 size={14} aria-hidden /> Delete
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -435,16 +545,124 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                   <h3 className="text-lg font-semibold text-slate-900 dark:text-white">
                     {ex.title}
                   </h3>
-                  <button
-                    onClick={() => handleDeleteExample(ex.id)}
-                    className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
-                  >
-                    <Trash2 size={14} aria-hidden /> Delete
-                  </button>
+                  <div className="inline-flex gap-2">
+                    {editingExampleId !== ex.id ? (
+                      <button
+                        onClick={() => startEditingExample(ex)}
+                        className="inline-flex items-center rounded-lg bg-slate-500/20 px-3 py-1.5 text-xs font-semibold text-slate-600 transition hover:bg-slate-500/30 dark:text-slate-300"
+                      >
+                        <Pencil size={14} aria-hidden /> Edit
+                      </button>
+                    ) : null}
+                    <button
+                      onClick={() => handleDeleteExample(ex.id)}
+                      className="inline-flex items-center rounded-lg bg-red-500/20 px-3 py-1.5 text-xs font-semibold text-red-600 transition hover:bg-red-500/30 dark:text-red-400"
+                    >
+                      <Trash2 size={14} aria-hidden /> Delete
+                    </button>
+                  </div>
                 </div>
                 <pre className="max-h-32 overflow-x-auto rounded-lg bg-slate-900/90 p-3 text-xs text-green-400">
                   <code>{ex.code}</code>
                 </pre>
+                {editingExampleId === ex.id ? (
+                  <form
+                    onSubmit={(e) => void handleUpdateExample(e, ex.id)}
+                    className="mt-3 space-y-3"
+                  >
+                    <input
+                      aria-label="Example title"
+                      value={exampleDraft.title}
+                      onChange={(e) =>
+                        setExampleDraft((prev) => ({
+                          ...prev,
+                          title: e.target.value,
+                        }))
+                      }
+                      className="ui-input"
+                    />
+                    <input
+                      aria-label="Example description"
+                      value={exampleDraft.description}
+                      onChange={(e) =>
+                        setExampleDraft((prev) => ({
+                          ...prev,
+                          description: e.target.value,
+                        }))
+                      }
+                      placeholder="Description"
+                      className="ui-input"
+                    />
+                    <div className="flex flex-wrap items-center gap-3">
+                      <input
+                        aria-label="Example category"
+                        value={exampleDraft.category}
+                        onChange={(e) =>
+                          setExampleDraft((prev) => ({
+                            ...prev,
+                            category: e.target.value,
+                          }))
+                        }
+                        className="ui-input max-w-40"
+                      />
+                      <select
+                        aria-label="Example difficulty"
+                        value={exampleDraft.difficulty}
+                        onChange={(e) =>
+                          setExampleDraft((prev) => ({
+                            ...prev,
+                            difficulty: e.target.value,
+                          }))
+                        }
+                        className="rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-900"
+                      >
+                        <option value="beginner">beginner</option>
+                        <option value="intermediate">intermediate</option>
+                        <option value="advanced">advanced</option>
+                      </select>
+                      <label className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+                        <input
+                          type="checkbox"
+                          checked={exampleDraft.isPublished}
+                          onChange={(e) =>
+                            setExampleDraft((prev) => ({
+                              ...prev,
+                              isPublished: e.target.checked,
+                            }))
+                          }
+                        />
+                        Published
+                      </label>
+                    </div>
+                    <textarea
+                      aria-label="Example code"
+                      value={exampleDraft.code}
+                      onChange={(e) =>
+                        setExampleDraft((prev) => ({
+                          ...prev,
+                          code: e.target.value,
+                        }))
+                      }
+                      rows={6}
+                      className="ui-input font-mono"
+                    />
+                    <div className="flex gap-2">
+                      <button
+                        type="submit"
+                        className="rounded-control bg-accent px-4 py-2 text-sm font-semibold text-white transition hover:brightness-110"
+                      >
+                        Save changes
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEditingExampleId(null)}
+                        className="rounded-control bg-slate-500/20 px-4 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-500/30 dark:text-slate-300"
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </form>
+                ) : null}
               </div>
             ))}
           </div>

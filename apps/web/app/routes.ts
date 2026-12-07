@@ -11,6 +11,7 @@ export default [
   route("challenges", "routes/challenges.tsx"),
   route("challenges/:slug", "routes/challenge-detail.tsx"),
   route("leaderboard", "routes/leaderboard.tsx"),
+  route("profile/:userId", "routes/profile.tsx"),
   route("dashboard", "routes/dashboard.tsx"),
   route("admin", "routes/admin.tsx"),
   route("login", "routes/login.tsx"),

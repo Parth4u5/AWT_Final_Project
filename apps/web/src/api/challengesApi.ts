@@ -8,6 +8,7 @@ import type {
   LeaderboardResponse,
   MessageResponse,
   ProgressListResponse,
+  PublicProfileResponse,
   SubmitChallengeInput,
   SubmitChallengeResponse,
   UpdateChallengeInput,
@@ -55,6 +56,13 @@ export const fetchLeaderboardApi = async (
   range: LeaderboardRange,
 ): Promise<LeaderboardResponse> =>
   apiRequest<LeaderboardResponse>(`/leaderboard${toQueryString({ range })}`);
+
+export const fetchPublicProfileApi = async (
+  userId: string,
+): Promise<PublicProfileResponse> =>
+  apiRequest<PublicProfileResponse>(
+    `/users/${encodeURIComponent(userId)}/profile`,
+  );
 
 export const createChallengeApi = async (
   payload: CreateChallengeInput,

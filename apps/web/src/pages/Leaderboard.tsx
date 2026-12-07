@@ -1,5 +1,6 @@
 import type { LeaderboardEntry, LeaderboardRange } from "@jsflow/shared";
 import { useEffect, useState } from "react";
+import { Link } from "react-router";
 import { toast } from "sonner";
 
 import { fetchLeaderboardApi } from "../api/challengesApi";
@@ -90,7 +91,14 @@ export default function Leaderboard() {
                 className="border-b border-slate-100 dark:border-slate-900"
               >
                 <td className="py-2 pr-4">{entry.rank}</td>
-                <td className="py-2 pr-4 font-medium">{entry.name}</td>
+                <td className="py-2 pr-4 font-medium">
+                  <Link
+                    to={`/profile/${entry.userId}`}
+                    className="text-accent hover:underline"
+                  >
+                    {entry.name}
+                  </Link>
+                </td>
                 <td className="py-2 pr-4">{entry.xp}</td>
                 <td className="py-2">{entry.solved}</td>
               </tr>
