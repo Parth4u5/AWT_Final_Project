@@ -34,6 +34,25 @@ describe("parseChatCompletionStream", () => {
     await expect(collect(gen)).resolves.toBe("Hello world");
   });
 
+  it("parses CRLF-framed events split across chunk boundaries", async () => {
+    const gen = parseChatCompletionStream(
+      sseStream([
+        'data: {"choices":[{"delta":{"content":"Hel',
+        'lo"}}]}\r',
+        '\n\r\ndata: {"choices":[{"delta":{"content":" world"}}]}\r\n\r\n',
+        "data: [DONE]\r\n\r\n",
+      ]),
+    );
+    await expect(collect(gen)).resolves.toBe("Hello world");
+  });
+
+  it("yields a final unterminated event at EOF", async () => {
+    const gen = parseChatCompletionStream(
+      sseStream(['data: {"choices":[{"delta":{"content":"tail"}}]}']),
+    );
+    await expect(collect(gen)).resolves.toBe("tail");
+  });
+
   it("throws OpenRouterError on a mid-stream error payload", async () => {
     const gen = parseChatCompletionStream(
       sseStream([

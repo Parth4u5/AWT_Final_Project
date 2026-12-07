@@ -65,9 +65,15 @@ export async function* parseChatCompletionStream(
   const decoder = new TextDecoder();
   let buffer = "";
 
+  // Providers vary between LF and CRLF framing; accept both (and bare CR)
+  // event separators, including separators split across network chunks.
+  const separatorPattern = /\r\n\r\n|\n\n|\r\r/;
+
   const drain = function* (flush: boolean): Generator<string> {
     for (;;) {
-      const separatorIndex = buffer.indexOf("\n\n");
+      const separator = separatorPattern.exec(buffer);
+      const separatorIndex = separator?.index ?? -1;
+      const separatorLength = separator?.[0].length ?? 0;
       if (separatorIndex < 0) {
         if (!flush) return;
         if (buffer.trim() === "") return;
@@ -75,8 +81,11 @@ export async function* parseChatCompletionStream(
       }
       const block =
         separatorIndex >= 0 ? buffer.slice(0, separatorIndex) : buffer;
-      buffer = separatorIndex >= 0 ? buffer.slice(separatorIndex + 2) : "";
-      for (const line of block.split("\n")) {
+      buffer =
+        separatorIndex >= 0
+          ? buffer.slice(separatorIndex + separatorLength)
+          : "";
+      for (const line of block.split(/\r\n|\n|\r/)) {
         if (!line.startsWith("data:")) continue;
         const data = line.slice(5).trim();
         if (data === "[DONE]") return;
