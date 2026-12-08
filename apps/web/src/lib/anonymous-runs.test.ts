@@ -13,6 +13,23 @@ describe("anonymous run limit", () => {
     expect(runCount()).toBe(RUN_LIMIT);
   });
 
+  it("never counts runs for a signed-in user", () => {
+    expect(recordRun(true)).toBe(true);
+    expect(recordRun(true)).toBe(true);
+    // Far beyond the anonymous limit: still unlimited, counter untouched.
+    for (let index = 0; index < RUN_LIMIT + 3; index += 1) {
+      expect(recordRun(true)).toBe(true);
+    }
+    expect(runCount()).toBe(0);
+  });
+
+  it("signed-in runs do not consume the anonymous allowance", () => {
+    recordRun(true);
+    recordRun(true);
+    expect(recordRun()).toBe(true);
+    expect(runCount()).toBe(1);
+  });
+
   it("resets on demand", () => {
     recordRun();
     recordRun();

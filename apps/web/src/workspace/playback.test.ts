@@ -27,6 +27,39 @@ describe("PlaybackController", () => {
     expect(controller.cursor).toBe(0);
   });
 
+  it("emits a fresh snapshot object per change (React setState contract)", () => {
+    const controller = new PlaybackController();
+    controller.load(result as never);
+    const seen: Array<{ cursor: number; speed: unknown; playing: boolean }> =
+      [];
+    controller.subscribe((snapshot) => seen.push({ ...snapshot }));
+
+    controller.step();
+    controller.setSpeed(4);
+    controller.reset();
+
+    expect(seen).toHaveLength(3);
+    expect(seen[0]).toMatchObject({ cursor: 1, speed: 1 });
+    expect(seen[1]).toMatchObject({ cursor: 1, speed: 4 });
+    expect(seen[2]).toMatchObject({ cursor: 0, speed: 4 });
+    // Earlier snapshots must not be rewritten by later mutations.
+    expect(seen[0]?.speed).toBe(1);
+  });
+
+  it("hands subscribers a new snapshot reference on every change", () => {
+    const controller = new PlaybackController();
+    controller.load(result as never);
+    const snapshots: unknown[] = [];
+    controller.subscribe((snapshot) => snapshots.push(snapshot));
+
+    controller.step();
+    controller.setSpeed(2);
+
+    expect(snapshots).toHaveLength(2);
+    expect(snapshots[0]).not.toBe(snapshots[1]);
+    expect(snapshots[1]).toBe(controller.snapshot);
+  });
+
   it("clamps seeks to the event stream", () => {
     const controller = new PlaybackController();
     controller.load(result as never);

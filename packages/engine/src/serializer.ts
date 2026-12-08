@@ -54,6 +54,66 @@ export function toEngineValue(
   return { t: "object", entries, proto: "Object" };
 }
 
+/**
+ * Deep-clone a tagged value so later mutations cannot rewrite history.
+ * Snapshots and call-event arguments must freeze the value at capture
+ * time; otherwise a shared array/object shows its final state at every
+ * step. Cyclic links (possible via self-referential objects) are
+ * preserved as shared references within the clone via memoization.
+ */
+export function cloneEngineValue(
+  value: EngineValue,
+  seen: Map<object, EngineValue> = new Map(),
+): EngineValue {
+  switch (value.t) {
+    case "array": {
+      const memo = seen.get(value);
+      if (memo) return memo;
+      const copy: Extract<EngineValue, { t: "array" }> = {
+        t: "array",
+        items: [],
+      };
+      seen.set(value, copy);
+      copy.items = value.items.map((item) => cloneEngineValue(item, seen));
+      return copy;
+    }
+    case "object": {
+      const memo = seen.get(value);
+      if (memo) return memo;
+      const entries: Record<string, EngineValue> = {};
+      const copy: Extract<EngineValue, { t: "object" }> = {
+        t: "object",
+        entries,
+        proto: value.proto,
+        ...(value.accessors
+          ? {
+              accessors: Object.fromEntries(
+                Object.entries(value.accessors).map(([key, acc]) => [
+                  key,
+                  { ...acc },
+                ]),
+              ),
+            }
+          : {}),
+      };
+      seen.set(value, copy);
+      for (const [key, item] of Object.entries(value.entries)) {
+        entries[key] = cloneEngineValue(item, seen);
+      }
+      return copy;
+    }
+    case "promise":
+      return {
+        t: "promise",
+        state: value.state,
+        value: value.value ? cloneEngineValue(value.value, seen) : null,
+        reason: value.reason,
+      };
+    default:
+      return { ...value };
+  }
+}
+
 /** Convert a tagged value back into a plain JS value. */
 export function fromEngineValue(value: EngineValue): unknown {
   switch (value.t) {

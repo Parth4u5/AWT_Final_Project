@@ -1,7 +1,9 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 
+import { CallStackPanel } from "./CallStackPanel";
 import { ExecutionLog } from "./ExecutionLog";
+import { ScopeInspector } from "./ScopeInspector";
 import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
 
@@ -11,6 +13,85 @@ describe("workspace controls", () => {
     const log = screen.getByRole("log");
     expect(log).toHaveAttribute("aria-live", "polite");
     expect(screen.getByText(/console.log -> 3/)).toBeDefined();
+  });
+
+  it("frames the empty scope and call-stack states as panels", () => {
+    render(<ScopeInspector scope={undefined} />);
+    expect(screen.getByRole("heading", { name: /scope/i })).toBeDefined();
+    expect(screen.getByText(/no scopes yet/i)).toBeDefined();
+  });
+
+  it("frames the empty call stack as a panel", () => {
+    render(<CallStackPanel frames={[]} onSeek={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: /call stack/i })).toBeDefined();
+    expect(screen.getByText(/no frames/i)).toBeDefined();
+  });
+
+  it("explains the call stack: newest first, with args and status", () => {
+    const scopeWith = (n: number) => ({
+      name: "function",
+      variables: { n: { t: "number", v: n } as never },
+    });
+    render(
+      <CallStackPanel
+        operation="Evaluate expression"
+        frames={[
+          { name: "factorial", line: 5, scope: scopeWith(5) },
+          { name: "factorial", line: 3, scope: scopeWith(3) },
+        ]}
+        onSeek={vi.fn()}
+      />,
+    );
+    const text = document.body.textContent ?? "";
+    // Newest (innermost) frame first, with its arguments and status.
+    expect(text.indexOf("n=3")).toBeLessThan(text.indexOf("n=5"));
+    expect(text).toContain("running now");
+    expect(text).toContain("waiting");
+    expect(text).toContain("Now: Evaluate expression");
+  });
+
+  it("labels scope layers and hides function bindings", () => {
+    render(
+      <ScopeInspector
+        frames={[
+          {
+            name: "factorial",
+            line: 5,
+            scope: { name: "function", variables: {} },
+          },
+          {
+            name: "factorial",
+            line: 3,
+            scope: { name: "function", variables: {} },
+          },
+        ]}
+        scope={{
+          name: "function",
+          variables: { n: { t: "number", v: 3 } as never },
+          parent: {
+            name: "function",
+            variables: { n: { t: "number", v: 4 } as never },
+            parent: {
+              name: "global",
+              variables: {
+                factorial: {
+                  t: "function",
+                  name: "factorial",
+                  arity: 1,
+                } as never,
+                answer: { t: "number", v: 42 } as never,
+              },
+            },
+          },
+        }}
+      />,
+    );
+    const text = document.body.textContent ?? "";
+    expect(text).toContain("current call");
+    expect(text).toContain("outer call");
+    expect(text).toContain("Global");
+    expect(text).toContain("answer = 42");
+    expect(text).not.toContain("[Function factorial]");
   });
 
   it("scrubs to a chosen event", () => {

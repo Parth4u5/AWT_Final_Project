@@ -1,4 +1,5 @@
 import type { TutorMode, TutorStackFrame } from "@jsflow/shared";
+import { Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 import { ApiClientError } from "../api/Client";
@@ -36,6 +37,7 @@ export function TutorPanel({
   const [answer, setAnswer] = useState("");
   const [streamError, setStreamError] = useState<string | null>(null);
   const [streaming, setStreaming] = useState(false);
+  const [activeMode, setActiveMode] = useState<TutorMode | null>(null);
   const mountedRef = useRef(true);
   const abortRef = useRef<AbortController | null>(null);
 
@@ -73,6 +75,7 @@ export function TutorPanel({
     setAnswerCtx({ code, line });
     setStreamError(null);
     setStreaming(true);
+    setActiveMode(mode);
     // The engine error text itself must reach the model for this mode —
     // the current event alone often doesn't carry it.
     const eventPayload =
@@ -115,6 +118,7 @@ export function TutorPanel({
     } finally {
       if (mountedRef.current && !controller.signal.aborted) {
         setStreaming(false);
+        setActiveMode(null);
       }
     }
   };
@@ -135,16 +139,22 @@ export function TutorPanel({
           type="button"
           disabled={streaming}
           onClick={() => void ask("explain-step")}
-          className={PRIMARY_CLASS}
+          className={`${PRIMARY_CLASS} inline-flex items-center gap-1.5`}
         >
+          {streaming && activeMode === "explain-step" ? (
+            <Loader2 size={13} className="animate-spin" aria-hidden />
+          ) : null}
           Explain this step
         </button>
         <button
           type="button"
           disabled={streaming}
           onClick={() => void ask("quiz-me")}
-          className={BUTTON_CLASS}
+          className={`${BUTTON_CLASS} inline-flex items-center gap-1.5`}
         >
+          {streaming && activeMode === "quiz-me" ? (
+            <Loader2 size={13} className="animate-spin" aria-hidden />
+          ) : null}
           Quiz me
         </button>
         {hasError ? (
@@ -173,10 +183,59 @@ export function TutorPanel({
           placeholder="Ask about this step…"
           className="rounded-control min-w-48 flex-1 border border-slate-300 bg-white px-2 py-1.5 text-xs dark:border-slate-600 dark:bg-slate-900"
         />
-        <button type="submit" disabled={streaming} className={BUTTON_CLASS}>
-          Ask
+        <button
+          type="submit"
+          disabled={streaming}
+          aria-busy={streaming}
+          className={`${BUTTON_CLASS} inline-flex items-center gap-1.5`}
+        >
+          {streaming ? (
+            <>
+              <Loader2 size={13} className="animate-spin" aria-hidden />
+              Asking…
+            </>
+          ) : (
+            "Ask"
+          )}
         </button>
       </form>
+
+      {streaming ? (
+        <div
+          className="mt-3 h-0.5 overflow-hidden rounded-full bg-slate-200 dark:bg-slate-800"
+          aria-hidden
+        >
+          <span className="tutor-progress-bar bg-accent block h-full w-1/3 rounded-full" />
+        </div>
+      ) : null}
+
+      {streaming && answerIsCurrent && !answer ? (
+        <div
+          role="status"
+          aria-live="polite"
+          className="mt-3 rounded-xl border border-slate-300 p-3 dark:border-slate-700"
+        >
+          <p className="flex items-center gap-2 text-sm text-slate-600 dark:text-slate-300">
+            Tutor is thinking
+            <span className="inline-flex gap-1" aria-hidden>
+              <span className="tutor-dot bg-accent h-1.5 w-1.5 rounded-full" />
+              <span
+                className="tutor-dot bg-accent h-1.5 w-1.5 rounded-full"
+                style={{ animationDelay: "0.15s" }}
+              />
+              <span
+                className="tutor-dot bg-accent h-1.5 w-1.5 rounded-full"
+                style={{ animationDelay: "0.3s" }}
+              />
+            </span>
+          </p>
+          <div className="mt-3 space-y-2" aria-hidden>
+            <div className="h-3 w-11/12 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3 w-8/12 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-3 w-5/12 animate-pulse rounded bg-slate-200 dark:bg-slate-800" />
+          </div>
+        </div>
+      ) : null}
 
       {streamError && answerIsCurrent ? (
         <p role="alert" className="mt-3 text-sm text-red-600 dark:text-red-400">
@@ -191,7 +250,12 @@ export function TutorPanel({
           className="mt-3 rounded-xl border border-slate-300 p-3 text-sm whitespace-pre-wrap dark:border-slate-700"
         >
           {answer}
-          {streaming ? "…" : ""}
+          {streaming ? (
+            <span
+              className="tutor-caret bg-accent ml-1 inline-block h-4 w-2 translate-y-1"
+              aria-hidden
+            />
+          ) : null}
         </div>
       ) : null}
 

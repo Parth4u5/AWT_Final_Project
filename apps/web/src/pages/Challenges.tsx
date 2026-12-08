@@ -83,7 +83,7 @@ export default function Challenges() {
                   ) : null}
                 </div>
                 <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                  {challenge.prompt}
+                  {challenge.prompt.split("\n")[0]}
                 </p>
                 <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                   {challenge.difficulty} · {challenge.category} · {challenge.xp}{" "}

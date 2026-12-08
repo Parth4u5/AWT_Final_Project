@@ -67,6 +67,159 @@
     stroke: #cbd5e1;
 }
 
+/* Execution-flow motion: nodes cascade in as a run lands, the current step
+   pulses, and the edge into it flows. Transform/opacity/box-shadow only;
+   the global prefers-reduced-motion rule collapses these durations. */
+@keyframes flow-node-in {
+    from {
+        opacity: 0;
+        transform: translateY(10px) scale(0.96);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+@keyframes flow-pulse-ring {
+    0% {
+        box-shadow: 0 0 0 0 rgb(14 116 144 / 0.45);
+    }
+    70% {
+        box-shadow: 0 0 0 10px rgb(14 116 144 / 0);
+    }
+    100% {
+        box-shadow: 0 0 0 0 rgb(14 116 144 / 0);
+    }
+}
+
+.flow-graph .react-flow__node-flowStep {
+    background: transparent;
+    border: none;
+    padding: 0;
+}
+
+.flow-graph .flow-node-active {
+    animation: flow-pulse-ring 1.8s ease-out infinite;
+    border-radius: 10px;
+}
+
+.flow-step-card {
+    animation: flow-node-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.flow-graph .react-flow__handle {
+    width: 9px;
+    height: 9px;
+}
+
+.flow-graph .flow-edge-active .react-flow__edge-path {
+    stroke: #0e7490;
+}
+
+.flow-graph .flow-edge-done .react-flow__edge-path {
+    stroke: #0e7490;
+    opacity: 0.75;
+}
+
+.flow-graph .react-flow__background {
+    color: #cbd5e1;
+}
+
+.dark .flow-graph .react-flow__background {
+    color: #334155;
+}
+
+@keyframes flow-tip-in {
+    from {
+        opacity: 0;
+        transform: translateY(4px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.flow-tip-in {
+    animation: flow-tip-in 0.3s ease-out both;
+}
+
+@keyframes log-entry-in {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+    to {
+        opacity: 1;
+        transform: none;
+    }
+}
+
+.log-entry-in {
+    animation: log-entry-in 0.35s ease-out both;
+}
+
+@keyframes scope-value-flash {
+    from {
+        background-color: rgb(14 116 144 / 0.28);
+    }
+    to {
+        background-color: transparent;
+    }
+}
+
+.scope-value-flash {
+    animation: scope-value-flash 0.9s ease-out both;
+    border-radius: 4px;
+    padding: 0 2px;
+}
+
+@keyframes tutor-dot {
+    0%,
+    60%,
+    100% {
+        opacity: 0.25;
+        transform: translateY(0);
+    }
+    30% {
+        opacity: 1;
+        transform: translateY(-3px);
+    }
+}
+
+.tutor-dot {
+    animation: tutor-dot 1.2s ease-in-out infinite;
+}
+
+@keyframes tutor-caret {
+    0%,
+    45% {
+        opacity: 1;
+    }
+    50%,
+    95% {
+        opacity: 0;
+    }
+}
+
+.tutor-caret {
+    animation: tutor-caret 0.9s steps(1) infinite;
+}
+
+@keyframes tutor-progress-slide {
+    from {
+        transform: translateX(-110%);
+    }
+    to {
+        transform: translateX(320%);
+    }
+}
+
+.tutor-progress-bar {
+    animation: tutor-progress-slide 1.4s ease-in-out infinite;
+}
+
 :root {
     color-scheme: light;
     scrollbar-gutter: stable both-edges;

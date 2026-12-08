@@ -17,14 +17,20 @@ import {
   traceToJson,
 } from "../utils/exporters";
 import { PlaybackController } from "../workspace/PlaybackController";
+import {
+  latestScopeAt,
+  scopeAtCursor,
+  stackAt,
+} from "../workspace/trace-state";
 import { useEngine } from "../workspace/useEngine";
 import { AnonymousWall } from "./AnonymousWall";
 import { CallStackPanel } from "./CallStackPanel";
 import { TextAreaEditor } from "./editor/TextAreaEditor";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { ExecutionLog } from "./ExecutionLog";
-import { buildFlowGraphData, FlowGraph } from "./FlowGraph";
+import { buildFlowGraphData, describeFlowEvent, FlowGraph } from "./FlowGraph";
 import { ScopeInspector } from "./ScopeInspector";
+import { collectScopeVariables } from "./structure";
 import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
 import { Tour, TOUR_SEEN_KEY } from "./Tour";
@@ -53,7 +59,7 @@ export function Workspace({
   onCodeChange,
 }: WorkspaceProps = {}) {
   const [code, setCode] = useState(initialCode ?? DEFAULT_CODE);
-  const { user } = useAuthSession();
+  const { user, initialized } = useAuthSession();
   const [saveOpen, setSaveOpen] = useState(false);
   const [saveTitle, setSaveTitle] = useState("Untitled session");
   const [savePublic, setSavePublic] = useState(false);
@@ -84,6 +90,10 @@ export function Workspace({
   const [watch, setWatch] = useState<string[]>(["n"]);
   const [wallOpen, setWallOpen] = useState(false);
   const [walled, setWalled] = useState(false);
+  // The wall only applies to resolved-anonymous visitors: signing in
+  // (here or in another tab) lifts it immediately.
+  const isWalled = walled && !user && initialized;
+  const wallIsOpen = wallOpen && !user;
   const { runCode, step, pause, seek, result, pausedLine, error } = useEngine();
   const controller = useMemo(() => new PlaybackController(), []);
   const [state, setState] = useState(() => controller.snapshot);
@@ -187,15 +197,22 @@ export function Workspace({
   };
 
   const handleRun = () => {
+    // Signed-in accounts run unlimited times; while auth is still
+    // initializing we don't know yet, so never count or wall then.
+    const signedIn = Boolean(user) || !initialized;
     const runsBefore = runCount();
-    if (!recordRun()) {
+    if (!recordRun(signedIn)) {
       track(AnalyticsEvents.UpgradeWallShown);
       setWallOpen(true);
       setWalled(true);
       return;
     }
-    track(AnalyticsEvents.Run, { count: runsBefore + 1 });
-    if (runsBefore === 0) track(AnalyticsEvents.FirstRun);
+    if (user) {
+      track(AnalyticsEvents.Run, {});
+    } else if (initialized) {
+      track(AnalyticsEvents.Run, { count: runsBefore + 1 });
+      if (runsBefore === 0) track(AnalyticsEvents.FirstRun);
+    }
     runCodeRef.current = code;
     runCode(code, [...breakpoints]);
   };
@@ -211,9 +228,36 @@ export function Workspace({
 
   const variables = state.current?.scope?.variables ?? {};
 
+  // Newest scope snapshot at or before the cursor drives the data view,
+  // so structures appear as the step that built them plays. (Plain
+  // computation; the React Compiler handles memoization in this codebase.)
+  const scopeVariables = collectScopeVariables(
+    latestScopeAt(state.events, state.cursor) ?? state.current?.scope,
+  );
+  // Scope/stack panels read the derived state at the cursor: most events
+  // carry neither snapshot, so history + frame scopes fill the gaps.
+  const effectiveScope = scopeAtCursor(state.events, state.cursor);
+  const effectiveStack = stackAt(state.events, state.cursor);
+
+  // The editor canvas grows with the program (capped, then it scrolls
+  // internally) instead of reserving a fixed 24rem void under short code.
+  const editorHeightRem = Math.min(
+    30,
+    Math.max(12, code.split("\n").length * 1.5 + 3.5),
+  );
+
+  // Output only appears once playback actually reaches each log line.
+  const visibleLogs = state.events
+    .slice(0, state.cursor + 1)
+    .filter((event) => event.type === "log")
+    .map(
+      (event) =>
+        `Line ${event.line}: console.log -> ${displayValue(event.value ?? { t: "undefined" })}`,
+    );
+
   return (
     <div className="grid items-start gap-4 lg:grid-cols-3">
-      <section className="lg:col-span-1">
+      <section className="lg:sticky lg:top-4 lg:col-span-1">
         <Toolbar
           playing={state.playing}
           speed={state.speed}
@@ -223,7 +267,7 @@ export function Workspace({
             controller.pause();
           }}
           onStep={() => {
-            if (walled) return;
+            if (isWalled) return;
             step();
             controller.step();
           }}
@@ -357,34 +401,62 @@ export function Workspace({
         <Suspense
           fallback={<TextAreaEditor value={code} onChange={handleCodeChange} />}
         >
-          <div className="mt-3 h-[24rem]" data-tour="editor">
+          <div
+            className="mt-3 transition-[height] duration-300"
+            style={{ height: `${editorHeightRem}rem` }}
+            data-tour="editor"
+          >
             <CodeEditor
               value={code}
-              onChange={walled ? () => undefined : handleCodeChange}
+              onChange={isWalled ? () => undefined : handleCodeChange}
               breakpoints={breakpoints}
               onToggleBreakpoint={toggleBreakpoint}
               activeLine={state.current?.line}
             />
           </div>
         </Suspense>
+        {error ? (
+          <div
+            role="alert"
+            className="rounded-card border-state-error mt-3 border p-3"
+          >
+            {error}
+          </div>
+        ) : null}
+        <div className="mt-3 space-y-3">
+          <ExecutionLog logs={visibleLogs} />
+          <WatchPanel
+            variables={variables}
+            watch={watch}
+            onAdd={(name) => setWatch((current) => [...current, name])}
+            onRemove={(name) =>
+              setWatch((current) => current.filter((item) => item !== name))
+            }
+          />
+        </div>
       </section>
 
       <section className="space-y-3 lg:col-span-2">
-        <Timeline
-          current={state.cursor}
-          total={state.events.length}
-          onSeek={(index) => {
-            if (walled) return;
-            controller.seek(index);
-            seek(index);
-          }}
-        />
+        <div className="rounded-card border border-slate-200 px-4 py-3 dark:border-slate-800">
+          <Timeline
+            current={state.cursor}
+            total={state.events.length}
+            onSeek={(index) => {
+              if (isWalled) return;
+              controller.seek(index);
+              seek(index);
+            }}
+          />
+        </div>
         <div className="grid gap-3 md:grid-cols-2">
           <ErrorBoundary label="scope inspector">
-            <ScopeInspector scope={state.current?.scope} />
+            <ScopeInspector scope={effectiveScope} frames={effectiveStack} />
           </ErrorBoundary>
           <CallStackPanel
-            frames={state.current?.stack ?? []}
+            frames={effectiveStack}
+            operation={
+              state.current ? describeFlowEvent(state.current).title : undefined
+            }
             onSeek={(line) => {
               const index = state.events.findIndex(
                 (event) => event.line === line,
@@ -393,30 +465,11 @@ export function Workspace({
             }}
           />
         </div>
-        <FlowGraph events={state.events} cursor={state.cursor} />
-        <WatchPanel
-          variables={variables}
-          watch={watch}
-          onAdd={(name) => setWatch((current) => [...current, name])}
-          onRemove={(name) =>
-            setWatch((current) => current.filter((item) => item !== name))
-          }
-        />
-        {error ? (
-          <div
-            role="alert"
-            className="rounded-card border-state-error border p-3"
-          >
-            {error}
-          </div>
-        ) : null}
-        <ExecutionLog
-          logs={state.events
-            .filter((event) => event.type === "log")
-            .map(
-              (event) =>
-                `Line ${event.line}: console.log -> ${displayValue(event.value ?? { t: "undefined" })}`,
-            )}
+        <FlowGraph
+          events={state.events}
+          cursor={state.cursor}
+          scopeVariables={scopeVariables}
+          finalGlobals={state.result?.globals}
         />
         {user ? (
           <TutorPanel
@@ -430,7 +483,7 @@ export function Workspace({
         ) : null}
       </section>
 
-      <AnonymousWall open={wallOpen} onClose={() => setWallOpen(false)} />
+      <AnonymousWall open={wallIsOpen} onClose={() => setWallOpen(false)} />
       <Tour open={tourOpen} onClose={() => setTourOpen(false)} />
     </div>
   );

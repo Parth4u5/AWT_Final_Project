@@ -46,6 +46,11 @@ export class PlaybackController {
   }
 
   private emit(): void {
+    // Publish a fresh snapshot object: subscribers feed this straight into
+    // React setState, which bails out on an identical reference — mutating
+    // and re-emitting the same object made playback, speed, and reset
+    // invisible in the UI even though the cursor moved internally.
+    this.state = { ...this.state };
     for (const listener of this.listeners) listener(this.state);
   }
 

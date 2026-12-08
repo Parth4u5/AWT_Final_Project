@@ -86,7 +86,8 @@ export function graphToSvg(data: FlowGraphData): string {
     return `<svg xmlns="http://www.w3.org/2000/svg" width="274" height="116" viewBox="0 0 274 116"><rect width="274" height="116" fill="#0f172a"/><text x="137" y="62" text-anchor="middle" font-family="Inter, sans-serif" font-size="14" fill="#94a3b8">No execution trace yet</text></svg>`;
   }
   const maxY = Math.max(...nodes.map((node) => node.position.y));
-  const width = EXPORT_NODE_WIDTH + SVG_PADDING * 2;
+  const maxX = Math.max(...nodes.map((node) => node.position.x));
+  const width = maxX + EXPORT_NODE_WIDTH + SVG_PADDING * 2;
   const height = maxY + EXPORT_NODE_HEIGHT + SVG_PADDING * 2;
   const byId = new Map(nodes.map((node) => [node.id, node]));
 

@@ -16,8 +16,15 @@ export function runCount(): number {
   return Number.isFinite(value) ? Math.min(RUN_LIMIT, Math.max(0, value)) : 0;
 }
 
-/** Record one run; returns false once the anonymous limit is reached. */
-export function recordRun(): boolean {
+/**
+ * Record one run; returns false once the anonymous limit is reached.
+ * Signed-in runs are unlimited and never touch the anonymous counter —
+ * the limit is a trial for visitors, not a quota for accounts. Callers
+ * should also pass `true` while auth state is still initializing so a
+ * reloading signed-in user is never counted as anonymous.
+ */
+export function recordRun(signedIn = false): boolean {
+  if (signedIn) return true;
   const current = runCount();
   if (current >= RUN_LIMIT) return false;
   storage()?.setItem(STORAGE_KEY, String(current + 1));

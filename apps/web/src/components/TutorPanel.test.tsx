@@ -58,6 +58,19 @@ describe("TutorPanel", () => {
     );
   });
 
+  it("shows an animated asking state while the answer streams", async () => {
+    mockedStatus.mockResolvedValue({ enabled: true, model: "m" });
+    mockedStream.mockImplementation(() => new Promise(() => undefined));
+
+    render(<TutorPanel {...baseProps} />);
+    fireEvent.click(await screen.findByRole("button", { name: /^ask$/i }));
+
+    expect(
+      await screen.findByRole("button", { name: /asking/i }),
+    ).toBeDefined();
+    expect(screen.getByText(/tutor is thinking/i)).toBeDefined();
+  });
+
   it("surfaces tutor errors instead of hanging", async () => {
     mockedStatus.mockResolvedValue({ enabled: true, model: "m" });
     mockedStream.mockRejectedValue(

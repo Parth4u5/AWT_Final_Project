@@ -12,21 +12,37 @@ interface WatchPanelProps {
 
 export function WatchPanel({ variables, watch, onRemove }: WatchPanelProps) {
   return (
-    <section aria-label="Watched variables" className="text-xs">
+    <section
+      aria-label="Watched variables"
+      className="rounded-card border border-slate-200 p-4 dark:border-slate-800"
+    >
+      <h3 className="text-sm font-semibold">Watched variables</h3>
       {watch.length === 0 ? (
-        <p className="text-state-idle">No watched variables</p>
+        <p className="text-state-idle mt-2 text-xs">
+          No watched variables — values you pin here update live.
+        </p>
       ) : (
-        <ul className="space-y-1 font-mono">
-          {watch.map((name) => (
-            <li key={name} className="flex items-center justify-between">
-              <span>
-                {name} = {displayValue(variables[name] ?? { t: "undefined" })}
-              </span>
-              <Button variant="ghost" size="sm" onClick={() => onRemove(name)}>
-                Remove
-              </Button>
-            </li>
-          ))}
+        <ul className="mt-2 space-y-1 font-mono text-xs">
+          {watch.map((name) => {
+            const text = displayValue(variables[name] ?? { t: "undefined" });
+            return (
+              <li key={name} className="flex items-center justify-between">
+                <span>
+                  {name} ={" "}
+                  <span key={text} className="scope-value-flash">
+                    {text}
+                  </span>
+                </span>
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => onRemove(name)}
+                >
+                  Remove
+                </Button>
+              </li>
+            );
+          })}
         </ul>
       )}
     </section>

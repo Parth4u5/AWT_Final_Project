@@ -80,6 +80,10 @@ export interface EngineEvent {
   value?: EngineValue | undefined;
   variable?: string | undefined;
   name?: string | undefined;
+  /** Parameter names for `call` events, in declaration order. */
+  params?: string[] | undefined;
+  /** Argument values for `call` events, aligned with `params`. */
+  args?: EngineValue[] | undefined;
   scope?: ScopeSnapshot | undefined;
   stack?: CallFrame[] | undefined;
 }

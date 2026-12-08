@@ -7,6 +7,7 @@ import {
 } from "./expressions";
 import { parse } from "./parser";
 import { ScopeChain } from "./scopes";
+import { cloneEngineValue } from "./serializer";
 import { execute, hoistVars } from "./statements";
 import { Tracer } from "./tracer";
 import type {
@@ -89,12 +90,30 @@ function* executeBody(
     }
   }
 
+  // Refresh the top frame's scope now that parameters are bound: the frame
+  // was pushed (in callFunction/driveSegment) with a pre-binding snapshot,
+  // so without this the Scope panel would see empty variables for calls.
+  const topFrame = ctx.stack[ctx.stack.length - 1];
+  if (topFrame) topFrame.scope = ctx.scopes.snapshot();
+
   ctx.tracer.emit({
     type: "call",
     line,
     column,
     action: `Call ${fn.name}`,
     name: fn.name,
+    params: params.map((param) => {
+      if (param.type === "RestElement") {
+        const id = param.argument as AstNode;
+        return `...${(id.name as string) ?? "rest"}`;
+      }
+      if (param.type === "AssignmentPattern") {
+        const left = param.left as AstNode;
+        return (left.name as string) ?? "arg";
+      }
+      return (param.name as string) ?? "arg";
+    }),
+    args: args.map((arg) => cloneEngineValue(arg)),
     stack: ctx.stack.slice(),
   });
 
@@ -344,6 +363,11 @@ function* callFunction(
     return yield* executeBody(ctx, fn, args, line, column);
   } finally {
     ctx.stack.pop();
+    // Pop the function scope pushed for this call. Without this the shared
+    // closure chain accumulates stale scopes whose bindings shadow the
+    // current call's parameters on later calls (e.g. every other recursive
+    // BST insert saw a previous call's `root` instead of its own).
+    ctx.scopes.pop();
     ctx.scopes = previousScopes;
     ctx.thisValue = previousThis;
     ctx.classStack = previousClassStack;

@@ -21,7 +21,9 @@ export function ExecutionLog({ logs }: ExecutionLogProps) {
           logs.map((log, index) => (
             <p
               key={`${index}-${log}`}
-              className="border-b border-slate-800 py-1"
+              className={`border-b border-slate-200 py-1 dark:border-slate-800 ${
+                index === logs.length - 1 ? "log-entry-in" : ""
+              }`}
             >
               <span className="text-state-idle mr-3">{index + 1}</span>
               {log}

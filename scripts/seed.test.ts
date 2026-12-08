@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { fromEngineValue, run } from "../packages/engine/src/index";
 import {
   applySeed,
   type SeedConfig,
@@ -72,6 +73,43 @@ describe("seed plan", () => {
       expect(Array.isArray(challenge.document["tests"]), challenge.label).toBe(
         true,
       );
+    }
+  });
+
+  it("every challenge starter runs but fails, and its solution passes", async () => {
+    const docs = await collect();
+    const challenges = docs.filter((doc) => doc.collection === "challenges");
+
+    expect(challenges.length).toBeGreaterThanOrEqual(14);
+    for (const challenge of challenges) {
+      const starterCode = challenge.document["starterCode"] as string;
+      const solutionCode = challenge.document["solutionCode"] as string;
+      const tests = challenge.document["tests"] as Array<{
+        type: string;
+        expected: unknown;
+      }>;
+      const expected = tests.find((t) => t.type === "output-equals")?.expected;
+      expect(expected, challenge.label).toBeDefined();
+
+      const starterResult = run(starterCode);
+      expect(starterResult.error, `${challenge.label} starter`).toBeUndefined();
+      const starterOutputs = starterResult.output.map((o) =>
+        fromEngineValue(o),
+      );
+      expect(
+        starterOutputs,
+        `${challenge.label} starter must not already pass`,
+      ).not.toEqual(expected);
+
+      const solutionResult = run(solutionCode);
+      expect(
+        solutionResult.error,
+        `${challenge.label} solution`,
+      ).toBeUndefined();
+      const solutionOutputs = solutionResult.output.map((o) =>
+        fromEngineValue(o),
+      );
+      expect(solutionOutputs, challenge.label).toEqual(expected);
     }
   });
 

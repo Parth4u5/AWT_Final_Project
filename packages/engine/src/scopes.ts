@@ -1,3 +1,4 @@
+import { cloneEngineValue } from "./serializer";
 import type { EngineValue, ScopeSnapshot } from "./types";
 
 type ScopeKind = "global" | "function" | "block";
@@ -132,7 +133,9 @@ export class ScopeChain {
     for (const scope of this.scopes) {
       const variables: Record<string, EngineValue> = {};
       for (const [name, binding] of scope.bindings) {
-        variables[name] = binding.value;
+        // Freeze the value at snapshot time: later mutations of a shared
+        // array/object must not rewrite earlier steps' scopes.
+        variables[name] = cloneEngineValue(binding.value);
       }
       const next: ScopeSnapshot = {
         name: scope.kind,

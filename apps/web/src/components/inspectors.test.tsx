@@ -16,8 +16,8 @@ const scope: ScopeSnapshot = {
 describe("inspectors", () => {
   it("renders the scope chain with shadowing", () => {
     render(<ScopeInspector scope={scope} changed={new Set(["y"])} />);
-    expect(screen.getByText("function")).toBeDefined();
-    expect(screen.getByText("global")).toBeDefined();
+    expect(screen.getByText(/function — current call/)).toBeDefined();
+    expect(screen.getByText("Global")).toBeDefined();
     expect(screen.getByText(/y =/)).toBeDefined();
   });
 
