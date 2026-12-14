@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { fetchChallengesApi, fetchProgressApi } from "../api/challengesApi";
 import { ApiClientError } from "../api/Client";
+import { BentoGrid, Tile } from "../components/ui/bento";
 import { useAuthSession } from "../utils/auth";
 
 export default function Challenges() {
@@ -49,51 +50,64 @@ export default function Challenges() {
   }, [user]);
 
   return (
-    <div className="mx-auto max-w-5xl py-8">
-      <h1 className="font-display text-3xl font-bold">Challenges</h1>
-      <p className="mt-2 text-sm text-slate-500 dark:text-slate-400">
-        Solve each program in the playground visualizer, submit it, and earn XP.
-        Graded server-side with the same sandboxed engine.
-      </p>
+    <BentoGrid className="py-8">
+      <Tile span={12} className="p-5 sm:p-6">
+        <h1 className="font-display text-3xl font-bold">Challenges</h1>
+        <p className="mt-2 max-w-3xl text-sm text-slate-500 dark:text-slate-400">
+          Solve each program in the playground visualizer, submit it, and earn
+          XP. Graded server-side with the same sandboxed engine.
+        </p>
+      </Tile>
 
       {loading ? (
-        <p className="mt-8 text-sm">Loading challenges…</p>
+        <Tile span={12} className="p-5">
+          <p className="text-sm">Loading challenges…</p>
+        </Tile>
       ) : challenges.length === 0 ? (
-        <p className="mt-8 text-sm text-slate-500">No challenges yet.</p>
+        <Tile span={12} className="p-5">
+          <p className="text-sm text-slate-500">No challenges yet.</p>
+        </Tile>
       ) : (
-        <div className="mt-6 grid gap-4 md:grid-cols-2">
+        <>
           {challenges.map((challenge) => {
             const progress = progressBySlug[challenge.slug];
             return (
-              <Link
+              <Tile
                 key={challenge.id}
-                to={`/challenges/${challenge.slug}`}
-                className="ui-card hover:border-accent/60 block p-5 transition"
+                asChild
+                span={4}
+                tabletSpan={3}
+                interactive
               >
-                <div className="flex items-center justify-between gap-2">
-                  <h2 className="font-semibold">{challenge.title}</h2>
-                  {progress?.status === "solved" ? (
-                    <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
-                      Solved
-                    </span>
-                  ) : progress ? (
-                    <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
-                      Attempted
-                    </span>
-                  ) : null}
-                </div>
-                <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
-                  {challenge.prompt.split("\n")[0]}
-                </p>
-                <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
-                  {challenge.difficulty} · {challenge.category} · {challenge.xp}{" "}
-                  XP
-                </p>
-              </Link>
+                <Link
+                  to={`/challenges/${challenge.slug}`}
+                  className="hover:border-accent/60 block p-5"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-semibold">{challenge.title}</h2>
+                    {progress?.status === "solved" ? (
+                      <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300">
+                        Solved
+                      </span>
+                    ) : progress ? (
+                      <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-700 dark:bg-amber-900/40 dark:text-amber-300">
+                        Attempted
+                      </span>
+                    ) : null}
+                  </div>
+                  <p className="mt-2 text-sm text-slate-600 dark:text-slate-300">
+                    {challenge.prompt.split("\n")[0]}
+                  </p>
+                  <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
+                    {challenge.difficulty} · {challenge.category} ·{" "}
+                    {challenge.xp} XP
+                  </p>
+                </Link>
+              </Tile>
             );
           })}
-        </div>
+        </>
       )}
-    </div>
+    </BentoGrid>
   );
 }

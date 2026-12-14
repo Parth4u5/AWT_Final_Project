@@ -5,6 +5,7 @@ import { toast } from "sonner";
 
 import { fetchChallengeApi, submitChallengeApi } from "../api/challengesApi";
 import { ApiClientError } from "../api/Client";
+import { BentoGrid, Tile, tileSpanClasses } from "../components/ui/bento";
 import { Workspace } from "../components/Workspace";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { useAuthSession } from "../utils/auth";
@@ -77,59 +78,79 @@ export default function ChallengeDetail() {
 
   if (notFound) {
     return (
-      <div className="mx-auto max-w-3xl py-10">
-        <h1 className="font-display text-2xl font-bold">Challenge not found</h1>
-        <Link to="/challenges" className="mt-4 inline-block text-sm underline">
-          ← All challenges
-        </Link>
-      </div>
+      <BentoGrid className="py-10">
+        <Tile span={12} className="p-6">
+          <h1 className="font-display text-2xl font-bold">
+            Challenge not found
+          </h1>
+          <Link
+            to="/challenges"
+            className="mt-4 inline-block text-sm underline"
+          >
+            ← All challenges
+          </Link>
+        </Tile>
+      </BentoGrid>
     );
   }
 
   if (failed) {
     return (
-      <div className="mx-auto max-w-3xl py-10">
-        <h1 className="font-display text-2xl font-bold">
-          Could not load this challenge
-        </h1>
-        <Link to="/challenges" className="mt-4 inline-block text-sm underline">
-          ← All challenges
-        </Link>
-      </div>
+      <BentoGrid className="py-10">
+        <Tile span={12} className="p-6">
+          <h1 className="font-display text-2xl font-bold">
+            Could not load this challenge
+          </h1>
+          <Link
+            to="/challenges"
+            className="mt-4 inline-block text-sm underline"
+          >
+            ← All challenges
+          </Link>
+        </Tile>
+      </BentoGrid>
     );
   }
 
   if (!challenge) {
-    return <p className="py-10 text-sm">Loading challenge…</p>;
+    return (
+      <BentoGrid className="py-10">
+        <Tile span={12} className="p-5">
+          <p className="text-sm">Loading challenge…</p>
+        </Tile>
+      </BentoGrid>
+    );
   }
 
   return (
-    <div className="mx-auto max-w-7xl py-8">
-      <Link to="/challenges" className="text-sm underline">
-        ← All challenges
-      </Link>
-      <h1 className="font-display mt-3 text-3xl font-bold">
-        {challenge.title}
-      </h1>
-      <p className="mt-2 max-w-3xl text-sm whitespace-pre-wrap text-slate-600 dark:text-slate-300">
-        {challenge.prompt}
-      </p>
-      <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-        {challenge.difficulty} · {challenge.category} · {challenge.xp} XP
-      </p>
+    <BentoGrid className="py-8">
+      <Tile span={12} className="p-5 sm:p-6">
+        <Link to="/challenges" className="text-sm underline">
+          ← All challenges
+        </Link>
+        <h1 className="font-display mt-3 text-3xl font-bold">
+          {challenge.title}
+        </h1>
+        <p className="mt-2 max-w-3xl text-sm whitespace-pre-wrap text-slate-600 dark:text-slate-300">
+          {challenge.prompt}
+        </p>
+        <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+          {challenge.difficulty} · {challenge.category} · {challenge.xp} XP
+        </p>
 
-      {challenge.hints.length > 0 ? (
-        <details className="rounded-card mt-4 max-w-3xl border border-slate-200 p-3 text-sm dark:border-slate-800">
-          <summary className="cursor-pointer font-semibold">Hints</summary>
-          <ul className="mt-2 list-disc pl-5">
-            {challenge.hints.map((hint) => (
-              <li key={hint}>{hint}</li>
-            ))}
-          </ul>
-        </details>
-      ) : null}
+        {challenge.hints.length > 0 ? (
+          <details className="rounded-control mt-4 max-w-3xl border border-slate-200 p-3 text-sm dark:border-slate-800">
+            <summary className="cursor-pointer font-semibold">Hints</summary>
+            <ul className="mt-2 list-disc pl-5">
+              {challenge.hints.map((hint) => (
+                <li key={hint}>{hint}</li>
+              ))}
+            </ul>
+          </details>
+        ) : null}
+      </Tile>
 
-      <div className="mt-6">
+      <div className={tileSpanClasses(12)}>
         <Workspace
           key={challenge.slug}
           initialCode={challenge.starterCode}
@@ -137,7 +158,7 @@ export default function ChallengeDetail() {
         />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-3">
+      <Tile span={12} className="flex flex-wrap items-center gap-3 p-4">
         {user ? (
           <button
             type="button"
@@ -155,12 +176,14 @@ export default function ChallengeDetail() {
             to submit your solution and earn XP.
           </p>
         )}
-      </div>
+      </Tile>
 
       {result ? (
-        <section
+        <Tile
+          as="section"
+          span={12}
           aria-label="Grading result"
-          className="rounded-card mt-4 max-w-3xl border border-slate-200 p-4 dark:border-slate-800"
+          className="p-4"
         >
           <h2 className="font-semibold">
             {result.grade.solved ? "Solved!" : "Not solved yet"} —{" "}
@@ -188,8 +211,8 @@ export default function ChallengeDetail() {
               ? ` · +${result.grade.xpAwarded} XP`
               : ""}
           </p>
-        </section>
+        </Tile>
       ) : null}
-    </div>
+    </BentoGrid>
   );
 }

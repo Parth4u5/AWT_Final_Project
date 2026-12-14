@@ -5,6 +5,7 @@ import { useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { OAuthButtons } from "../components/OAuthButtons";
+import { BentoGrid, Tile } from "../components/ui/bento";
 import { useT } from "../i18n/index";
 import { AnalyticsEvents, track } from "../utils/analytics";
 import { loginUser } from "../utils/auth";
@@ -44,8 +45,12 @@ const Login = ({ darkMode }: LoginProps) => {
   };
 
   return (
-    <div className="m-0 flex min-h-[82vh] items-center justify-center transition">
-      <div className="ui-card w-full max-w-md p-8">
+    <BentoGrid className="py-10 md:py-16">
+      <Tile
+        span={5}
+        tabletSpan={4}
+        className="p-8 md:col-start-2 lg:col-start-4"
+      >
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <h2 className="font-display mb-3 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {t("auth.loginTitle")}
@@ -107,8 +112,8 @@ const Login = ({ darkMode }: LoginProps) => {
           </p>
         </form>
         <OAuthButtons />
-      </div>
-    </div>
+      </Tile>
+    </BentoGrid>
   );
 };
 

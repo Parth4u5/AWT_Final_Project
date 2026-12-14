@@ -31,6 +31,7 @@ import {
   deleteExampleApi,
   updateExampleApi,
 } from "../api/Examplesapi";
+import { BentoGrid, Tile, tileSpanClasses } from "../components/ui/bento";
 import { useConfirm } from "../components/ui/confirm-context";
 import type { AdminExample, AdminUser } from "../types";
 
@@ -309,39 +310,39 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
   const userCount = users.length - adminCount;
 
   return (
-    <div className="min-h-screen p-4 md:p-8">
+    <BentoGrid className="py-8">
       {/* Header */}
-      <div className="mb-8">
+      <Tile span={12} className="p-6 sm:p-8">
         <h1 className="mb-2 text-4xl font-bold tracking-tight text-slate-900 dark:text-white">
           Admin Dashboard
         </h1>
         <p className="text-slate-600 dark:text-slate-400">
           Welcome back! Manage users, examples, and site content
         </p>
-      </div>
+      </Tile>
 
       {/* Stats Section */}
       {activeTab === "stats" && (
-        <div className="ui-card mb-8 grid grid-cols-2 divide-slate-200 md:grid-cols-4 md:divide-x dark:divide-slate-800">
-          <div className="p-6">
+        <>
+          <Tile span={3} tabletSpan={3} className="p-6">
             <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Total Users
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {stats?.users.total ?? users.length}
             </p>
-          </div>
+          </Tile>
 
-          <div className="p-6">
+          <Tile span={3} tabletSpan={3} className="p-6">
             <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Admins
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {stats?.users.admins ?? adminCount}
             </p>
-          </div>
+          </Tile>
 
-          <div className="p-6">
+          <Tile span={3} tabletSpan={3} className="p-6">
             <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Regular Users
             </p>
@@ -353,21 +354,21 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 {stats.users.banned} banned
               </p>
             ) : null}
-          </div>
+          </Tile>
 
-          <div className="p-6">
+          <Tile span={3} tabletSpan={3} className="p-6">
             <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
               Code Examples
             </p>
             <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
               {stats?.examples.total ?? examples.length}
             </p>
-          </div>
-        </div>
+          </Tile>
+        </>
       )}
 
       {/* Tab Navigation */}
-      <div className="mb-6 flex gap-2 border-b border-slate-300 dark:border-slate-700">
+      <Tile span={12} className="flex flex-wrap gap-2 p-3">
         {[
           "stats",
           "users",
@@ -389,15 +390,17 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
             {tab === "create" ? "Create Example" : tab}
           </button>
         ))}
-      </div>
+      </Tile>
 
       {loading && (
-        <p className="py-8 text-center text-slate-500">Loading data...</p>
+        <Tile span={12} className="p-4">
+          <p className="text-center text-slate-500">Loading data...</p>
+        </Tile>
       )}
 
       {/* Create Example Tab */}
       {activeTab === "create" && !loading && (
-        <div className="ui-card mb-8 p-8">
+        <Tile span={12} className="p-5 sm:p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Create New Code Example
           </h2>
@@ -426,12 +429,12 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               Create Example
             </button>
           </form>
-        </div>
+        </Tile>
       )}
 
       {/* Users Tab */}
       {activeTab === "users" && !loading && (
-        <div className="ui-card p-8">
+        <Tile span={12} className="p-5 sm:p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Manage Users ({filteredUsers.length})
           </h2>
@@ -525,12 +528,12 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               </tbody>
             </table>
           </div>
-        </div>
+        </Tile>
       )}
 
       {/* Examples Tab */}
       {activeTab === "examples" && !loading && (
-        <div className="ui-card p-8">
+        <Tile span={12} className="p-5 sm:p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Code Examples ({examples.length})
           </h2>
@@ -666,12 +669,12 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               </div>
             ))}
           </div>
-        </div>
+        </Tile>
       )}
 
       {/* Messages Tab */}
       {activeTab === "messages" && !loading && (
-        <div className="ui-card p-8">
+        <Tile span={12} className="p-5 sm:p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Contact Messages ({messages.length})
           </h2>
@@ -717,12 +720,12 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               ))}
             </div>
           )}
-        </div>
+        </Tile>
       )}
 
       {/* Audit Tab */}
       {activeTab === "audit" && !loading && (
-        <div className="ui-card p-8">
+        <Tile span={12} className="p-5 sm:p-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
             Audit Log ({auditLogs.length})
           </h2>
@@ -765,13 +768,13 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
               </table>
             </div>
           )}
-        </div>
+        </Tile>
       )}
 
       {/* Challenges Tab */}
       {activeTab === "challenges" && !loading && (
-        <div className="space-y-6">
-          <div className="ui-card p-8">
+        <div className={`${tileSpanClasses(12)} space-y-6`}>
+          <Tile span={12} className="p-5 sm:p-8">
             <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
               Challenges ({challenges.length})
             </h2>
@@ -807,11 +810,11 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
                 </div>
               ))}
             </div>
-          </div>
+          </Tile>
 
           <form
             onSubmit={handleCreateChallenge}
-            className="ui-card space-y-3 p-8"
+            className="rounded-tile shadow-tile space-y-3 border border-slate-200 bg-white p-5 sm:p-8 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
           >
             <h3 className="text-xl font-bold text-slate-900 dark:text-white">
               Create Challenge
@@ -930,7 +933,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
           </form>
         </div>
       )}
-    </div>
+    </BentoGrid>
   );
 };
 
