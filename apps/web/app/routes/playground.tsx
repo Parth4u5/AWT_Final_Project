@@ -4,6 +4,7 @@ import { Link, useSearchParams } from "react-router";
 import { toast } from "sonner";
 
 import { fetchSessionBySlugApi } from "../../src/api/sessionsApi";
+import { Tile } from "../../src/components/ui/bento";
 import { Workspace } from "../../src/components/Workspace";
 import { decodeShareCode } from "../../src/lib/share-link";
 
@@ -51,8 +52,11 @@ export default function Playground() {
   }, [slug, stepParam]);
 
   return (
-    <main className="mx-auto max-w-7xl p-4">
-      <div className="mb-4 flex flex-wrap items-baseline justify-between gap-2">
+    <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-10">
+      <Tile
+        span={12}
+        className="mb-4 flex flex-wrap items-baseline justify-between gap-2 p-4"
+      >
         <h1 className="font-display text-xl">Playground</h1>
         <Link
           to="/compare"
@@ -60,9 +64,11 @@ export default function Playground() {
         >
           Compare two snippets
         </Link>
-      </div>
+      </Tile>
       {slug && !loaded && !failed ? (
-        <p className="text-sm text-slate-500">Loading shared session…</p>
+        <Tile span={12} className="p-4">
+          <p className="text-sm text-slate-500">Loading shared session…</p>
+        </Tile>
       ) : (
         <Workspace
           key={slug ?? sharedCode ?? "default"}
