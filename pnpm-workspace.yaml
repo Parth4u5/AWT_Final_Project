@@ -57,7 +57,6 @@ catalog:
   'react-router': ^7.13
   '@react-router/dev': ^7.13
   '@react-router/node': ^7.13
-  '@reactbytes/ascii-wave': ^1.0.0
   '@tanstack/react-query': ^5
   'zustand': ^5
   'zod': ^4
@@ -133,11 +132,3 @@ catalog:
   # ---- packages/engine (BUILD_LIST §1.4, INSTALLATION §8.4) ----
   'acorn': ^8 # considered and rejected — recorded for completeness, not used
   '@babel/parser': ^7.28
-
-# @reactbytes/ascii-wave declares a React ^18 peer; its hooks usage is
-# compatible with React 19, so resolve its peer against the workspace
-# React instead of installing a second React copy.
-peerDependencyRules:
-  allowedVersions:
-    '@reactbytes/ascii-wave>react': '19'
-    '@reactbytes/ascii-wave>react-dom': '19'

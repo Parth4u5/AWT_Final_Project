@@ -25,7 +25,6 @@
     "@jsflow/engine": "workspace:*",
     "@jsflow/shared": "workspace:*",
     "@lezer/highlight": "catalog:",
-    "@reactbytes/ascii-wave": "catalog:",
     "@radix-ui/react-accordion": "catalog:",
     "@radix-ui/react-alert-dialog": "catalog:",
     "@radix-ui/react-dialog": "catalog:",

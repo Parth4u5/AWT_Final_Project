@@ -22,23 +22,10 @@ const fakeCtx = {
   globalAlpha: 1,
 };
 
-function stubCanvas(reducedMotion: boolean) {
+function stubCanvas() {
   HTMLCanvasElement.prototype.getContext = vi.fn(
     () => fakeCtx,
   ) as unknown as HTMLCanvasElement["getContext"];
-  Object.defineProperty(window, "matchMedia", {
-    configurable: true,
-    value: (query: string) => ({
-      matches: reducedMotion && query.includes("prefers-reduced-motion"),
-      media: query,
-      addEventListener: vi.fn(),
-      removeEventListener: vi.fn(),
-      addListener: vi.fn(),
-      removeListener: vi.fn(),
-      onchange: null,
-      dispatchEvent: vi.fn(),
-    }),
-  });
 }
 
 afterEach(() => {
@@ -46,33 +33,28 @@ afterEach(() => {
   document.documentElement.classList.remove("dark");
 });
 
-describe("AsciiBackground (AsciiWave)", () => {
-  it("renders the wave canvas in a fixed decorative wrapper", () => {
-    stubCanvas(false);
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
+describe("AsciiBackground (static pattern)", () => {
+  it("renders a fixed decorative canvas behind the page", () => {
+    stubCanvas();
     const { container } = render(<AsciiBackground />);
 
-    const wrapper = container.querySelector('[aria-hidden="true"]');
-    expect(wrapper).toBeTruthy();
-    expect(wrapper?.className).toContain("fixed");
-    expect(wrapper?.className).toContain("-z-10");
-    expect(wrapper?.className).toContain("pointer-events-none");
-    expect(wrapper?.querySelector("canvas")).toBeTruthy();
+    const canvas = container.querySelector("canvas");
+    expect(canvas).toBeTruthy();
+    expect(canvas?.getAttribute("aria-hidden")).toBe("true");
+    expect(canvas?.className).toContain("fixed");
+    expect(canvas?.className).toContain("-z-10");
+    expect(canvas?.className).toContain("pointer-events-none");
   });
 
-  it("starts the wave animation loop", () => {
-    stubCanvas(false);
+  it("draws the pattern once without starting an animation loop", () => {
+    stubCanvas();
+    fakeCtx.fillText.mockClear();
     const raf = vi
       .spyOn(window, "requestAnimationFrame")
       .mockImplementation(() => 1);
     render(<AsciiBackground />);
-    expect(raf).toHaveBeenCalled();
-  });
 
-  it("still animates when reduced motion is preferred (owner-requested)", () => {
-    stubCanvas(true);
-    vi.spyOn(window, "requestAnimationFrame").mockImplementation(() => 1);
-    const { container } = render(<AsciiBackground />);
-    expect(container.querySelector("canvas")).toBeTruthy();
+    expect(fakeCtx.fillText).toHaveBeenCalled();
+    expect(raf).not.toHaveBeenCalled();
   });
 });

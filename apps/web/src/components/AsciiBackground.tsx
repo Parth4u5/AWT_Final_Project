@@ -1,74 +1,96 @@
-import AsciiWave, { type ColorDef } from "@reactbytes/ascii-wave";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef } from "react";
 
 /**
- * Animated ASCII wave background (@reactbytes/ascii-wave): a grid of
- * glyphs that scales up in waves around the pointer and ripples outward
- * on click, over the page background colour. Theme-aware palette and
- * canvas background so it sits seamlessly behind the bento tiles in
- * both light and dark modes. Decorative only: aria-hidden, no pointer
- * events of its own (the package listens on window), excluded from
- * /embed by the root layout.
- *
- * Owner-requested dynamic effect: this layer intentionally animates
- * even under prefers-reduced-motion (see AsciiBackground.test.tsx).
+ * Static ASCII patterned background: a fixed grid of code-themed glyphs
+ * drawn once per mount/resize/theme/font load — no animation loop and
+ * no per-frame cost (an animated wave layer at 60fps made the whole
+ * site feel laggy, so this is deliberately still). Glyph brightness
+ * follows a frozen sine pattern; occasional glyphs use the accent
+ * colour. Decorative only: aria-hidden, pointer-events-none, and
+ * excluded from /embed by the root layout.
  */
 
-const LIGHT_PALETTE: ColorDef[] = [
-  { type: "solid", value: "#0e7490" },
-  { type: "solid", value: "#64748b" },
-];
+const CHARSET =
+  " .,:;Il!i~+_-?][}{1)(|/tfjrxnuvczXYUJCLQ0OZmwqpdbkhao*#MW&8%B@$</>;{}()";
 
-const DARK_PALETTE: ColorDef[] = [
-  { type: "solid", value: "#22d3ee" },
-  { type: "solid", value: "#94a3b8" },
-];
-
-const subscribeDark = (onChange: () => void): (() => void) => {
-  const observer = new MutationObserver(onChange);
-  observer.observe(document.documentElement, {
-    attributes: true,
-    attributeFilter: ["class"],
-  });
-  return () => observer.disconnect();
-};
-
-const getDark = (): boolean =>
-  document.documentElement.classList.contains("dark");
-const getServerDark = (): boolean => false;
-const subscribeNothing = (): (() => void) => () => undefined;
-const getTrue = (): boolean => true;
-const getFalse = (): boolean => false;
+function hash(x: number, y: number): number {
+  let h = Math.imul(x + 1, 374761393) ^ Math.imul(y + 1, 668265263);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return (h ^ (h >>> 16)) >>> 0;
+}
 
 export function AsciiBackground() {
-  const dark = useSyncExternalStore(subscribeDark, getDark, getServerDark);
-  // Mount the wave only after hydration: the package's CJS entrypoint
-  // hands SSR an exports object instead of the component, which crashes
-  // server rendering — and a decorative canvas has no SSR value anyway.
-  const mounted = useSyncExternalStore(subscribeNothing, getTrue, getFalse);
+  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return undefined;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return undefined;
+
+    let alive = true;
+
+    const draw = () => {
+      const dark = document.documentElement.classList.contains("dark");
+      const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      const width = window.innerWidth;
+      const height = window.innerHeight;
+      canvas.width = Math.round(width * dpr);
+      canvas.height = Math.round(height * dpr);
+      const cellCss = width < 640 ? 18 : 22;
+      const cell = cellCss * dpr;
+      const cols = Math.ceil(width / cellCss);
+      const rows = Math.ceil(height / cellCss);
+      const baseColor = dark ? "#94a3b8" : "#64748b";
+      const accentColor = dark ? "#22d3ee" : "#0e7490";
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.font = `${cell * 0.92}px "JetBrains Mono", ui-monospace, monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const h = hash(x, y);
+          const char = CHARSET[h % CHARSET.length] ?? " ";
+          if (char === " ") continue;
+          const wave =
+            0.5 +
+            0.5 *
+              Math.sin(x * 0.32) *
+              Math.cos(y * 0.27) *
+              Math.sin((x + y) * 0.11);
+          ctx.globalAlpha = 0.12 + 0.3 * wave;
+          ctx.fillStyle = h % 29 === 0 ? accentColor : baseColor;
+          ctx.fillText(char, (x + 0.5) * cell, (y + 0.5) * cell);
+        }
+      }
+      ctx.globalAlpha = 1;
+    };
+
+    const observer = new MutationObserver(draw);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    });
+    window.addEventListener("resize", draw);
+    void document.fonts?.ready.then(() => {
+      if (alive) draw();
+    });
+    draw();
+
+    return () => {
+      alive = false;
+      observer.disconnect();
+      window.removeEventListener("resize", draw);
+    };
+  }, []);
 
   return (
-    <div
+    <canvas
+      ref={canvasRef}
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 -z-10 overflow-hidden"
-    >
-      {mounted ? (
-        <AsciiWave
-          gap={30}
-          radiusVmin={36}
-          speedIn={0.45}
-          speedOut={0.55}
-          restScale={0.55}
-          minHoverScale={1.3}
-          maxHoverScale={3.2}
-          waveSpeed={1100}
-          waveWidth={170}
-          chars="</>{}()[]#$%&*+=?01JS"
-          palette={dark ? DARK_PALETTE : LIGHT_PALETTE}
-          colorMode
-          backgroundColor={dark ? "#020617" : "#f8fafc"}
-        />
-      ) : null}
-    </div>
+      className="pointer-events-none fixed inset-0 -z-10 h-full w-full"
+    />
   );
 }
