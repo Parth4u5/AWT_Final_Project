@@ -92,18 +92,18 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
     }`;
 
   const mobileLinkClass = ({ isActive }: { isActive: boolean }) =>
-    `rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${FOCUS_RING} ${
+    `rounded-control px-3 py-2.5 text-sm font-medium transition-colors ${FOCUS_RING} ${
       isActive
         ? "bg-cyan-500/10 text-cyan-800 dark:bg-cyan-400/10 dark:text-cyan-200"
         : "text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
     }`;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4">
+    <div className="pointer-events-none fixed inset-x-0 top-4 z-50 px-4 sm:px-6 lg:px-10">
       <nav
         ref={navRef}
         aria-label="Primary Navigation"
-        className="pointer-events-auto relative grid w-fit max-w-[calc(100vw-2rem)] grid-cols-[auto_1fr_auto] items-center gap-2 rounded-full border border-slate-200 bg-white/80 py-2 pr-2 pl-3 backdrop-blur-md sm:gap-3 dark:border-slate-800/80 dark:bg-[#0F172A]/80"
+        className="rounded-tile shadow-tile pointer-events-auto relative mx-auto grid w-full max-w-[1600px] grid-cols-[auto_1fr_auto] items-center gap-2 border border-slate-200 bg-white/80 py-2 pr-2 pl-3 backdrop-blur-md sm:gap-3 dark:border-slate-800/80 dark:bg-slate-900/80 dark:shadow-none"
       >
         {/* Brand */}
         <Link
@@ -114,7 +114,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
           <span className="rounded-xl bg-cyan-500/15 p-1.5 text-cyan-600 ring-1 ring-cyan-500/25 dark:text-cyan-300">
             <Workflow size={18} aria-hidden />
           </span>
-          <span className="font-display hidden text-base font-bold tracking-tight whitespace-nowrap text-slate-900 min-[420px]:inline lg:hidden xl:inline dark:text-white">
+          <span className="font-display text-base font-bold tracking-tight whitespace-nowrap text-slate-900 dark:text-white">
             JS Flow
           </span>
         </Link>
@@ -238,7 +238,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
         {menuOpen ? (
           <div
             id="mobile-nav-menu"
-            className="absolute top-full left-1/2 mt-3 w-[min(92vw,340px)] -translate-x-1/2 rounded-2xl border border-slate-200 bg-white/95 p-2 shadow-xl shadow-slate-950/10 backdrop-blur-md lg:hidden dark:border-slate-800/80 dark:bg-[#0F172A]/95 dark:shadow-black/40"
+            className="rounded-tile absolute top-full left-1/2 mt-3 w-[min(92vw,340px)] -translate-x-1/2 border border-slate-200 bg-white/95 p-2 shadow-xl shadow-slate-950/10 backdrop-blur-md lg:hidden dark:border-slate-800/80 dark:bg-slate-900/95 dark:shadow-black/40"
           >
             <div className="flex flex-col">
               {CENTER_LINKS.map((link) => (
@@ -260,7 +260,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
                 <button
                   type="button"
                   onClick={() => void handleLogout()}
-                  className={`w-full rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-400/10 ${FOCUS_RING}`}
+                  className={`rounded-control w-full px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-300 dark:hover:bg-rose-400/10 ${FOCUS_RING}`}
                 >
                   {t("nav.logout")}
                 </button>

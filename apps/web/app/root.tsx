@@ -12,6 +12,7 @@ import {
 
 import { initAuthSession } from "../src/api/Client";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
+import { Footer } from "../src/components/Footer";
 import Navbar from "../src/components/Navbar";
 import { PwaInstallPrompt } from "../src/components/PwaInstallPrompt";
 import { ConfirmProvider } from "../src/components/ui/confirm-dialog";
@@ -160,12 +161,17 @@ export default function App() {
           {isEmbed ? null : (
             <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
           )}
-          {/* Spacer for the fixed floating navbar: pill top-4 (16px) + ~52px
-              bar height + breathing room ≈ pt-20. Pages keep their own
-              padding below this. */}
+          {/* Spacer for the fixed navbar tile: top-4 (16px) + ~52px bar
+              height + breathing room ≈ pt-20. Pages keep their own padding
+              below this. */}
           {isEmbed ? null : <div aria-hidden className="h-[76px] sm:h-20" />}
           {isEmbed ? null : <PwaInstallPrompt />}
           <Outlet />
+          {isEmbed ? null : (
+            <div className="mx-auto w-full max-w-[1600px] px-4 pb-10 sm:px-6 lg:px-10">
+              <Footer />
+            </div>
+          )}
           <Toaster />
         </ConfirmProvider>
       </LanguageProvider>
