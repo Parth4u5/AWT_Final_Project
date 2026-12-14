@@ -15,9 +15,9 @@ describe("workspace tour", () => {
     const onClose = vi.fn();
     render(<Tour open onClose={onClose} />);
 
-    expect(screen.getByText("Write code here")).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: "Next" }));
     expect(screen.getByText("Run, step, scrub")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Next" }));
+    expect(screen.getByText("Write code here")).toBeTruthy();
 
     fireEvent.click(screen.getByRole("button", { name: "Skip tour" }));
     expect(onClose).toHaveBeenCalledTimes(1);

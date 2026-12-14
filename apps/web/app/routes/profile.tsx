@@ -69,7 +69,7 @@ export default function PublicProfilePage() {
 
   return (
     <BentoGrid className="py-8">
-      <Tile span={8} tabletSpan={6} className="p-6">
+      <Tile span={12} className="p-6">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <h1 className="font-display text-3xl font-bold">{profile.name}</h1>

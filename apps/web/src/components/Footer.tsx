@@ -10,7 +10,6 @@ export function Footer() {
   return (
     <Tile
       as="footer"
-      span={12}
       variant="muted"
       className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 text-sm text-slate-500 dark:text-slate-400"
     >

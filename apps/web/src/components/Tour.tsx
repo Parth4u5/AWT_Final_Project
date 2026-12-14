@@ -11,14 +11,14 @@ interface TourStep {
 
 const TOUR_STEPS: TourStep[] = [
   {
-    selector: '[data-tour="editor"]',
-    title: "Write code here",
-    body: "This is your program. Click a line number in the gutter to set a breakpoint — playback will pause when execution reaches it.",
-  },
-  {
     selector: '[data-tour="controls"]',
     title: "Run, step, scrub",
     body: "Run executes the program and records every step. Step moves one event at a time, and the timeline slider scrubs the recording in both directions.",
+  },
+  {
+    selector: '[data-tour="editor"]',
+    title: "Write code here",
+    body: "This is your program. Click a line number in the gutter to set a breakpoint — playback will pause when execution reaches it.",
   },
   {
     selector: '[data-tour="graph"]',

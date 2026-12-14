@@ -14,7 +14,7 @@ describe("BentoGrid / Tile", () => {
     expect(grid?.className).toContain("grid-cols-1");
     expect(grid?.className).toContain("md:grid-cols-6");
     expect(grid?.className).toContain("lg:grid-cols-12");
-    expect(grid?.className).toContain("gap-4");
+    expect(grid?.className).toContain("gap-gutter");
     expect(grid?.className).toContain("max-w-[1600px]");
   });
 

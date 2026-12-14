@@ -22,16 +22,14 @@
   --radius-card: 1.5rem;
   --radius-control: 0.75rem;
 
-  /* One consistent gutter between tiles (16px) at every breakpoint. */
-  --space-gutter: 1rem;
+  /* One consistent gutter between tiles (16px) at every breakpoint;
+     consumed by BentoGrid as `gap-gutter`. */
   --spacing-gutter: 1rem;
 
   /* Separation by surface + hairline border first; shadow stays whisper-soft
      and is only strengthened on clickable-tile hover (see Tile). */
   --shadow-tile: 0 1px 2px rgb(15 23 42 / 0.05);
   --shadow-tile-hover: 0 10px 28px -12px rgb(15 23 42 / 0.18);
-
-  --duration-tile: 200ms;
 
   --text-xxs: 0.75rem;
   --text-xs: 0.875rem;

@@ -46,11 +46,11 @@ const Register = ({ darkMode }: RegisterProps) => {
   };
 
   return (
-    <BentoGrid className="py-10 md:py-16">
+    <BentoGrid className="min-h-[72vh] content-center py-10 md:py-16">
       <Tile
-        span={5}
+        span={4}
         tabletSpan={4}
-        className="p-8 md:col-start-2 lg:col-start-4"
+        className="p-8 md:col-start-2 lg:col-start-5"
       >
         <form onSubmit={handleSubmit(onSubmit)} noValidate>
           <h2 className="font-display mb-3 text-center text-3xl font-bold tracking-tight text-slate-900 dark:text-white">

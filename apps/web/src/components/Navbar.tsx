@@ -114,7 +114,7 @@ export default function Navbar({ darkMode, onToggleTheme }: NavbarProps) {
           <span className="rounded-xl bg-cyan-500/15 p-1.5 text-cyan-600 ring-1 ring-cyan-500/25 dark:text-cyan-300">
             <Workflow size={18} aria-hidden />
           </span>
-          <span className="font-display text-base font-bold tracking-tight whitespace-nowrap text-slate-900 dark:text-white">
+          <span className="font-display hidden text-base font-bold tracking-tight whitespace-nowrap text-slate-900 min-[420px]:inline dark:text-white">
             JS Flow
           </span>
         </Link>

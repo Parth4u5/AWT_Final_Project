@@ -484,7 +484,10 @@ export function Workspace({
       />
       <ExecutionLog
         logs={visibleLogs}
-        className={tileSpanClasses(user ? 6 : 12, user ? 3 : 6)}
+        className={tileSpanClasses(
+          user || !initialized ? 6 : 12,
+          user || !initialized ? 3 : 6,
+        )}
       />
       {user ? (
         <TutorPanel

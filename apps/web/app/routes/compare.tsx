@@ -20,7 +20,7 @@ console.log(a);`;
 export default function Compare() {
   return (
     <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-10">
-      <Tile span={12} className="p-4 sm:p-5">
+      <Tile className="p-4 sm:p-5">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <h1 className="font-display text-xl font-bold tracking-tight text-slate-900 dark:text-white">
             Compare two snippets

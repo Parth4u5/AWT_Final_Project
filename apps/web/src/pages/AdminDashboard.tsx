@@ -323,48 +323,50 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
 
       {/* Stats Section */}
       {activeTab === "stats" && (
-        <>
-          <Tile span={3} tabletSpan={3} className="p-6">
-            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
-              Total Users
-            </p>
-            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {stats?.users.total ?? users.length}
-            </p>
-          </Tile>
-
-          <Tile span={3} tabletSpan={3} className="p-6">
-            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
-              Admins
-            </p>
-            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {stats?.users.admins ?? adminCount}
-            </p>
-          </Tile>
-
-          <Tile span={3} tabletSpan={3} className="p-6">
-            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
-              Regular Users
-            </p>
-            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {stats ? stats.users.total - stats.users.admins : userCount}
-            </p>
-            {stats && stats.users.banned > 0 ? (
-              <p className="mt-1 text-xs text-red-500 dark:text-red-400">
-                {stats.users.banned} banned
+        <Tile span={12} className="p-0">
+          <div className="grid grid-cols-2 divide-slate-200 md:grid-cols-4 md:divide-x dark:divide-slate-800">
+            <div className="p-6">
+              <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
+                Total Users
               </p>
-            ) : null}
-          </Tile>
+              <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {stats?.users.total ?? users.length}
+              </p>
+            </div>
 
-          <Tile span={3} tabletSpan={3} className="p-6">
-            <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
-              Code Examples
-            </p>
-            <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
-              {stats?.examples.total ?? examples.length}
-            </p>
-          </Tile>
-        </>
+            <div className="p-6">
+              <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
+                Admins
+              </p>
+              <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {stats?.users.admins ?? adminCount}
+              </p>
+            </div>
+
+            <div className="p-6">
+              <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
+                Regular Users
+              </p>
+              <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {stats ? stats.users.total - stats.users.admins : userCount}
+              </p>
+              {stats && stats.users.banned > 0 ? (
+                <p className="mt-1 text-xs text-red-500 dark:text-red-400">
+                  {stats.users.banned} banned
+                </p>
+              ) : null}
+            </div>
+
+            <div className="p-6">
+              <p className="mb-1 text-sm text-slate-500 dark:text-slate-400">
+                Code Examples
+              </p>
+              <p className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                {stats?.examples.total ?? examples.length}
+              </p>
+            </div>
+          </div>
+        </Tile>
       )}
 
       {/* Tab Navigation */}
@@ -774,7 +776,7 @@ const AdminDashboard = ({ darkMode }: AdminDashboardProps) => {
       {/* Challenges Tab */}
       {activeTab === "challenges" && !loading && (
         <div className={`${tileSpanClasses(12)} space-y-6`}>
-          <Tile span={12} className="p-5 sm:p-8">
+          <Tile className="p-5 sm:p-8">
             <h2 className="mb-6 text-2xl font-bold text-slate-900 dark:text-white">
               Challenges ({challenges.length})
             </h2>

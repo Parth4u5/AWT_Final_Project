@@ -18,6 +18,10 @@ import { useConfirm } from "./ui/confirm-context";
  * Player stats, saved sessions, and challenge progress for /dashboard.
  * (Phase 5 sections originally added to the legacy UserDashboard page,
  * which the framework routes no longer render.)
+ *
+ * Contract: render inside a `BentoGrid` — the returned Tiles are grid
+ * items and only lay out correctly as direct grid children (the
+ * dashboard route does this); elsewhere they stack full-width.
  */
 export function DashboardSections() {
   const confirm = useConfirm();

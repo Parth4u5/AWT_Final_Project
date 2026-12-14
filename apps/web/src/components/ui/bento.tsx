@@ -60,8 +60,8 @@ export function tileSpanClasses(
 function deriveTabletSpan(span: DesktopSpan): TabletSpan {
   if (span >= 8) return 6;
   if (span >= 4) return 3;
-  if (span === 1 || span === 2 || span === 3) return span;
-  return 6;
+  // Remaining spans are 1–3 by construction.
+  return span as TabletSpan;
 }
 
 export interface BentoGridProps extends HTMLAttributes<HTMLElement> {
@@ -80,7 +80,7 @@ export function BentoGrid({
   return (
     <Tag
       className={cn(
-        "mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-4 px-4 sm:px-6 md:grid-cols-6 lg:grid-cols-12 lg:px-10",
+        "gap-gutter mx-auto grid w-full max-w-[1600px] grid-cols-1 px-4 sm:px-6 md:grid-cols-6 lg:grid-cols-12 lg:px-10",
         className,
       )}
       {...props}

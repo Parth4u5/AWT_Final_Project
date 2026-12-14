@@ -53,10 +53,7 @@ export default function Playground() {
 
   return (
     <main className="mx-auto w-full max-w-[1600px] px-4 py-6 sm:px-6 lg:px-10">
-      <Tile
-        span={12}
-        className="mb-4 flex flex-wrap items-baseline justify-between gap-2 p-4"
-      >
+      <Tile className="mb-4 flex flex-wrap items-baseline justify-between gap-2 p-4">
         <h1 className="font-display text-xl">Playground</h1>
         <Link
           to="/compare"
