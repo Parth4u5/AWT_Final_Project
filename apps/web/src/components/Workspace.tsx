@@ -35,6 +35,7 @@ import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
 import { Tour, TOUR_SEEN_KEY } from "./Tour";
 import { TutorPanel } from "./TutorPanel";
+import { Tile, tileSpanClasses } from "./ui/bento";
 import { displayValue } from "./value-display";
 import { WatchPanel } from "./WatchPanel";
 
@@ -240,7 +241,8 @@ export function Workspace({
   const effectiveStack = stackAt(state.events, state.cursor);
 
   // The editor canvas grows with the program (capped, then it scrolls
-  // internally) instead of reserving a fixed 24rem void under short code.
+  // internally); the tile wrapper only sets this as a minimum height and
+  // the canvas fills the rest of its tile beside the flow graph.
   const editorHeightRem = Math.min(
     30,
     Math.max(12, code.split("\n").length * 1.5 + 3.5),
@@ -256,8 +258,9 @@ export function Workspace({
     );
 
   return (
-    <div className="grid items-start gap-4 lg:grid-cols-3">
-      <section className="lg:sticky lg:top-4 lg:col-span-1">
+    <div className="grid grid-cols-1 gap-4 md:grid-cols-6 lg:grid-cols-12">
+      {/* Controls tile: playback transport plus session actions. */}
+      <Tile as="section" span={12} className="p-4">
         <Toolbar
           playing={state.playing}
           speed={state.speed}
@@ -398,12 +401,30 @@ export function Workspace({
             </button>
           </form>
         ) : null}
+      </Tile>
+
+      {/* Timeline tile directly under the transport controls: scrubbing is
+          part of the same step loop, so it stays adjacent at every width. */}
+      <Tile span={12} className="px-4 py-3">
+        <Timeline
+          current={state.cursor}
+          total={state.events.length}
+          onSeek={(index) => {
+            if (isWalled) return;
+            controller.seek(index);
+            seek(index);
+          }}
+        />
+      </Tile>
+
+      {/* Editor tile */}
+      <Tile span={5} tabletSpan={6} className="p-3 sm:p-4">
         <Suspense
           fallback={<TextAreaEditor value={code} onChange={handleCodeChange} />}
         >
           <div
-            className="mt-3 transition-[height] duration-300"
-            style={{ height: `${editorHeightRem}rem` }}
+            className="h-full"
+            style={{ minHeight: `${editorHeightRem}rem` }}
             data-tour="editor"
           >
             <CodeEditor
@@ -423,65 +444,59 @@ export function Workspace({
             {error}
           </div>
         ) : null}
-        <div className="mt-3 space-y-3">
-          <ExecutionLog logs={visibleLogs} />
-          <WatchPanel
-            variables={variables}
-            watch={watch}
-            onAdd={(name) => setWatch((current) => [...current, name])}
-            onRemove={(name) =>
-              setWatch((current) => current.filter((item) => item !== name))
-            }
-          />
-        </div>
-      </section>
+      </Tile>
 
-      <section className="space-y-3 lg:col-span-2">
-        <div className="rounded-card border border-slate-200 px-4 py-3 dark:border-slate-800">
-          <Timeline
-            current={state.cursor}
-            total={state.events.length}
-            onSeek={(index) => {
-              if (isWalled) return;
-              controller.seek(index);
-              seek(index);
-            }}
-          />
-        </div>
-        <div className="grid gap-3 md:grid-cols-2">
-          <ErrorBoundary label="scope inspector">
-            <ScopeInspector scope={effectiveScope} frames={effectiveStack} />
-          </ErrorBoundary>
-          <CallStackPanel
-            frames={effectiveStack}
-            operation={
-              state.current ? describeFlowEvent(state.current).title : undefined
-            }
-            onSeek={(line) => {
-              const index = state.events.findIndex(
-                (event) => event.line === line,
-              );
-              if (index >= 0) controller.seek(index);
-            }}
-          />
-        </div>
-        <FlowGraph
-          events={state.events}
-          cursor={state.cursor}
-          scopeVariables={scopeVariables}
-          finalGlobals={state.result?.globals}
+      {/* Flow graph tile — the dominant visual */}
+      <FlowGraph
+        events={state.events}
+        cursor={state.cursor}
+        scopeVariables={scopeVariables}
+        finalGlobals={state.result?.globals}
+        className={tileSpanClasses(7, 6)}
+      />
+
+      <ErrorBoundary label="scope inspector">
+        <ScopeInspector
+          scope={effectiveScope}
+          frames={effectiveStack}
+          className={tileSpanClasses(4, 3)}
         />
-        {user ? (
-          <TutorPanel
-            code={code}
-            line={state.current?.line ?? 1}
-            event={state.current}
-            scope={state.current?.scope}
-            stack={state.current?.stack}
-            error={error}
-          />
-        ) : null}
-      </section>
+      </ErrorBoundary>
+      <CallStackPanel
+        className={tileSpanClasses(4, 3)}
+        frames={effectiveStack}
+        operation={
+          state.current ? describeFlowEvent(state.current).title : undefined
+        }
+        onSeek={(line) => {
+          const index = state.events.findIndex((event) => event.line === line);
+          if (index >= 0) controller.seek(index);
+        }}
+      />
+      <WatchPanel
+        variables={variables}
+        watch={watch}
+        onAdd={(name) => setWatch((current) => [...current, name])}
+        onRemove={(name) =>
+          setWatch((current) => current.filter((item) => item !== name))
+        }
+        className={tileSpanClasses(4, 6)}
+      />
+      <ExecutionLog
+        logs={visibleLogs}
+        className={tileSpanClasses(user ? 6 : 12, user ? 3 : 6)}
+      />
+      {user ? (
+        <TutorPanel
+          code={code}
+          line={state.current?.line ?? 1}
+          event={state.current}
+          scope={state.current?.scope}
+          stack={state.current?.stack}
+          error={error}
+          className={tileSpanClasses(6, 3)}
+        />
+      ) : null}
 
       <AnonymousWall open={wallIsOpen} onClose={() => setWallOpen(false)} />
       <Tour open={tourOpen} onClose={() => setTourOpen(false)} />

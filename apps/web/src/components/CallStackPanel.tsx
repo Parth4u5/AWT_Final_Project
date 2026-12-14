@@ -1,6 +1,7 @@
 import type { CallFrame } from "@jsflow/engine";
 import { Zap } from "lucide-react";
 
+import { cn } from "../lib/cn";
 import { Button } from "./ui/button";
 import { displayValue } from "./value-display";
 
@@ -9,6 +10,8 @@ interface CallStackPanelProps {
   onSeek: (line: number) => void;
   /** Plain-language description of the operation at the current step. */
   operation?: string | undefined;
+  /** Extra classes on the root tile (e.g. bento spans from Workspace). */
+  className?: string;
 }
 
 function argsSummary(frame: CallFrame): string {
@@ -28,12 +31,16 @@ export function CallStackPanel({
   frames,
   onSeek,
   operation,
+  className,
 }: CallStackPanelProps) {
   const newestFirst = [...frames].reverse();
   return (
     <section
       aria-label="Call stack"
-      className="rounded-card flex h-full flex-col border border-slate-200 p-4 dark:border-slate-800"
+      className={cn(
+        "rounded-tile shadow-tile flex h-full flex-col border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none",
+        className,
+      )}
     >
       <h3 className="text-sm font-semibold">Call stack</h3>
       <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">

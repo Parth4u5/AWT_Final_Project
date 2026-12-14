@@ -1,19 +1,26 @@
+import { cn } from "../lib/cn";
+
 interface ExecutionLogProps {
   logs: string[];
+  /** Extra classes on the root tile (e.g. bento spans from Workspace). */
+  className?: string;
 }
 
-export function ExecutionLog({ logs }: ExecutionLogProps) {
+export function ExecutionLog({ logs, className }: ExecutionLogProps) {
   return (
     <section
       data-tour="log"
-      className="rounded-card flex max-h-64 flex-col border border-slate-200 p-4 dark:border-slate-800"
+      className={cn(
+        "rounded-tile shadow-tile flex h-full flex-col border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none",
+        className,
+      )}
     >
       <h3 className="text-xs tracking-wide uppercase">Execution Log</h3>
       <div
         role="log"
         aria-live="polite"
         aria-label="Execution output"
-        className="mt-3 min-h-0 flex-1 overflow-auto font-mono text-xs"
+        className="mt-3 max-h-64 min-h-0 flex-1 overflow-auto font-mono text-xs"
       >
         {logs.length === 0 ? (
           <p className="text-state-idle">No logs yet</p>

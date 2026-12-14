@@ -1,7 +1,7 @@
 import { render } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { BentoGrid, Tile } from "./bento";
+import { BentoGrid, Tile, tileSpanClasses } from "./bento";
 
 describe("BentoGrid / Tile", () => {
   it("lays out 1 column on mobile, 6 on tablet, 12 on desktop with one gutter", () => {
@@ -71,6 +71,14 @@ describe("BentoGrid / Tile", () => {
       </Tile>,
     );
     expect(container.firstElementChild?.tagName).toBe("FOOTER");
+  });
+
+  it("exposes tileSpanClasses for applying spans to panel components", () => {
+    const cls = tileSpanClasses(7, 3);
+    expect(cls).toContain("col-span-1");
+    expect(cls).toContain("md:col-span-3");
+    expect(cls).toContain("lg:col-span-7");
+    expect(tileSpanClasses(12)).toContain("md:col-span-6");
   });
 
   it("can render as its child (whole-tile link) via asChild", () => {

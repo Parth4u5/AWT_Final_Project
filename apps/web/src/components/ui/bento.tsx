@@ -40,6 +40,22 @@ const TABLET_SPAN: Record<TabletSpan, string> = {
   6: "md:col-span-6",
 };
 
+/**
+ * Span classes for applying tile spans to components that render their own
+ * surface (workspace panels), where wrapping in a `Tile` would double-frame.
+ */
+// eslint-disable-next-line react-refresh/only-export-components
+export function tileSpanClasses(
+  span: DesktopSpan,
+  tabletSpan?: TabletSpan,
+): string {
+  return cn(
+    "col-span-1",
+    TABLET_SPAN[tabletSpan ?? deriveTabletSpan(span)],
+    DESKTOP_SPAN[span],
+  );
+}
+
 /** Sensible tablet default when a tile does not state one explicitly. */
 function deriveTabletSpan(span: DesktopSpan): TabletSpan {
   if (span >= 8) return 6;
@@ -114,9 +130,8 @@ export function Tile({
   ...props
 }: TileProps) {
   const classes = cn(
-    "col-span-1 rounded-tile",
-    TABLET_SPAN[tabletSpan ?? deriveTabletSpan(span)],
-    DESKTOP_SPAN[span],
+    tileSpanClasses(span, tabletSpan),
+    "rounded-tile",
     TILE_VARIANT[variant],
     interactive &&
       "duration-200 motion-safe:transition motion-safe:hover:-translate-y-0.5 hover:shadow-tile-hover",

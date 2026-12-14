@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { cn } from "../lib/cn";
 import {
   buildCallTreeData,
   CALL_NODE_WIDTH,
@@ -71,6 +72,8 @@ interface FlowGraphProps {
   scopeVariables?: Record<string, EngineValue> | undefined;
   /** Final program globals, used for the data view before any snapshot. */
   finalGlobals?: Record<string, EngineValue> | undefined;
+  /** Extra classes on the root tile (ignored expanded/fullscreen). */
+  className?: string;
 }
 
 type GraphView = "flow" | "call" | "data";
@@ -483,6 +486,7 @@ export function FlowGraph({
   cursor,
   scopeVariables,
   finalGlobals,
+  className,
 }: FlowGraphProps) {
   const instanceRef = useRef<ReactFlowInstance | null>(null);
   const panelRef = useRef<HTMLElement | null>(null);
@@ -721,7 +725,10 @@ export function FlowGraph({
           ? "flow-graph flex h-full w-full flex-col bg-white dark:bg-slate-950"
           : expanded
             ? "flow-graph fixed inset-0 z-50 flex flex-col bg-white dark:bg-slate-950"
-            : "flow-graph rounded-card flex h-[26rem] flex-col overflow-hidden border border-slate-200 bg-white lg:h-[30rem] dark:border-slate-800 dark:bg-slate-950"
+            : cn(
+                "flow-graph rounded-tile shadow-tile flex h-[26rem] flex-col overflow-hidden border border-slate-200 bg-white lg:h-[30rem] dark:border-slate-800 dark:bg-slate-950 dark:shadow-none",
+                className,
+              )
       }
     >
       <FlowGraphChrome

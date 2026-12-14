@@ -1,5 +1,6 @@
 import type { CallFrame, EngineValue, ScopeSnapshot } from "@jsflow/engine";
 
+import { cn } from "../lib/cn";
 import { displayValue } from "./value-display";
 
 interface ScopeInspectorProps {
@@ -7,6 +8,8 @@ interface ScopeInspectorProps {
   changed?: Set<string> | undefined;
   /** Live call frames (outermost first) used to name function scopes. */
   frames?: CallFrame[] | undefined;
+  /** Extra classes on the root tile (e.g. bento spans from Workspace). */
+  className?: string;
 }
 
 interface ScopeLevel {
@@ -23,6 +26,7 @@ export function ScopeInspector({
   scope,
   changed,
   frames,
+  className,
 }: ScopeInspectorProps) {
   const levels: ScopeLevel[] = [];
   if (scope) {
@@ -54,7 +58,10 @@ export function ScopeInspector({
   return (
     <section
       aria-label="Scope"
-      className="rounded-card flex h-full flex-col border border-slate-200 p-4 dark:border-slate-800"
+      className={cn(
+        "rounded-tile shadow-tile flex h-full flex-col border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none",
+        className,
+      )}
     >
       <h3 className="text-sm font-semibold">Scope</h3>
       <p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">

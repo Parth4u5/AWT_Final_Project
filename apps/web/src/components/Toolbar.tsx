@@ -36,7 +36,7 @@ export function Toolbar({
       <Button variant="ghost" onClick={onReset} aria-label="Reset playback">
         Reset
       </Button>
-      <label className="ml-auto flex items-center gap-2 text-xs">
+      <label className="flex items-center gap-2 text-xs">
         Speed
         <select
           aria-label="Playback speed"
@@ -47,7 +47,7 @@ export function Toolbar({
               raw === "instant" ? "instant" : (Number(raw) as PlaybackSpeed),
             );
           }}
-          className="rounded-control border border-slate-600 bg-slate-900 px-2 py-1"
+          className="rounded-control border border-slate-600 bg-slate-900 px-2 py-1 text-slate-100"
         >
           {SPEEDS.map((option) => (
             <option key={String(option)} value={String(option)}>

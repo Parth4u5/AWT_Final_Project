@@ -67,7 +67,7 @@ const editorFontTheme = EditorView.theme({
 
 /** OneDark-compatible editor chrome without OneDark's syntax palette. */
 const editorChromeTheme = EditorView.theme({
-  "&": { backgroundColor: "#282c34", color: "#e8eaee" },
+  "&": { backgroundColor: "#282c34", color: "#e8eaee", height: "100%" },
   ".cm-content": { caretColor: "#e8eaee" },
   ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#e8eaee" },
   "&.cm-focused .cm-selectionBackground, .cm-selectionBackground, .cm-content ::selection":
@@ -281,7 +281,7 @@ export default function CodeEditor({
   return (
     <div
       ref={host}
-      className="rounded-card h-full overflow-hidden border border-slate-200 dark:border-slate-800"
+      className="rounded-control h-full overflow-hidden border border-slate-200 dark:border-slate-800"
       aria-label="JavaScript source editor"
     />
   );

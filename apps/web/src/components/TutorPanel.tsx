@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { ApiClientError } from "../api/Client";
 import { fetchTutorStatus, streamTutorExplain } from "../api/tutorApi";
+import { cn } from "../lib/cn";
 
 export interface TutorPanelProps {
   code: string;
@@ -13,6 +14,8 @@ export interface TutorPanelProps {
   stack?: readonly TutorStackFrame[] | undefined;
   /** Current engine error message, when the last run failed. */
   error?: string | null | undefined;
+  /** Extra classes on the root tile (e.g. bento spans from Workspace). */
+  className?: string;
 }
 
 const BUTTON_CLASS =
@@ -31,6 +34,7 @@ export function TutorPanel({
   scope,
   stack,
   error,
+  className,
 }: TutorPanelProps) {
   const [enabled, setEnabled] = useState<boolean | null>(null);
   const [question, setQuestion] = useState("");
@@ -131,7 +135,10 @@ export function TutorPanel({
     <section
       aria-label="AI tutor"
       data-tour="tutor"
-      className="rounded-card border border-slate-200 p-4 dark:border-slate-800"
+      className={cn(
+        "rounded-tile shadow-tile border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none",
+        className,
+      )}
     >
       <div className="flex flex-wrap items-center gap-2">
         <h3 className="text-xs font-bold tracking-wide uppercase">AI Tutor</h3>

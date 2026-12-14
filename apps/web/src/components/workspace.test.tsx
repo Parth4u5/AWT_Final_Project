@@ -6,8 +6,45 @@ import { ExecutionLog } from "./ExecutionLog";
 import { ScopeInspector } from "./ScopeInspector";
 import { Timeline } from "./Timeline";
 import { Toolbar } from "./Toolbar";
+import { tileSpanClasses } from "./ui/bento";
 
 describe("workspace controls", () => {
+  it("keeps the speed select readable on its always-dark surface", () => {
+    render(
+      <Toolbar
+        playing={false}
+        speed={1}
+        onRun={() => undefined}
+        onPause={() => undefined}
+        onStep={() => undefined}
+        onSpeed={() => undefined}
+        onReset={() => undefined}
+      />,
+    );
+    const select = screen.getByLabelText("Playback speed");
+    expect(select.className).toContain("bg-slate-900");
+    expect(select.className).toContain("text-slate-100");
+  });
+
+  it("applies bento tile spans and surfaces to inspector panels", () => {
+    render(
+      <div>
+        <ScopeInspector scope={undefined} className={tileSpanClasses(4, 3)} />
+        <ExecutionLog logs={[]} className={tileSpanClasses(6, 3)} />
+      </div>,
+    );
+
+    const scope = screen.getByLabelText("Scope");
+    expect(scope.className).toContain("lg:col-span-4");
+    expect(scope.className).toContain("md:col-span-3");
+    expect(scope.className).toContain("rounded-tile");
+    expect(scope.className).toContain("bg-white");
+
+    const log = screen.getByRole("log").closest("section");
+    expect(log?.className).toContain("lg:col-span-6");
+    expect(log?.className).toContain("rounded-tile");
+  });
+
   it("renders typed log lines in an ARIA live region", () => {
     render(<ExecutionLog logs={["Line 1: console.log -> 3"]} />);
     const log = screen.getByRole("log");
