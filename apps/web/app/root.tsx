@@ -11,6 +11,7 @@ import {
 } from "react-router";
 
 import { initAuthSession } from "../src/api/Client";
+import { AsciiBackground } from "../src/components/AsciiBackground";
 import { ErrorBoundary } from "../src/components/ErrorBoundary";
 import { Footer } from "../src/components/Footer";
 import Navbar from "../src/components/Navbar";
@@ -158,6 +159,7 @@ export default function App() {
     <ErrorBoundary label="route">
       <LanguageProvider>
         <ConfirmProvider>
+          {isEmbed ? null : <AsciiBackground />}
           {isEmbed ? null : (
             <Navbar darkMode={darkMode} onToggleTheme={toggleTheme} />
           )}
