@@ -238,9 +238,9 @@ body {
 }
 
 @layer components {
-    /* One flat surface everywhere: tone step + hairline border, no shadow. */
+    /* One flat surface everywhere: tone step + hairline border + whisper shadow. */
     .ui-card {
-        @apply rounded-card bg-white dark:bg-slate-900;
+        @apply rounded-card border border-slate-200 bg-white shadow-tile dark:border-slate-800 dark:bg-slate-900 dark:shadow-none;
     }
 
     .ui-input {
