@@ -51,7 +51,7 @@ function Section({
 
 export default function Docs() {
   return (
-    <BentoGrid className="py-10 md:py-14">
+    <BentoGrid as="main" className="py-10 md:py-14">
       <Tile span={12} className="p-6 sm:p-8">
         <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 dark:text-white">
           Documentation

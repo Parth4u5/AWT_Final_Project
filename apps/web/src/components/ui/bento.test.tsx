@@ -18,6 +18,11 @@ describe("BentoGrid / Tile", () => {
     expect(grid?.className).toContain("max-w-[1600px]");
   });
 
+  it("can render as the main landmark", () => {
+    const { container } = render(<BentoGrid as="main">Content</BentoGrid>);
+    expect(container.firstElementChild?.tagName).toBe("MAIN");
+  });
+
   it("maps a desktop span to lg:col-span and derives a tablet span", () => {
     const { container } = render(<Tile span={8}>Hero</Tile>);
     expect(container.firstElementChild?.className).toContain("lg:col-span-8");

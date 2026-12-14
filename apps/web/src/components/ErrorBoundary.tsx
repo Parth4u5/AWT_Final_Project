@@ -1,10 +1,13 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 
+import { cn } from "../lib/cn";
 import { captureWebSentryException } from "../utils/sentry";
 
 interface Props {
   children: ReactNode;
   label: string;
+  /** Extra classes on the fallback panel (e.g. bento spans in Workspace). */
+  className?: string;
 }
 
 interface State {
@@ -31,7 +34,10 @@ export class ErrorBoundary extends Component<Props, State> {
       return (
         <div
           role="alert"
-          className="rounded-card border-state-error border p-6"
+          className={cn(
+            "rounded-tile border-state-error border p-6",
+            this.props.className,
+          )}
         >
           <h2 className="text-lg font-semibold">Something went wrong</h2>
           <p className="mt-2 text-sm">{this.state.error.message}</p>

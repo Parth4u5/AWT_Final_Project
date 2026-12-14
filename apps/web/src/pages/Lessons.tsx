@@ -139,7 +139,7 @@ export default function Lessons() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   return (
-    <BentoGrid className="py-10 md:py-14">
+    <BentoGrid as="main" className="py-10 md:py-14">
       <Tile span={12} className="p-6 md:p-8">
         <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white">
           Interactive lessons
@@ -191,7 +191,13 @@ export default function Lessons() {
               </Link>
             </Tile>
 
-            <Tile span={5} tabletSpan={6} className="p-6 md:p-8">
+            <Tile
+              as="section"
+              span={5}
+              tabletSpan={6}
+              className="p-6 md:p-8"
+              aria-labelledby={`${lesson.id}-title`}
+            >
               <div className="space-y-5">
                 {lesson.questions.map((question) => {
                   const isCorrect =

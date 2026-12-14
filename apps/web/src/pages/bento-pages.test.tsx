@@ -51,6 +51,9 @@ describe("bento conversion: Lessons", () => {
       screen.getByText("What does the program print?"),
     );
     expect(questionsTile.className).toContain("lg:col-span-5");
+    // Questions stay associated with the lesson heading as their own region.
+    expect(questionsTile.tagName).toBe("SECTION");
+    expect(questionsTile.getAttribute("aria-labelledby")).toBe("scope-title");
 
     fireEvent.click(within(questionsTile).getByLabelText("20"));
     fireEvent.click(

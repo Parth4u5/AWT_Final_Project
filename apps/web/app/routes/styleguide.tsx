@@ -15,7 +15,7 @@ const TILE_SPECIMENS: Array<{ variant: TileVariant; label: string }> = [
 
 export default function Styleguide() {
   return (
-    <BentoGrid className="py-10">
+    <BentoGrid as="main" className="py-10">
       <Tile span={12} className="p-6 sm:p-8">
         <h1 className="text-display font-display">Styleguide</h1>
         <div className="mt-6 flex flex-wrap gap-3">

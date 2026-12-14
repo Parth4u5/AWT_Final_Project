@@ -455,7 +455,7 @@ export function Workspace({
         className={tileSpanClasses(7, 6)}
       />
 
-      <ErrorBoundary label="scope inspector">
+      <ErrorBoundary label="scope inspector" className={tileSpanClasses(4, 3)}>
         <ScopeInspector
           scope={effectiveScope}
           frames={effectiveStack}

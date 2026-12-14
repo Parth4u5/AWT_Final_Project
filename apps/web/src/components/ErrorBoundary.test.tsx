@@ -19,4 +19,21 @@ describe("ErrorBoundary", () => {
     expect(screen.getByRole("alert").textContent).toContain("broken component");
     vi.restoreAllMocks();
   });
+
+  it("applies grid span classes to the fallback panel", () => {
+    vi.spyOn(console, "error").mockImplementation(() => undefined);
+    render(
+      <ErrorBoundary
+        label="scope inspector"
+        className="md:col-span-3 lg:col-span-4"
+      >
+        <Boom />
+      </ErrorBoundary>,
+    );
+
+    const alert = screen.getByRole("alert");
+    expect(alert.className).toContain("lg:col-span-4");
+    expect(alert.className).toContain("md:col-span-3");
+    vi.restoreAllMocks();
+  });
 });

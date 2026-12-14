@@ -4,7 +4,7 @@ import { BentoGrid, Tile } from "../../src/components/ui/bento";
 
 export default function Offline() {
   return (
-    <BentoGrid className="py-20">
+    <BentoGrid as="main" className="py-20">
       <Tile span={12} className="flex flex-col items-center p-8 text-center">
         <h1 className="font-display text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
           You are offline

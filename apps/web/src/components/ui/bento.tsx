@@ -64,13 +64,21 @@ function deriveTabletSpan(span: DesktopSpan): TabletSpan {
   return 6;
 }
 
-export interface BentoGridProps extends HTMLAttributes<HTMLDivElement> {
+export interface BentoGridProps extends HTMLAttributes<HTMLElement> {
+  /** `main` on pages whose root was a `<main>` landmark before the grid. */
+  as?: "div" | "main";
   children?: ReactNode;
 }
 
-export function BentoGrid({ className, children, ...props }: BentoGridProps) {
+export function BentoGrid({
+  as = "div",
+  className,
+  children,
+  ...props
+}: BentoGridProps) {
+  const Tag = as;
   return (
-    <div
+    <Tag
       className={cn(
         "mx-auto grid w-full max-w-[1600px] grid-cols-1 gap-4 px-4 sm:px-6 md:grid-cols-6 lg:grid-cols-12 lg:px-10",
         className,
@@ -78,7 +86,7 @@ export function BentoGrid({ className, children, ...props }: BentoGridProps) {
       {...props}
     >
       {children}
-    </div>
+    </Tag>
   );
 }
 
