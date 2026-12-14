@@ -1,7 +1,8 @@
 import { ArrowRight, CheckCircle2, XCircle } from "lucide-react";
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Link } from "react-router";
 
+import { BentoGrid, Tile } from "../components/ui/bento";
 import { encodeShareCode } from "../lib/share-link";
 
 interface LessonQuestion {
@@ -138,26 +139,30 @@ export default function Lessons() {
   const [checked, setChecked] = useState<Record<string, boolean>>({});
 
   return (
-    <main className="mx-auto w-full max-w-5xl px-4 py-10 sm:px-6 md:py-14">
-      <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white">
-        Interactive lessons
-      </h1>
-      <p className="mt-4 max-w-2xl text-base text-slate-700 dark:text-slate-200">
-        Short, guided traces. Open each preset in the playground, run it, and
-        step through slowly — then answer the checkpoint questions below from
-        what you saw.
-      </p>
+    <BentoGrid className="py-10 md:py-14">
+      <Tile span={12} className="p-6 md:p-8">
+        <h1 className="font-display text-4xl leading-[1.05] font-bold tracking-tight text-slate-900 md:text-5xl dark:text-white">
+          Interactive lessons
+        </h1>
+        <p className="mt-4 max-w-2xl text-base text-slate-700 dark:text-slate-200">
+          Short, guided traces. Open each preset in the playground, run it, and
+          step through slowly — then answer the checkpoint questions below from
+          what you saw.
+        </p>
+      </Tile>
 
-      <div className="mt-8 space-y-4">
-        {LESSONS.map((lesson) => {
-          const isChecked = checked[lesson.id] ?? false;
-          const correctCount = lesson.questions.filter(
-            (q) => answers[q.id] === q.correctIndex,
-          ).length;
-          return (
-            <section
-              key={lesson.id}
-              className="ui-card reveal p-6 md:p-8"
+      {LESSONS.map((lesson) => {
+        const isChecked = checked[lesson.id] ?? false;
+        const correctCount = lesson.questions.filter(
+          (q) => answers[q.id] === q.correctIndex,
+        ).length;
+        return (
+          <Fragment key={lesson.id}>
+            <Tile
+              as="section"
+              span={7}
+              tabletSpan={6}
+              className="reveal p-6 md:p-8"
               aria-labelledby={`${lesson.id}-title`}
             >
               <h2
@@ -184,8 +189,10 @@ export default function Lessons() {
                 {lesson.tryLabel}
                 <ArrowRight size={14} aria-hidden />
               </Link>
+            </Tile>
 
-              <div className="mt-6 space-y-5">
+            <Tile span={5} tabletSpan={6} className="p-6 md:p-8">
+              <div className="space-y-5">
                 {lesson.questions.map((question) => {
                   const isCorrect =
                     answers[question.id] === question.correctIndex;
@@ -263,10 +270,10 @@ export default function Lessons() {
                   </p>
                 ) : null}
               </div>
-            </section>
-          );
-        })}
-      </div>
-    </main>
+            </Tile>
+          </Fragment>
+        );
+      })}
+    </BentoGrid>
   );
 }
