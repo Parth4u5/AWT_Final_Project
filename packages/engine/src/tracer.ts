@@ -1,4 +1,4 @@
-import type { EngineEvent } from "./types";
+import type { EngineEvent } from "./types.js";
 
 /** Emits sequence-numbered events. One tracer per program run. */
 export class Tracer {

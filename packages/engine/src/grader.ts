@@ -1,4 +1,4 @@
-import type { EngineValue, ProgramResult } from "./types";
+import type { EngineValue, ProgramResult } from "./types.js";
 
 export type TestAssertion =
   | { type: "output-equals"; expected: EngineValue[] }

@@ -13,10 +13,12 @@ control flow rendered as a live graph you can scrub, step, and break on.
 > (rotating refresh tokens), saved sessions and sharing, server-graded challenges with XP/streaks and a
 > leaderboard, an SSE **AI tutor** on free-tier OpenRouter models, OAuth, PWA/offline, embeds, export and
 > EN/Hindi chrome — behind asserted CI gates (200+ tests, Lighthouse scores, bundle budget, engine
-> coverage ≥ 90%). Production deployment (task 7.11) is complete — deploy commands:
-> [docs/RUNBOOK.md](./docs/RUNBOOK.md).
+> coverage ≥ 90%). The old v2 API deployment broke (serverless workspace-import crash, since fixed
+> in-repo); a brand-new v3 deployment is prepared — follow
+> [docs/DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md) (runbook:
+> [docs/RUNBOOK.md](./docs/RUNBOOK.md)).
 
-**Live demo:** https://jsflow-web-v2.vercel.app
+**Live demo:** https://jsflow-web-v2.vercel.app (v2 web only — API being redeployed as v3)
 
 ## What works today
 
@@ -55,8 +57,9 @@ it was replaced wholesale by the AST interpreter (see [docs/CASE_STUDY.md](./doc
 | 6     | The AI Tutor              | ~5 days    | AI explanations of any step               |
 | 7     | Portfolio Polish & Launch | ~1.5 weeks | Deploy-ready portfolio piece              |
 
-Development for every phase above is complete; the only remaining step is production deployment
-(task 7.11) — follow the exact commands in [docs/RUNBOOK.md](./docs/RUNBOOK.md).
+Development for every phase above is complete; the remaining step is the brand-new
+production deployment (v3) — follow [docs/DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md)
+step by step (runbook: [docs/RUNBOOK.md](./docs/RUNBOOK.md)).
 
 ## Getting started (about five minutes)
 
@@ -99,7 +102,7 @@ If any gate fails, **stop and fix it** — INSTALLATION.md documents every thres
 | `ALLOWED_ORIGINS`                             | Always     | Explicit comma-separated list; `*` is forbidden                              |
 | `REDIS_URL` + `REDIS_TOKEN`                   | Production | Upstash REST endpoint + token; in-memory limits are bypassable on serverless |
 | `OPENROUTER_API_KEY`                          | Phase 6+   | Server-only; warning if absent — the tutor hides, visualizer still works     |
-| `OPENROUTER_MODEL` / `OPENROUTER_CHEAP_MODEL` | Optional   | Free-model defaults (`baidu/ernie-5.5-flash-preview:free`)                   |
+| `OPENROUTER_MODEL` / `OPENROUTER_CHEAP_MODEL` | Optional   | Free-model defaults (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`)   |
 | `SENTRY_DSN`                                  | Deploy     | Warning if absent locally                                                    |
 | `PORT`                                        | API        | Defaults to `5000`                                                           |
 
@@ -121,6 +124,7 @@ For the full picture — request flows, the Run pipeline, auth, and deployment �
 - [SYSTEM_FLOW.md](./docs/SYSTEM_FLOW.md) — architecture and runtime flows
 - [INSTALLATION.md](./docs/INSTALLATION.md) — fail-fast setup checklist
 - [RUNBOOK.md](./docs/RUNBOOK.md) — service inventory, exact deploy commands, rotation/rollback
+- [DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md) — brand-new (v3) deployment from scratch, step by step
 - [ADRs](./docs/adr/) — architecture decision records (001–006)
 - [CASE_STUDY.md](./docs/CASE_STUDY.md) — the written project write-up, built alongside the code
 

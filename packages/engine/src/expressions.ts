@@ -1,14 +1,14 @@
-import { ScopeChain } from "./scopes";
-import { fromEngineValue, toEngineValue } from "./serializer";
-import type { Tracer } from "./tracer";
-import type { CallFrame, EngineEvent, EngineValue } from "./types";
+import { ScopeChain } from "./scopes.js";
+import { fromEngineValue, toEngineValue } from "./serializer.js";
+import type { Tracer } from "./tracer.js";
+import type { CallFrame, EngineEvent, EngineValue } from "./types.js";
 import {
   type AstNode,
   type EngineClass,
   locationOf,
   type SourceLocation,
   type UserFunction,
-} from "./types-internal";
+} from "./types-internal.js";
 
 export interface EvalContext {
   location?: SourceLocation | undefined;

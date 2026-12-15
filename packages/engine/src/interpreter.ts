@@ -1,22 +1,26 @@
-import { builtins, callBuiltin } from "./builtins";
+import { builtins, callBuiltin } from "./builtins/index.js";
 import {
   ensureEngineInfra,
   type EvalContext,
   evaluate,
   isAwaitMarker,
-} from "./expressions";
-import { parse } from "./parser";
-import { ScopeChain } from "./scopes";
-import { cloneEngineValue } from "./serializer";
-import { execute, hoistVars } from "./statements";
-import { Tracer } from "./tracer";
+} from "./expressions.js";
+import { parse } from "./parser.js";
+import { ScopeChain } from "./scopes.js";
+import { cloneEngineValue } from "./serializer.js";
+import { execute, hoistVars } from "./statements.js";
+import { Tracer } from "./tracer.js";
 import type {
   EngineError,
   EngineEvent,
   EngineValue,
   ProgramResult,
-} from "./types";
-import { type AstNode, locationOf, type UserFunction } from "./types-internal";
+} from "./types.js";
+import {
+  type AstNode,
+  locationOf,
+  type UserFunction,
+} from "./types-internal.js";
 
 const UNDEFINED: EngineValue = { t: "undefined" };
 

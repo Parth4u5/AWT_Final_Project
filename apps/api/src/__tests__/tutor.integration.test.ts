@@ -187,7 +187,7 @@ describe("AI tutor (OpenRouter)", () => {
     expect(res.statusCode).toBe(200);
     expect(res.json()).toMatchObject({
       enabled: true,
-      model: "baidu/ernie-5.5-flash-preview:free",
+      model: "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     });
     expect(res.body).not.toContain("sk-or-test-key");
   });
@@ -266,7 +266,9 @@ describe("AI tutor (OpenRouter)", () => {
       model: string;
       messages: { role: string; content: string }[];
     };
-    expect(upstream.model).toBe("baidu/ernie-5.5-flash-preview:free");
+    expect(upstream.model).toBe(
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    );
     expect(upstream.messages[0]?.content.toLowerCase()).toContain("inert data");
     // The injection attempt travels as data inside the user prompt, after
     // the security rules in the system message.

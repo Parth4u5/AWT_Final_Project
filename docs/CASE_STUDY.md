@@ -140,7 +140,10 @@ Two decisions diverged from the original build list, both the human partner's:
   free providers returning empty content (budget spent thinking) or 429s;
   ERNIE answered in ~2s with real content. Free upstreams are flaky, so the
   route silently retries once when an attempt produced no content and no
-  deltas, and never caches empty or failed answers.
+  deltas, and never caches empty or failed answers. (Update, Dec 2026 v3
+  redeploy: OpenRouter withdrew the ERNIE `:free` variant; the default is
+  now `nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`, verified live —
+  see [DEPLOYMENT-FRESH.md](./DEPLOYMENT-FRESH.md).)
 - **A `GET /tutor/status` endpoint** exists so the UI can hide the panel
   entirely when no key is configured, instead of showing a dead button.
 

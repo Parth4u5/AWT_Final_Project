@@ -1,5 +1,10 @@
-import { fromEngineValue } from "./serializer";
-import type { EngineValue, ProgramResult, SimulateResult, Step } from "./types";
+import { fromEngineValue } from "./serializer.js";
+import type {
+  EngineValue,
+  ProgramResult,
+  SimulateResult,
+  Step,
+} from "./types.js";
 
 const plainVariables = (event: {
   scope?: { variables: Record<string, EngineValue> } | undefined;

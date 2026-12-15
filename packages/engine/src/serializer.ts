@@ -1,4 +1,4 @@
-import type { EngineValue } from "./types";
+import type { EngineValue } from "./types.js";
 
 const CYCLE = "↺";
 

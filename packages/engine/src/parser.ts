@@ -1,6 +1,6 @@
 import { parse as babelParse } from "@babel/parser";
 
-import type { EngineError } from "./types";
+import type { EngineError } from "./types.js";
 
 export type Ast = ReturnType<typeof babelParse>;
 

@@ -1,4 +1,8 @@
-import { createContext, type RunContext, type RunOptions } from "./interpreter";
+import {
+  createContext,
+  type RunContext,
+  type RunOptions,
+} from "./interpreter.js";
 
 /** Host globals the interpreter deliberately never exposes. */
 export const FORBIDDEN_GLOBALS = [

@@ -1,5 +1,5 @@
-import { fromEngineValue, toEngineValue } from "../serializer";
-import type { EngineEvent, EngineValue } from "../types";
+import { fromEngineValue, toEngineValue } from "../serializer.js";
+import type { EngineEvent, EngineValue } from "../types.js";
 
 export interface BuiltinContext {
   output: EngineValue[];

@@ -1,4 +1,4 @@
-import type { ScopeChain } from "./scopes";
+import type { ScopeChain } from "./scopes.js";
 
 /** A user function captured with its defining scope (a closure). */
 export interface UserFunction {
@@ -24,7 +24,7 @@ export interface EngineClass {
   staticGetters: Map<string, string>;
   staticSetters: Map<string, string>;
   /** key -> eagerly evaluated static field value */
-  statics: Map<string, import("./types").EngineValue>;
+  statics: Map<string, import("./types.js").EngineValue>;
   fields: Array<{ key: string; valueNode: AstNode | null }>;
 }
 

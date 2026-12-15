@@ -30,9 +30,10 @@ export interface Env {
   SENTRY_DSN?: string;
 }
 
-export const DEFAULT_OPENROUTER_MODEL = "baidu/ernie-5.5-flash-preview:free";
+export const DEFAULT_OPENROUTER_MODEL =
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free";
 export const DEFAULT_OPENROUTER_CHEAP_MODEL =
-  "baidu/ernie-5.5-flash-preview:free";
+  "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free";
 export const DEFAULT_OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1";
 
 const REVOKED_MONGO_URI_MARKERS = ["parththanki821_db_user"];

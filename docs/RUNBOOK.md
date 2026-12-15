@@ -12,23 +12,28 @@ has a working checkout.
 
 ## Service inventory
 
-| Service             | Purpose                              | Dashboard URL (fill in)                                      | Credential stored in      |
-| ------------------- | ------------------------------------ | ------------------------------------------------------------ | ------------------------- |
-| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`                                      | `MONGO_URI`               |
-| Vercel — web        | React app, SSR + static pages        | [jsflow-web-v2.vercel.app](https://jsflow-web-v2.vercel.app) | Vercel dashboard env vars |
-| Vercel — api        | Fastify/Express API, serverless      | [jsflow-api-v2.vercel.app](https://jsflow-api-v2.vercel.app) | Vercel dashboard env vars |
-| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`                                              | `REDIS_URL`               |
-| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>`                                   | `OPENROUTER_API_KEY`      |
-| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`                                               | `SENTRY_DSN`              |
-| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`                                            | client-side site id       |
-| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`                                               | monitor URL only          |
+| Service             | Purpose                              | Dashboard URL (fill in)                                                              | Credential stored in      |
+| ------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------- |
+| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`                                                              | `MONGO_URI`               |
+| Vercel — web        | React app, SSR + static pages        | `<NEW_V3_WEB_URL>` (old v2: jsflow-web-v2.vercel.app, retired)                       | Vercel dashboard env vars |
+| Vercel — api        | Fastify/Express API, serverless      | `<NEW_V3_API_URL>` (old v2: jsflow-api-v2.vercel.app, broken — see DEPLOYMENT-FRESH) | Vercel dashboard env vars |
+| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`                                                                      | `REDIS_URL`               |
+| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>`                                                           | `OPENROUTER_API_KEY`      |
+| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`                                                                       | `SENTRY_DSN`              |
+| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`                                                                    | client-side site id       |
+| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`                                                                       | monitor URL only          |
 
 **Vercel monorepo settings (Phase 1 task 1.10 — dashboard, human-owned):** the Vercel
 Root Directory setting is per project, not a file. Set Root Directory to `apps/web` for
-the web project and `apps/api` for the API project. The API project builds
-`src/api/index.ts` with `@vercel/node` (see `apps/api/vercel.json`); the web project
-uses the React Router framework preset and is deployed from the repo root
-(see "Deployment — exact commands" below). Copy every env var from `.env.example` into Production,
+the web project and `apps/api` for the API project, and pin **Node.js Version 22.x** on
+both (the old v2 projects ran Node 26.x). The API project builds
+`src/api/index.ts` with `@vercel/node` (see `apps/api/vercel.json`) and its Install
+Command must run from the repo root and build the workspace packages
+(`cd ../.. && pnpm install --frozen-lockfile && pnpm --filter @jsflow/shared --filter @jsflow/engine build`)
+so `@jsflow/shared`/`@jsflow/engine` resolve to `dist/*.js` in the function; the web
+project uses the React Router framework preset
+(see "Deployment — exact commands" below and [DEPLOYMENT-FRESH.md](./DEPLOYMENT-FRESH.md)).
+Copy every env var from `.env.example` into Production,
 Preview and Development separately; never share production credentials with previews.
 
 The uptime monitor target is `https://<api-domain>/api/health/ready`. Liveness is
@@ -65,6 +70,14 @@ Everything except the Vercel browser login is scriptable from this checkout.
 Run in PowerShell from the repo root. Values for secrets are prompted by
 `vercel env add` (never type them into chat, git, or a `.env` you commit).
 
+> **Brand-new deployment?** Follow [DEPLOYMENT-FRESH.md](./DEPLOYMENT-FRESH.md)
+> instead — it creates a new `jsflow_v3` database, a new Upstash database,
+> and new `jsflow-api-v3` / `jsflow-web-v3` Vercel projects step by step.
+> The commands below are the same flow in compact form. Either way, commit
+> and push the serverless-dist fix first (`@jsflow/shared`/`@jsflow/engine`
+> build to `dist/*.js`) — deploying without it reproduces the v2 API crash
+> (`ERR_MODULE_NOT_FOUND` on `@jsflow/shared/src/index.ts`).
+
 **0. Prerequisites (one-time, browser steps only you can do)**
 
 ```powershell
@@ -85,37 +98,52 @@ inventory table above once created):
 
 **1. Link both projects (no deploy yet; note the assigned domains)**
 
+For a brand-new deployment first remove stale v2 links/artifacts
+(`.vercel/` in root, `apps/api`, `apps/web`, plus pulled `.env.local`
+files), then link the **new v3 projects**:
+
 ```powershell
 cd apps\api
-vercel link --project jsflow-api
+vercel link --project jsflow-api-v3
 cd ..\web
-vercel link --project jsflow-web
+vercel link --project jsflow-web-v3
 ```
 
 If asked for a framework preset: web = **React Router** (build command
 defaults to this repo's `react-router build`), api = **Other**. Copy both
-assigned domains from the Vercel dashboard (e.g. `jsflow-api.vercel.app`,
-`jsflow-web.vercel.app`) — the steps below need them.
+assigned domains from the Vercel dashboard (e.g. `jsflow-api-v3.vercel.app`,
+`jsflow-web-v3.vercel.app`) — the steps below need them.
+
+Dashboard settings that must be set on the new projects (see
+[DEPLOYMENT-FRESH.md](./DEPLOYMENT-FRESH.md) §6 for the full table):
+Root Directory `apps/api` / `apps/web`, **Node.js Version 22.x** on both,
+and on the API project the Install Command
+`cd ../.. && pnpm install --frozen-lockfile && pnpm --filter @jsflow/shared --filter @jsflow/engine build`
+(which builds the workspace packages to `dist/*.js` for the function).
+Skipping that install command reproduces the v2 crash.
 
 **2. API environment variables (Production), then deploy the API**
 
 ```powershell
 cd ..\api
-vercel env add MONGO_URI production            # rotated Atlas URI from apps/api/.env
+vercel env add MONGO_URI production            # new jsflow_v3 Atlas URI (DEPLOYMENT-FRESH §3/§5)
 vercel env add JWT_SECRET production           # 32+ random chars (openssl rand -hex 32)
 vercel env add CSRF_SECRET production          # different 32+ random chars
 vercel env add ALLOWED_ORIGINS production      # exactly https://<web-domain> (no trailing slash)
 vercel env add REDIS_URL production            # Upstash REST URL (https://…)
 vercel env add REDIS_TOKEN production          # Upstash REST token
 vercel env add OPENROUTER_API_KEY production   # from apps/api/.env (server-only)
-vercel env add OPENROUTER_MODEL production     # baidu/ernie-5.5-flash-preview:free
+vercel env add OPENROUTER_MODEL production     # nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free
 vercel env add OPENROUTER_CHEAP_MODEL production
 vercel deploy --prod
 ```
 
-(`apps/api/vercel.json` routes `/api/*` to `src/api/index.ts` via
-`@vercel/node` — if the dashboard warns about the legacy `builds` key, that
-warning is expected; the routing is what matters.)
+(`apps/api/vercel.json` uses modern `functions` + `rewrites`: `/api/*` is
+rewritten to `src/api/index.ts` with `maxDuration: 60` for the tutor SSE
+stream. The `@jsflow/shared` / `@jsflow/engine` imports in that function
+resolve to their built `dist/*.js` — ensure the API project's Install
+Command in step 1 built them, or the function crashes at import with
+`ERR_MODULE_NOT_FOUND`.)
 
 **3. Web environment variable, then deploy the web app**
 

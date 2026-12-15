@@ -1,6 +1,6 @@
-import { defineClass, type EvalContext, evaluate } from "./expressions";
-import type { EngineEvent, EngineValue } from "./types";
-import { type AstNode, locationOf } from "./types-internal";
+import { defineClass, type EvalContext, evaluate } from "./expressions.js";
+import type { EngineEvent, EngineValue } from "./types.js";
+import { type AstNode, locationOf } from "./types-internal.js";
 
 export type Completion =
   | { type: "normal" }

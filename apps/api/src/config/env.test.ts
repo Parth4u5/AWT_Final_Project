@@ -46,9 +46,11 @@ describe("assertEnv", () => {
   it("defaults the OpenRouter tutor config and leaves the key unset", () => {
     const env = assertEnv(valid());
     expect(env.OPENROUTER_API_KEY).toBeUndefined();
-    expect(env.OPENROUTER_MODEL).toBe("baidu/ernie-5.5-flash-preview:free");
+    expect(env.OPENROUTER_MODEL).toBe(
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+    );
     expect(env.OPENROUTER_CHEAP_MODEL).toBe(
-      "baidu/ernie-5.5-flash-preview:free",
+      "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
     );
     expect(env.OPENROUTER_BASE_URL).toBe("https://openrouter.ai/api/v1");
   });

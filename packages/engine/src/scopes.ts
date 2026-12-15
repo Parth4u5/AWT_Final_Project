@@ -1,5 +1,5 @@
-import { cloneEngineValue } from "./serializer";
-import type { EngineValue, ScopeSnapshot } from "./types";
+import { cloneEngineValue } from "./serializer.js";
+import type { EngineValue, ScopeSnapshot } from "./types.js";
 
 type ScopeKind = "global" | "function" | "block";
 type DeclarationKind = "var" | "let" | "const";

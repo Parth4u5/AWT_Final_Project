@@ -6,7 +6,7 @@
     "node": ">=22 <27"
   },
   "scripts": {
-    "dev": "concurrently \"pnpm --filter @jsflow/web dev\" \"pnpm --filter @jsflow/api dev\"",
+    "dev": "pnpm --filter @jsflow/shared --filter @jsflow/engine build && concurrently \"pnpm --filter @jsflow/web dev\" \"pnpm --filter @jsflow/api dev\"",
     "build": "turbo run build",
     "typecheck": "turbo run typecheck",
     "typecheck:vercel": "pnpm --filter @jsflow/api exec tsc --noEmit -p tsconfig.vercel.json",
