@@ -1,9 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
+  "outputDirectory": "public",
   "functions": {
-    "src/api/index.ts": {
+    "api/index.ts": {
       "maxDuration": 60
     }
   },
-  "rewrites": [{ "source": "/api/(.*)", "destination": "/src/api/index.ts" }]
+  "rewrites": [{ "source": "/api/(.*)", "destination": "/api/index.ts" }]
 }

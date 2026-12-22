@@ -41,8 +41,14 @@ export default async function handler(
     }
 
     if (!appInstance) {
-      appInstance = buildApp(env);
-      await appInstance.ready();
+      // Docs stay dev-only here: @fastify/swagger-ui pulls in
+      // @fastify/static, whose CJS require() of the ESM-only
+      // content-disposition@3 fails under plain Node 22 on Vercel
+      // (tsx masks this locally). Cache only after ready() succeeds so a
+      // failed bootstrap cannot poison later requests with a half-built app.
+      const instance = buildApp(env, { enableDocs: false });
+      await instance.ready();
+      appInstance = instance;
     }
 
     appInstance.server.emit("request", req, res);

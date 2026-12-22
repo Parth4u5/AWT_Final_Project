@@ -13,12 +13,12 @@ control flow rendered as a live graph you can scrub, step, and break on.
 > (rotating refresh tokens), saved sessions and sharing, server-graded challenges with XP/streaks and a
 > leaderboard, an SSE **AI tutor** on free-tier OpenRouter models, OAuth, PWA/offline, embeds, export and
 > EN/Hindi chrome — behind asserted CI gates (200+ tests, Lighthouse scores, bundle budget, engine
-> coverage ≥ 90%). The old v2 API deployment broke (serverless workspace-import crash, since fixed
-> in-repo); a brand-new v3 deployment is prepared — follow
+> coverage ≥ 90%). Production runs on brand-new v3 Vercel projects (the old v2 API broke on a
+> serverless workspace-import crash, fixed in-repo) — see
 > [docs/DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md) (runbook:
 > [docs/RUNBOOK.md](./docs/RUNBOOK.md)).
 
-**Live demo:** https://jsflow-web-v2.vercel.app (v2 web only — API being redeployed as v3)
+**Live demo:** https://jsflow-web-v3.vercel.app (API: https://js-flow-v3.vercel.app)
 
 ## What works today
 

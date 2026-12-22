@@ -12,16 +12,16 @@ has a working checkout.
 
 ## Service inventory
 
-| Service             | Purpose                              | Dashboard URL (fill in)                                                              | Credential stored in      |
-| ------------------- | ------------------------------------ | ------------------------------------------------------------------------------------ | ------------------------- |
-| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`                                                              | `MONGO_URI`               |
-| Vercel — web        | React app, SSR + static pages        | `<NEW_V3_WEB_URL>` (old v2: jsflow-web-v2.vercel.app, retired)                       | Vercel dashboard env vars |
-| Vercel — api        | Fastify/Express API, serverless      | `<NEW_V3_API_URL>` (old v2: jsflow-api-v2.vercel.app, broken — see DEPLOYMENT-FRESH) | Vercel dashboard env vars |
-| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`                                                                      | `REDIS_URL`               |
-| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>`                                                           | `OPENROUTER_API_KEY`      |
-| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`                                                                       | `SENTRY_DSN`              |
-| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`                                                                    | client-side site id       |
-| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`                                                                       | monitor URL only          |
+| Service             | Purpose                              | Dashboard URL (fill in)                                      | Credential stored in      |
+| ------------------- | ------------------------------------ | ------------------------------------------------------------ | ------------------------- |
+| MongoDB Atlas       | Primary database (prod + shared dev) | `<ATLAS_DASHBOARD_URL>`                                      | `MONGO_URI`               |
+| Vercel — web        | React app, SSR + static pages        | [jsflow-web-v3.vercel.app](https://jsflow-web-v3.vercel.app) | Vercel dashboard env vars |
+| Vercel — api        | Fastify/Express API, serverless      | [js-flow-v3.vercel.app](https://js-flow-v3.vercel.app)       | Vercel dashboard env vars |
+| Upstash Redis       | Shared rate-limit store (Phase 4+)   | `<UPSTASH_URL>`                                              | `REDIS_URL`               |
+| OpenRouter          | AI tutor (Phase 6+, free models)     | `<OPENROUTER_CONSOLE_URL>`                                   | `OPENROUTER_API_KEY`      |
+| Sentry              | Error tracking, both apps            | `<SENTRY_URL>`                                               | `SENTRY_DSN`              |
+| Plausible / PostHog | Funnel analytics (Phase 7)           | `<ANALYTICS_URL>`                                            | client-side site id       |
+| Uptime monitor      | Pings `/api/health/ready`            | `<UPTIME_URL>`                                               | monitor URL only          |
 
 **Vercel monorepo settings (Phase 1 task 1.10 — dashboard, human-owned):** the Vercel
 Root Directory setting is per project, not a file. Set Root Directory to `apps/web` for

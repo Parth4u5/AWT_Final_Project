@@ -265,7 +265,7 @@ End-to-end check in an incognito window at `https://<web-domain>`:
 - [ ] Solve one challenge (XP increments; check `/api/leaderboard`).
 - [ ] AI tutor: ask an explanation on a step (SSE streams; a 429/provider
       message is retryable, a 404/model error means §5 model list changed).
-- [ ] `GET https://<api-domain>/api/docs` (Swagger UI) loads.
+- [ ] Swagger UI at `/api/docs` is intentionally **disabled in production** (dev only: `@fastify/static`'s CJS require of ESM-only `content-disposition@3` crashes plain Node 22 — local `pnpm dev` still serves docs).
 
 ---
 
