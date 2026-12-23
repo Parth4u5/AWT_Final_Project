@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 360" width="1200" height="360" role="img" aria-label="JS Flow Visualizer — watch JavaScript execute step by step">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0b1220"/>
+      <stop offset="1" stop-color="#101c33"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2dd4bf"/>
+      <stop offset="1" stop-color="#38bdf8"/>
+    </linearGradient>
+    <pattern id="dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.4" fill="#ffffff" opacity="0.07"/>
+    </pattern>
+  </defs>
+
+  <rect width="1200" height="360" fill="url(#bg)"/>
+  <rect width="1200" height="360" fill="url(#dots)"/>
+  <rect x="0" y="0" width="1200" height="6" fill="url(#accent)"/>
+
+  <!-- Left: title block -->
+  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif">
+    <text x="72" y="118" font-size="15" letter-spacing="4" fill="#2dd4bf" font-weight="600">LEARNING TOOL · REACT + FASTIFY</text>
+    <text x="70" y="188" font-size="64" font-weight="700" fill="#f8fafc">JS Flow Visualizer</text>
+    <text x="72" y="238" font-size="27" fill="#cbd5e1">Watch JavaScript execute, step by step.</text>
+    <text x="72" y="278" font-size="18" fill="#94a3b8">AST interpreter · Call stack · Scopes · Challenges · AI tutor</text>
+  </g>
+
+  <!-- Right: code window -->
+  <g>
+    <rect x="760" y="72" width="300" height="168" rx="14" fill="#0f1a2e" stroke="#1e3a5f" stroke-width="1.5"/>
+    <circle cx="790" cy="96" r="6" fill="#f87171"/>
+    <circle cx="812" cy="96" r="6" fill="#fbbf24"/>
+    <circle cx="834" cy="96" r="6" fill="#34d399"/>
+    <rect x="784" y="122" width="150" height="11" rx="5.5" fill="#38bdf8" opacity="0.85"/>
+    <rect x="784" y="146" width="210" height="11" rx="5.5" fill="#e2e8f0" opacity="0.75"/>
+    <rect x="806" y="170" width="130" height="11" rx="5.5" fill="#2dd4bf" opacity="0.8"/>
+    <rect x="784" y="194" width="180" height="11" rx="5.5" fill="#e2e8f0" opacity="0.55"/>
+    <rect x="784" y="218" width="96" height="11" rx="5.5" fill="#a78bfa" opacity="0.8"/>
+  </g>
+
+  <!-- Arrow code -> flow -->
+  <path d="M 1078 156 L 1110 156" stroke="#2dd4bf" stroke-width="3" fill="none"/>
+  <path d="M 1102 148 L 1114 156 L 1102 164" stroke="#2dd4bf" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+
+  <!-- Flow nodes -->
+  <g stroke="#2dd4bf" stroke-width="2.5" fill="none" opacity="0.9">
+    <path d="M 1130 120 L 1150 140 L 1132 168 L 1114 190"/>
+  </g>
+  <circle cx="1128" cy="116" r="10" fill="#2dd4bf"/>
+  <circle cx="1152" cy="142" r="10" fill="#38bdf8"/>
+  <circle cx="1132" cy="172" r="10" fill="#a78bfa"/>
+  <circle cx="1112" cy="194" r="10" fill="#34d399"/>
+
+  <g font-family="Inter, system-ui, -apple-system, Segoe UI, sans-serif" font-size="16" fill="#94a3b8">
+    <text x="72" y="322">Code · Step · Inspect · Understand</text>
+  </g>
+</svg>

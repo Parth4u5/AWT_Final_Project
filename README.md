@@ -1,132 +1,179 @@
+<p align="center">
+  <img src="./docs/assets/repo-banner.svg" alt="JS Flow Visualizer — watch JavaScript execute, step by step" width="100%">
+</p>
+
 # JS Flow Visualizer
 
 <!-- status: phase-7-development-complete -->
 
 [![CI](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml/badge.svg)](https://github.com/Parth4u5/AWT_Final_Project/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Online-brightgreen.svg)](https://jsflow-web-v3.vercel.app)
+[![Node](https://img.shields.io/badge/Node-%3E%3D22-green.svg)](https://nodejs.org)
+[![Tests](https://img.shields.io/badge/Tests-301%20passing-brightgreen.svg)](#testing--quality-gates)
 
-A learning tool that aims to show JavaScript code executing step by step — the call stack, scope, and
-control flow rendered as a live graph you can scrub, step, and break on.
+**Learn JavaScript by watching it execute.** Write code, then step through it like a debugger —
+watch the call stack grow, inspect scopes and closures, and follow control flow as a live graph.
+Progress with server-graded challenges, save and share your sessions, and ask an AI tutor to explain
+any step you're stuck on.
 
-> **Status: Phases 0–7 development complete.** A real AST interpreter (Web Worker) with CodeMirror,
-> breakpoints, timeline scrubbing, scope/call-stack panels and a dynamic flow graph; secure session auth
-> (rotating refresh tokens), saved sessions and sharing, server-graded challenges with XP/streaks and a
-> leaderboard, an SSE **AI tutor** on free-tier OpenRouter models, OAuth, PWA/offline, embeds, export and
-> EN/Hindi chrome — behind asserted CI gates (200+ tests, Lighthouse scores, bundle budget, engine
-> coverage ≥ 90%). Production runs on brand-new v3 Vercel projects (the old v2 API broke on a
-> serverless workspace-import crash, fixed in-repo) — see
-> [docs/DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md) (runbook:
-> [docs/RUNBOOK.md](./docs/RUNBOOK.md)).
+|             | URL                                                                |
+| ----------- | ------------------------------------------------------------------ |
+| **Web app** | https://jsflow-web-v3.vercel.app                                   |
+| **API**     | https://js-flow-v3.vercel.app/api (`/api/health/ready` for status) |
 
-**Live demo:** https://jsflow-web-v3.vercel.app (API: https://js-flow-v3.vercel.app)
+## Screenshots
 
-## What works today
+<p align="center">
+  <img src="./apps/web/public/screenshots/playground.png" alt="Playground: code editor with step-by-step execution, timeline and flow graph" width="31%">
+  <img src="./apps/web/public/screenshots/challenges.png" alt="Challenges: coding exercises graded by the engine" width="31%">
+  <img src="./apps/web/public/screenshots/leaderboard.png" alt="Leaderboard: XP rankings" width="31%">
+</p>
+<p align="center">
+  <sub>Playground execution · Challenges · Leaderboard</sub>
+</p>
 
-Current state: every phase through 7 (development) is implemented and CI-green.
+## Features
 
-| Capability                            | Today                                                                                                    | Lands in        |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------- | --------------- |
-| Monorepo, pinned toolchain, CI        | ✅ Lint, typecheck, test, build on Node 22 & 24                                                          | Phase 0 (done)  |
-| Strict TypeScript apps + contracts    | ✅ `strict`, zero `any`, shared Zod `z.infer`                                                            | Phase 1 (done)  |
-| Typed API client + engine tests       | ✅ 6 web + 3 API + 3 shared tests; 2 compile-time type assertions (`typecheck`)                          | Phase 1 (done)  |
-| Local MongoDB + seed                  | ✅ Present, unit-tested (live check needs Docker)                                                        | Phase 0 (done)  |
-| Engine (AST interpreter + events)     | ✅ `packages/engine`, 66 tests, 92.15% statements/lines (≥90% CI gate)                                   | Phase 2 (done)  |
-| Step-by-step execution UI             | ✅ Workspace runs the engine in a Web Worker with timeline and step controls                             | Phase 3 (done)  |
-| Loops and conditions                  | ✅ Engine and workspace support them                                                                     | Phase 3 (done)  |
-| Function call tracking / call stack   | ✅ Call/return events shown in the call-stack panel                                                      | Phase 3 (done)  |
-| Scopes, closures, replay, breakpoints | ✅ Scope inspector, scrubber and gutter breakpoints                                                      | Phase 3 (done)  |
-| CodeMirror editor + flow graph        | ✅ CodeMirror 6 + dynamic trace graph with engine-aware lint/autocomplete                                | Phase 3 (done)  |
-| Accounts, saved sessions, sharing     | ✅ Rotating-refresh session auth, saved sessions + step deep links, anonymous URL sharing                | Phases 4–5 done |
-| Challenges, XP, streaks, leaderboard  | ✅ Server-graded by the same sandboxed engine; public profiles included                                  | Phase 5 done    |
-| AI tutor                              | ✅ SSE explanations of the current step (30-day cache, 50/day per user)                                  | Phase 6 done    |
-| OAuth, PWA, embeds, i18n, analytics   | ✅ Env-gated: Google/GitHub sign-in, offline playground, embed widget, EN/Hindi chrome, funnel analytics | Phase 7 done    |
+| Area                    | What you get                                                                                                                                                                                      |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Execution engine**    | A real AST interpreter (not regex line-splitting) running in a Web Worker — step, scrub the timeline, set breakpoints, inspect scopes and the call stack, with runaway-program and sandbox limits |
+| **Editor & flow graph** | CodeMirror 6 with JavaScript-aware lint/autocomplete and a dynamic trace graph that reacts to every step                                                                                          |
+| **Accounts & sharing**  | Secure session auth with rotating refresh tokens, CSRF protection, saved sessions with step deep-links, and anonymous URL sharing                                                                 |
+| **Challenges**          | Server-graded exercises using the same sandboxed engine — XP, streaks, progress, public profiles, and a leaderboard                                                                               |
+| **AI tutor**            | Streaming (SSE) explanations of the current step, line, or error — cached for 30 days, rate-limited per user, on free-tier OpenRouter models                                                      |
+| **Platform**            | Optional Google/GitHub OAuth, installable PWA with offline playground, embeddable widget, export, EN/Hindi UI, and privacy-friendly analytics hooks — all env-gated                               |
 
-The original "engine" this project started from was a regex line-splitter that could do none of the above;
-it was replaced wholesale by the AST interpreter (see [docs/CASE_STUDY.md](./docs/CASE_STUDY.md)).
+## How it works
 
-## Roadmap
+```mermaid
+flowchart LR
+    subgraph Browser["Browser"]
+        Editor["CodeMirror editor"] --> Worker["Engine in Web Worker"]
+        Worker --> Timeline["Timeline, scope and call-stack panels"]
+        Worker --> Graph["Live flow graph"]
+    end
+    Browser -->|"REST + cookies / JWT"| API["Fastify API"]
+    API --> DB[("MongoDB Atlas")]
+    API -->|"Server-graded submissions"| Engine["packages/engine"]
+    API -->|"SSE explanations"| Tutor["OpenRouter AI tutor"]
+    API --> Redis[("Upstash Redis<br/>rate limiting")]
+```
 
-| Phase | Name                      | Length     | Ships                                     |
-| ----- | ------------------------- | ---------- | ----------------------------------------- |
-| 0     | Setup & Foundation        | ~1 week    | Agent tasks done; human Task 0 pending    |
-| 1     | TypeScript Migration      | ~1 week    | Done — typed app, contracts, engine tests |
-| 2     | The Engine                | ~3 weeks   | The app finally works                     |
-| 3     | UI/UX Rebuild             | ~2 weeks   | A polished, accessible visualizer         |
-| 4     | Backend v2                | ~1.5 weeks | Secure auth, real data model              |
-| 5     | Product Depth             | ~2 weeks   | Challenges, XP, sessions, admin           |
-| 6     | The AI Tutor              | ~5 days    | AI explanations of any step               |
-| 7     | Portfolio Polish & Launch | ~1.5 weeks | Deploy-ready portfolio piece              |
+- **One contract, defined once** — request/response shapes live as Zod schemas in `packages/shared` and are inferred as types on both sides; there are no hand-written duplicate types.
+- **One engine, two runtimes** — `packages/engine` is a pure TypeScript interpreter with no DOM/Node APIs, so it runs identically in the browser (for visualization) and on the server (for grading challenges fairly).
+- **Fail-fast configuration** — the API refuses to boot on missing or placeholder secrets, so misconfiguration is loud and early instead of a silent fallback.
 
-Development for every phase above is complete; the remaining step is the brand-new
-production deployment (v3) — follow [docs/DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md)
-step by step (runbook: [docs/RUNBOOK.md](./docs/RUNBOOK.md)).
+Deeper flows (auth, the Run pipeline, deployment) are documented in [docs/SYSTEM_FLOW.md](./docs/SYSTEM_FLOW.md).
 
-## Getting started (about five minutes)
+## Tech stack
 
-The full, fail-fast walkthrough lives in **[docs/INSTALLATION.md](./docs/INSTALLATION.md)**. The short
-version:
+| Layer           | Choices                                                                                                                                    |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Frontend        | React 19 · React Router 7 (SSR + prerender) · Vite 8 · Tailwind CSS 4 · CodeMirror 6 · XYFlow · Zustand · TanStack Query                   |
+| Backend         | Fastify 5 · Zod validation · Mongoose 9 · Argon2id password hashing · JWT + rotating refresh tokens · CSRF · rate limiting (Upstash Redis) |
+| Engine & shared | Pure TypeScript AST interpreter (`@babel/parser` for parsing only) · Zod schemas shared via `z.infer`                                      |
+| AI tutor        | OpenRouter chat completions over SSE, free-tier models, server-side only                                                                   |
+| Platform        | pnpm 10 workspaces + Turborepo · MongoDB Atlas · Vercel (web + API) · GitHub Actions CI (Node 22 & 24)                                     |
+
+## Quick start
+
+Prerequisites: [Node.js](https://nodejs.org) 22 LTS (`.nvmrc`), pnpm via corepack, and Docker (for local MongoDB) or a MongoDB Atlas URI.
 
 ```powershell
-# 1. Prerequisites: Node 22 LTS (.nvmrc), pnpm via corepack, Docker
-corepack enable
 git clone https://github.com/Parth4u5/AWT_Final_Project.git
 cd AWT_Final_Project
+corepack enable
 
-# 2. Install from the repository root (never inside a package)
+# Install from the repository root (never inside a package)
 pnpm install --frozen-lockfile
 
-# 3. Copy the examples to .env in each app and fill in real values
-#    (see the environment table below and INSTALLATION.md §9):
-#      apps/api/.env.example -> apps/api/.env   (API)
-#      apps/web/.env.example -> apps/web/.env   (web)
+# Configure: copy each example and fill in real values (never commit a filled .env)
+#   apps/api/.env.example -> apps/api/.env
+#   apps/web/.env.example -> apps/web/.env
 
-# 4. Start MongoDB and seed it. The seed is idempotent — a second run inserts
-#    nothing (verified by `pnpm test:seed`). Export SEED_ADMIN_EMAIL and
-#    SEED_ADMIN_PASSWORD first; see docs/RUNBOOK.md.
+# Local database + idempotent seed (1 admin, 22 examples, challenges)
 docker compose up -d
+$env:SEED_ADMIN_EMAIL = "admin@example.com"        # your admin login
+$env:SEED_ADMIN_PASSWORD = 'choose-a-strong-one'   # hashed automatically by the seed
 pnpm seed
 
-# 5. Run the web app and API together
+# Run web + API together
 pnpm dev
 ```
 
-If any gate fails, **stop and fix it** — INSTALLATION.md documents every threshold and its remedy.
+Then open:
 
-### Environment variables
+- Web app: http://localhost:5173 (proxies `/api` to the API)
+- API health: http://localhost:5000/api/health · ready: `/api/health/ready`
 
-| Variable                                      | Required   | Rule                                                                         |
-| --------------------------------------------- | ---------- | ---------------------------------------------------------------------------- |
-| `MONGO_URI`                                   | Always     | Must use the rotated Atlas user; never the leaked credential                 |
-| `JWT_SECRET`                                  | Always     | ≥ 32 random characters; never `dev_secret_change_me`                         |
-| `CSRF_SECRET`                                 | Always     | ≥ 32 random characters; distinct from `JWT_SECRET`                           |
-| `ALLOWED_ORIGINS`                             | Always     | Explicit comma-separated list; `*` is forbidden                              |
-| `REDIS_URL` + `REDIS_TOKEN`                   | Production | Upstash REST endpoint + token; in-memory limits are bypassable on serverless |
-| `OPENROUTER_API_KEY`                          | Phase 6+   | Server-only; warning if absent — the tutor hides, visualizer still works     |
-| `OPENROUTER_MODEL` / `OPENROUTER_CHEAP_MODEL` | Optional   | Free-model defaults (`nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free`)   |
-| `SENTRY_DSN`                                  | Deploy     | Warning if absent locally                                                    |
-| `PORT`                                        | API        | Defaults to `5000`                                                           |
+The full fail-fast setup checklist — every gate, threshold, and remedy — is in [docs/INSTALLATION.md](./docs/INSTALLATION.md). If any gate fails, stop and fix it there before continuing.
 
-The API fails fast at boot on a missing or placeholder secret. Never commit a `.env` file.
+### Environment variables (essentials)
 
-## Architecture
+| Variable                     | Required   | Notes                                                                  |
+| ---------------------------- | ---------- | ---------------------------------------------------------------------- |
+| `MONGO_URI`                  | Always     | MongoDB connection string using a dedicated DB user                    |
+| `JWT_SECRET` / `CSRF_SECRET` | Always     | ≥ 32 random characters each, and distinct from each other              |
+| `ALLOWED_ORIGINS`            | Always     | Explicit comma-separated origins; `*` is forbidden                     |
+| `REDIS_URL` + `REDIS_TOKEN`  | Production | Upstash REST endpoint + token for shared rate limiting                 |
+| `OPENROUTER_API_KEY`         | Optional   | Server-only; without it the tutor hides and the visualizer still works |
+| `VITE_API_BASE_URL` (web)    | Production | e.g. `https://<api-domain>/api` — the `/api` suffix is required        |
 
-The target is a pnpm/Turborepo monorepo: `apps/web` (React 19), `apps/api` (Fastify 5), `packages/engine`
-(a pure TypeScript interpreter that runs in a Web Worker and on the server), and `packages/shared` (Zod
-schemas that define the client/server contract once).
+## Project structure
 
-For the full picture — request flows, the Run pipeline, auth, and deployment — read the
-**[System Flow Guide](./docs/SYSTEM_FLOW.md)**. The build order and rationale are in
-**[docs/BUILD_LIST.md](./docs/BUILD_LIST.md)**.
+```
+apps/
+  web/            React 19 + React Router app (playground, accounts, challenges, tutor UI)
+  api/            Fastify 5 API (auth, sessions, challenges, leaderboard, AI tutor)
+packages/
+  engine/         Pure TypeScript AST interpreter — runs in a Web Worker and on the server
+  shared/         Zod contracts shared by web and API (single source of truth)
+scripts/          Seed, migrations, and repo checks (docs, workspace, env)
+docs/             Installation, system flow, runbook, ADRs, case study
+tooling/          Shared TypeScript / lint configuration
+```
+
+## Deployment
+
+Production runs on two Vercel projects from this monorepo: **`jsflow-web-v3`** (Root Directory `apps/web`, React Router preset) and **`js-flow-v3`** (Root Directory `apps/api`, function entry `api/index.ts`). The API's install command builds the workspace packages to `dist/` from the repo root — see [docs/DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md) for the complete brand-new-deployment walkthrough and [docs/RUNBOOK.md](./docs/RUNBOOK.md) for day-2 operations (rotation, rollback, health checks).
+
+## Testing & quality gates
+
+301 tests across 61 files, all passing locally and in CI (Node 22 & 24):
+
+| Package           | Tests |
+| ----------------- | ----- |
+| `packages/engine` | 92    |
+| `apps/web`        | 121   |
+| `apps/api`        | 84    |
+| `packages/shared` | 4     |
+
+```bash
+pnpm typecheck   # strict TypeScript, zero errors
+pnpm lint        # ESLint, zero errors
+pnpm test        # Vitest unit + integration (in-memory MongoDB)
+pnpm build       # Turborepo build (web SSR + prerender, packages)
+pnpm seed        # idempotent database seed
+pnpm size        # bundle budget check (~57 kB brotlied vs 300 kB budget)
+```
+
+CI additionally gates on engine coverage (≥ 90%), Lighthouse scores, bundle size, and accessibility checks. See [docs/INSTALLATION.md](./docs/INSTALLATION.md) for thresholds.
 
 ## Documentation
 
-- [BUILD_LIST.md](./docs/BUILD_LIST.md) — the specification and phase plan
-- [SYSTEM_FLOW.md](./docs/SYSTEM_FLOW.md) — architecture and runtime flows
-- [INSTALLATION.md](./docs/INSTALLATION.md) — fail-fast setup checklist
-- [RUNBOOK.md](./docs/RUNBOOK.md) — service inventory, exact deploy commands, rotation/rollback
-- [DEPLOYMENT-FRESH.md](./docs/DEPLOYMENT-FRESH.md) — brand-new (v3) deployment from scratch, step by step
+- [Installation](./docs/INSTALLATION.md) — fail-fast setup checklist (about five minutes)
+- [System Flow](./docs/SYSTEM_FLOW.md) — architecture, request flows, and the Run pipeline
+- [Deployment (fresh)](./docs/DEPLOYMENT-FRESH.md) — brand-new v3 deployment from scratch
+- [Runbook](./docs/RUNBOOK.md) — service inventory, exact deploy commands, rotation/rollback
+- [Frontend](./docs/FRONTEND.md) — web app structure and conventions
+- [Build list](./docs/BUILD_LIST.md) — the original specification and phase plan
 - [ADRs](./docs/adr/) — architecture decision records (001–006)
-- [CASE_STUDY.md](./docs/CASE_STUDY.md) — the written project write-up, built alongside the code
+- [Case study](./docs/CASE_STUDY.md) — how the regex prototype became a real AST interpreter
+
+## Contributing
+
+Contributions are welcome — please see [CONTRIBUTING.md](./CONTRIBUTING.md) for setup and conventions (Conventional Commits are enforced by commitlint + Husky). Found a security issue? See [SECURITY.md](./SECURITY.md) for responsible disclosure.
 
 ## License
 
